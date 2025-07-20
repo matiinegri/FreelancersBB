@@ -1,0 +1,184 @@
+'use client'
+
+import { useState, useEffect } from 'react'
+import { Menu, X, User, LogOut } from 'lucide-react'
+import Link from 'next/link'
+
+export function Header() {
+  const [isMenuOpen, setIsMenuOpen] = useState(false)
+  const [isAuthenticated, setIsAuthenticated] = useState(false)
+  const [userRole, setUserRole] = useState<string | null>(null)
+
+  useEffect(() => {
+    // Verificar si el usuario está autenticado
+    const userId = localStorage.getItem('userId')
+    const role = localStorage.getItem('userRole')
+    
+    if (userId && role) {
+      setIsAuthenticated(true)
+      setUserRole(role)
+    }
+  }, [])
+
+  const toggleMenu = () => {
+    setIsMenuOpen(!isMenuOpen)
+  }
+
+  const handleLogout = async () => {
+    try {
+      await fetch('/api/auth/logout', { method: 'POST' })
+      localStorage.removeItem('userId')
+      localStorage.removeItem('userRole')
+      setIsAuthenticated(false)
+      setUserRole(null)
+      window.location.href = '/'
+    } catch (error) {
+      console.error('Error during logout:', error)
+    }
+  }
+
+  return (
+    <header className="bg-white shadow-lg relative">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="flex justify-between items-center py-6">
+          {/* Logo */}
+          <div className="flex items-center">
+            <Link href="/" className="flex items-center">
+              <h1 className="text-3xl font-bold text-blue-600">FreelancersBB</h1>
+              <span className="ml-2 text-sm text-gray-600 hidden sm:block">Bahía Blanca</span>
+            </Link>
+          </div>
+
+          {/* Desktop Navigation */}
+          <nav className="hidden md:flex space-x-8">
+            <Link href="/" className="text-gray-700 hover:text-blue-600 transition-colors">
+              Inicio
+            </Link>
+            <Link href="/profesionales" className="text-gray-700 hover:text-blue-600 transition-colors">
+              Profesionales
+            </Link>
+            <Link href="/servicios" className="text-gray-700 hover:text-blue-600 transition-colors">
+              Solicitar Servicio
+            </Link>
+            
+            {/* Opciones según estado de autenticación */}
+            {isAuthenticated ? (
+              <>
+                {userRole === 'PROFESSIONAL' && (
+                  <Link href="/dashboard" className="text-gray-700 hover:text-blue-600 transition-colors flex items-center">
+                    <User className="mr-1" size={16} />
+                    Mi Dashboard
+                  </Link>
+                )}
+                <button 
+                  onClick={handleLogout}
+                  className="text-gray-700 hover:text-red-600 transition-colors flex items-center"
+                >
+                  <LogOut className="mr-1" size={16} />
+                  Cerrar Sesión
+                </button>
+              </>
+            ) : (
+              <>
+                <Link href="/login" className="text-gray-700 hover:text-blue-600 transition-colors">
+                  Iniciar Sesión
+                </Link>
+                <Link href="/registro-profesional" className="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition-colors">
+                  Registrarse
+                </Link>
+              </>
+            )}
+          </nav>
+
+          {/* Mobile menu button */}
+          <div className="md:hidden">
+            <button
+              onClick={toggleMenu}
+              className="inline-flex items-center justify-center p-2 rounded-md text-gray-700 hover:text-blue-600 hover:bg-gray-100 focus:outline-none focus:ring-2 focus:ring-inset focus:ring-blue-500"
+              aria-expanded="false"
+            >
+              <span className="sr-only">Abrir menú principal</span>
+              {isMenuOpen ? (
+                <X className="block h-6 w-6" aria-hidden="true" />
+              ) : (
+                <Menu className="block h-6 w-6" aria-hidden="true" />
+              )}
+            </button>
+          </div>
+        </div>
+      </div>
+
+      {/* Mobile Navigation Menu */}
+      {isMenuOpen && (
+        <div className="md:hidden">
+          <div className="px-2 pt-2 pb-3 space-y-1 bg-white border-t border-gray-200 shadow-lg">
+            <Link
+              href="/"
+              className="block px-3 py-2 rounded-md text-base font-medium text-gray-700 hover:text-blue-600 hover:bg-gray-50"
+              onClick={() => setIsMenuOpen(false)}
+            >
+              Inicio
+            </Link>
+            <Link
+              href="/profesionales"
+              className="block px-3 py-2 rounded-md text-base font-medium text-gray-700 hover:text-blue-600 hover:bg-gray-50"
+              onClick={() => setIsMenuOpen(false)}
+            >
+              Profesionales
+            </Link>
+            <Link
+              href="/servicios"
+              className="block px-3 py-2 rounded-md text-base font-medium text-gray-700 hover:text-blue-600 hover:bg-gray-50"
+              onClick={() => setIsMenuOpen(false)}
+            >
+              Solicitar Servicio
+            </Link>
+            
+            {/* Opciones móviles según estado de autenticación */}
+            {isAuthenticated ? (
+              <>
+                {userRole === 'PROFESSIONAL' && (
+                  <Link
+                    href="/dashboard"
+                    className="block px-3 py-2 rounded-md text-base font-medium text-gray-700 hover:text-blue-600 hover:bg-gray-50 flex items-center"
+                    onClick={() => setIsMenuOpen(false)}
+                  >
+                    <User className="mr-2" size={16} />
+                    Mi Dashboard
+                  </Link>
+                )}
+                <button
+                  onClick={() => {
+                    handleLogout()
+                    setIsMenuOpen(false)
+                  }}
+                  className="block w-full text-left px-3 py-2 rounded-md text-base font-medium text-red-600 hover:text-red-700 hover:bg-red-50 flex items-center"
+                >
+                  <LogOut className="mr-2" size={16} />
+                  Cerrar Sesión
+                </button>
+              </>
+            ) : (
+              <>
+                <Link
+                  href="/login"
+                  className="block px-3 py-2 rounded-md text-base font-medium text-gray-700 hover:text-blue-600 hover:bg-gray-50"
+                  onClick={() => setIsMenuOpen(false)}
+                >
+                  Iniciar Sesión
+                </Link>
+                <Link
+                  href="/registro-profesional"
+                  className="block px-3 py-2 rounded-md text-base font-medium bg-blue-600 text-white hover:bg-blue-700 mx-3 text-center"
+                  onClick={() => setIsMenuOpen(false)}
+                >
+                  Registrarse
+                </Link>
+              </>
+            )}
+          </div>
+        </div>
+      )}
+    </header>
+  )
+}

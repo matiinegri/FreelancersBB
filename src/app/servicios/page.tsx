@@ -1,249 +1,397 @@
 'use client'
 
-import { useState } from 'react'
-import { MapPin, DollarSign, Clock, MessageCircle } from 'lucide-react'
+import { useState, useEffect } from 'react'
+import { MapPin, Clock, DollarSign, FileText, User, Phone, Mail } from 'lucide-react'
 import Link from 'next/link'
+import { Header } from '@/components/Header'
 
-export default function ServiceRequestPage() {
+interface Category {
+  id: string
+  name: string
+  description: string
+  icon: string
+}
+
+export default function ServicesPage() {
   const [formData, setFormData] = useState({
     title: '',
     description: '',
-    category: '',
+    categoryId: '',
     location: '',
     budget: '',
     urgency: 'NORMAL',
     preferredContact: 'WHATSAPP',
-    phone: ''
+    clientName: '',
+    clientEmail: '',
+    clientPhone: ''
   })
+  const [categories, setCategories] = useState<Category[]>([])
+  const [loading, setLoading] = useState(false)
+  const [success, setSuccess] = useState(false)
+  const [error, setError] = useState('')
 
-  const categories = [
-    { id: 'albanileria', name: 'Albañilería', icon: '🏗️' },
-    { id: 'plomeria', name: 'Plomería', icon: '🔧' },
-    { id: 'electricidad', name: 'Electricidad', icon: '⚡' },
-    { id: 'gas', name: 'Gas', icon: '🔥' },
-    { id: 'pintura', name: 'Pintura', icon: '🎨' },
-    { id: 'carpinteria', name: 'Carpintería', icon: '🪚' },
-    { id: 'jardineria', name: 'Jardinería', icon: '🌱' },
-    { id: 'limpieza', name: 'Limpieza', icon: '🧽' }
-  ]
-
-  const urgencyLevels = [
-    { value: 'LOW', label: 'Baja - Cuando tengas tiempo', color: 'text-green-600' },
-    { value: 'NORMAL', label: 'Normal - Esta semana', color: 'text-blue-600' },
-    { value: 'HIGH', label: 'Alta - En los próximos días', color: 'text-orange-600' },
-    { value: 'URGENT', label: 'Urgente - Hoy mismo', color: 'text-red-600' }
-  ]
-
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault()
-    // Aquí se enviaría la solicitud a la API
-    console.log('Solicitud de servicio:', formData)
-    alert('¡Solicitud enviada! Los profesionales interesados se pondrán en contacto contigo.')
-  }
+  // Cargar categorías
+  useEffect(() => {
+    const loadCategories = async () => {
+      try {
+        const response = await fetch('/api/categories')
+        if (response.ok) {
+          const data = await response.json()
+          setCategories(data)
+        }
+      } catch (error) {
+        console.error('Error loading categories:', error)
+      }
+    }
+    loadCategories()
+  }, [])
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
-    setFormData({
-      ...formData,
-      [e.target.name]: e.target.value
-    })
+    const { name, value } = e.target
+    setFormData(prev => ({
+      ...prev,
+      [name]: value
+    }))
+    setError('')
+  }
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault()
+    setLoading(true)
+    setError('')
+
+    // Validaciones básicas
+    if (!formData.title || !formData.description || !formData.categoryId || 
+        !formData.clientName || !formData.clientEmail || !formData.clientPhone) {
+      setError('Por favor completa todos los campos obligatorios')
+      setLoading(false)
+      return
+    }
+
+    try {
+      const response = await fetch('/api/services', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(formData)
+      })
+
+      const data = await response.json()
+
+      if (response.ok) {
+        setSuccess(true)
+        // Reset form
+        setFormData({
+          title: '',
+          description: '',
+          categoryId: '',
+          location: '',
+          budget: '',
+          urgency: 'NORMAL',
+          preferredContact: 'WHATSAPP',
+          clientName: '',
+          clientEmail: '',
+          clientPhone: ''
+        })
+      } else {
+        setError(data.error || 'Error al enviar la solicitud')
+      }
+    } catch (error) {
+      setError('Error de conexión. Intenta nuevamente.')
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  if (success) {
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100">
+        <Header />
+        <div className="max-w-4xl mx-auto px-4 py-20">
+          <div className="bg-white rounded-lg shadow-xl p-8 text-center">
+            <div className="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4">
+              <svg className="w-8 h-8 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
+              </svg>
+            </div>
+            <h2 className="text-3xl font-bold text-gray-900 mb-4">¡Solicitud Enviada!</h2>
+            <p className="text-lg text-gray-600 mb-8">
+              Tu solicitud de servicio ha sido enviada exitosamente. Los profesionales disponibles en tu área 
+              recibirán tu solicitud y te contactarán directamente.
+            </p>
+            <div className="space-y-4">
+              <p className="text-sm text-gray-500">
+                📱 Te contactaremos por WhatsApp o teléfono dentro de las próximas 2 horas
+              </p>
+              <div className="flex flex-col sm:flex-row gap-4 justify-center">
+                <Link href="/profesionales" className="bg-blue-600 text-white px-6 py-3 rounded-lg hover:bg-blue-700 transition-colors">
+                  Ver Profesionales
+                </Link>
+                <button 
+                  onClick={() => setSuccess(false)}
+                  className="bg-gray-200 text-gray-700 px-6 py-3 rounded-lg hover:bg-gray-300 transition-colors"
+                >
+                  Enviar Otra Solicitud
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    )
   }
 
   return (
-    <div className="min-h-screen bg-gray-50">
-      {/* Header */}
-      <header className="bg-white shadow-sm">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex justify-between items-center py-6">
-            <Link href="/" className="text-2xl font-bold text-blue-600">FreelancersBB</Link>
-            <nav className="hidden md:flex space-x-8">
-              <Link href="/" className="text-gray-700 hover:text-blue-600">Inicio</Link>
-              <Link href="/profesionales" className="text-gray-700 hover:text-blue-600">Profesionales</Link>
-              <Link href="/servicios" className="text-blue-600 font-semibold">Solicitar Servicio</Link>
-              <Link href="/registro" className="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700">
-                Registrarse
-              </Link>
-            </nav>
-          </div>
+    <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100">
+      <Header />
+      
+      <div className="max-w-4xl mx-auto px-4 py-12">
+        {/* Hero Section */}
+        <div className="text-center mb-12">
+          <h1 className="text-4xl font-bold text-gray-900 mb-4">
+            Solicitar Servicio
+          </h1>
+          <p className="text-xl text-gray-600">
+            Describe tu proyecto y conecta con profesionales calificados en Bahía Blanca
+          </p>
         </div>
-      </header>
 
-      <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        <div className="bg-white rounded-lg shadow-sm p-8">
-          <div className="text-center mb-8">
-            <h1 className="text-3xl font-bold text-gray-900 mb-4">Solicita un Servicio</h1>
-            <p className="text-gray-600">Describe lo que necesitas y recibe propuestas de profesionales calificados</p>
-          </div>
-
+        {/* Form */}
+        <div className="bg-white rounded-lg shadow-xl p-8">
           <form onSubmit={handleSubmit} className="space-y-6">
-            {/* Título del trabajo */}
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
-                Título del trabajo *
-              </label>
-              <input
-                type="text"
-                name="title"
-                required
-                placeholder="Ej: Reparación de cañería en cocina"
-                className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                value={formData.title}
-                onChange={handleInputChange}
-              />
-            </div>
-
-            {/* Categoría */}
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
-                Categoría del servicio *
-              </label>
-              <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-                {categories.map((category) => (
-                  <label
-                    key={category.id}
-                    className={`relative flex flex-col items-center p-4 border-2 rounded-lg cursor-pointer transition-colors ${
-                      formData.category === category.id
-                        ? 'border-blue-500 bg-blue-50'
-                        : 'border-gray-200 hover:border-gray-300'
-                    }`}
-                  >
-                    <input
-                      type="radio"
-                      name="category"
-                      value={category.id}
-                      className="sr-only"
-                      onChange={handleInputChange}
-                    />
-                    <span className="text-2xl mb-2">{category.icon}</span>
-                    <span className="text-sm font-medium text-center">{category.name}</span>
-                  </label>
-                ))}
+            {error && (
+              <div className="bg-red-50 border border-red-200 rounded-md p-4">
+                <p className="text-red-600 text-sm">{error}</p>
               </div>
-            </div>
+            )}
 
-            {/* Descripción */}
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
-                Descripción detallada *
-              </label>
-              <textarea
-                name="description"
-                required
-                rows={4}
-                placeholder="Describe en detalle qué necesitas, materiales, tiempo estimado, etc."
-                className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                value={formData.description}
-                onChange={handleInputChange}
-              />
-            </div>
-
-            {/* Ubicación */}
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
-                <MapPin className="inline mr-1" size={16} />
-                Ubicación *
-              </label>
-              <input
-                type="text"
-                name="location"
-                required
-                placeholder="Dirección o barrio en Bahía Blanca"
-                className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                value={formData.location}
-                onChange={handleInputChange}
-              />
-            </div>
-
-            {/* Presupuesto */}
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
-                <DollarSign className="inline mr-1" size={16} />
-                Presupuesto estimado (opcional)
-              </label>
-              <input
-                type="number"
-                name="budget"
-                placeholder="Monto en pesos argentinos"
-                className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                value={formData.budget}
-                onChange={handleInputChange}
-              />
-              <p className="text-sm text-gray-500 mt-1">
-                Esto ayuda a los profesionales a hacer propuestas más precisas
-              </p>
-            </div>
-
-            {/* Urgencia */}
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
-                <Clock className="inline mr-1" size={16} />
-                Urgencia *
-              </label>
-              <div className="space-y-2">
-                {urgencyLevels.map((level) => (
-                  <label
-                    key={level.value}
-                    className={`flex items-center p-3 border rounded-lg cursor-pointer transition-colors ${
-                      formData.urgency === level.value
-                        ? 'border-blue-500 bg-blue-50'
-                        : 'border-gray-200 hover:border-gray-300'
-                    }`}
-                  >
-                    <input
-                      type="radio"
-                      name="urgency"
-                      value={level.value}
-                      className="mr-3"
-                      onChange={handleInputChange}
-                    />
-                    <span className={`font-medium ${level.color}`}>{level.label}</span>
-                  </label>
-                ))}
-              </div>
-            </div>
-
-            {/* Contacto */}
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
-                <MessageCircle className="inline mr-1" size={16} />
-                Información de contacto *
-              </label>
-              <div className="space-y-3">
+            {/* Información del Servicio */}
+            <div className="border-b border-gray-200 pb-6">
+              <h3 className="text-lg font-semibold text-gray-900 mb-4 flex items-center">
+                <FileText className="mr-2" size={20} />
+                Información del Servicio
+              </h3>
+              
+              <div className="grid md:grid-cols-2 gap-6">
                 <div>
+                  <label htmlFor="title" className="block text-sm font-medium text-gray-700 mb-2">
+                    Título del Servicio *
+                  </label>
+                  <input
+                    type="text"
+                    id="title"
+                    name="title"
+                    value={formData.title}
+                    onChange={handleInputChange}
+                    placeholder="Ej: Reparación de cañería en baño"
+                    className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    required
+                  />
+                </div>
+
+                <div>
+                  <label htmlFor="categoryId" className="block text-sm font-medium text-gray-700 mb-2">
+                    Categoría *
+                  </label>
                   <select
+                    id="categoryId"
+                    name="categoryId"
+                    value={formData.categoryId}
+                    onChange={handleInputChange}
+                    className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    required
+                  >
+                    <option value="">Selecciona una categoría</option>
+                    {categories.map((category) => (
+                      <option key={category.id} value={category.id}>
+                        {category.icon} {category.name}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              </div>
+
+              <div className="mt-4">
+                <label htmlFor="description" className="block text-sm font-medium text-gray-700 mb-2">
+                  Descripción Detallada *
+                </label>
+                <textarea
+                  id="description"
+                  name="description"
+                  value={formData.description}
+                  onChange={handleInputChange}
+                  rows={4}
+                  placeholder="Describe detalladamente qué necesitas hacer, materiales requeridos, accesibilidad, etc."
+                  className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  required
+                />
+              </div>
+            </div>
+
+            {/* Ubicación y Presupuesto */}
+            <div className="border-b border-gray-200 pb-6">
+              <h3 className="text-lg font-semibold text-gray-900 mb-4 flex items-center">
+                <MapPin className="mr-2" size={20} />
+                Ubicación y Presupuesto
+              </h3>
+              
+              <div className="grid md:grid-cols-3 gap-6">
+                <div>
+                  <label htmlFor="location" className="block text-sm font-medium text-gray-700 mb-2">
+                    Ubicación *
+                  </label>
+                  <select
+                    id="location"
+                    name="location"
+                    value={formData.location}
+                    onChange={handleInputChange}
+                    className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    required
+                  >
+                    <option value="">Selecciona zona</option>
+                    <option value="centro">Centro</option>
+                    <option value="villa-mitre">Villa Mitre</option>
+                    <option value="palihue">Palihue</option>
+                    <option value="spurr">Spurr</option>
+                    <option value="universitario">Universitario</option>
+                    <option value="barrio-norte">Barrio Norte</option>
+                    <option value="otras">Otras zonas</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label htmlFor="budget" className="block text-sm font-medium text-gray-700 mb-2">
+                    Presupuesto Estimado
+                  </label>
+                  <input
+                    type="number"
+                    id="budget"
+                    name="budget"
+                    value={formData.budget}
+                    onChange={handleInputChange}
+                    placeholder="15000"
+                    className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  />
+                  <p className="text-xs text-gray-500 mt-1">Opcional - en pesos argentinos</p>
+                </div>
+
+                <div>
+                  <label htmlFor="urgency" className="block text-sm font-medium text-gray-700 mb-2">
+                    Urgencia
+                  </label>
+                  <select
+                    id="urgency"
+                    name="urgency"
+                    value={formData.urgency}
+                    onChange={handleInputChange}
+                    className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  >
+                    <option value="LOW">Baja - Puedo esperar</option>
+                    <option value="NORMAL">Normal - Esta semana</option>
+                    <option value="HIGH">Alta - En 2-3 días</option>
+                    <option value="URGENT">Urgente - Hoy/Mañana</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+
+            {/* Información de Contacto */}
+            <div>
+              <h3 className="text-lg font-semibold text-gray-900 mb-4 flex items-center">
+                <User className="mr-2" size={20} />
+                Información de Contacto
+              </h3>
+              
+              <div className="grid md:grid-cols-2 gap-6">
+                <div>
+                  <label htmlFor="clientName" className="block text-sm font-medium text-gray-700 mb-2">
+                    Tu Nombre *
+                  </label>
+                  <input
+                    type="text"
+                    id="clientName"
+                    name="clientName"
+                    value={formData.clientName}
+                    onChange={handleInputChange}
+                    placeholder="Juan Pérez"
+                    className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    required
+                  />
+                </div>
+
+                <div>
+                  <label htmlFor="clientEmail" className="block text-sm font-medium text-gray-700 mb-2">
+                    Email *
+                  </label>
+                  <input
+                    type="email"
+                    id="clientEmail"
+                    name="clientEmail"
+                    value={formData.clientEmail}
+                    onChange={handleInputChange}
+                    placeholder="juan@email.com"
+                    className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    required
+                  />
+                </div>
+
+                <div>
+                  <label htmlFor="clientPhone" className="block text-sm font-medium text-gray-700 mb-2">
+                    WhatsApp/Teléfono *
+                  </label>
+                  <input
+                    type="tel"
+                    id="clientPhone"
+                    name="clientPhone"
+                    value={formData.clientPhone}
+                    onChange={handleInputChange}
+                    placeholder="2914123456"
+                    className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    required
+                  />
+                </div>
+
+                <div>
+                  <label htmlFor="preferredContact" className="block text-sm font-medium text-gray-700 mb-2">
+                    Contacto Preferido
+                  </label>
+                  <select
+                    id="preferredContact"
                     name="preferredContact"
-                    className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                     value={formData.preferredContact}
                     onChange={handleInputChange}
+                    className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
                   >
-                    <option value="WHATSAPP">WhatsApp (recomendado)</option>
-                    <option value="PHONE">Llamada telefónica</option>
+                    <option value="WHATSAPP">WhatsApp</option>
+                    <option value="PHONE">Llamada Telefónica</option>
                     <option value="EMAIL">Email</option>
                   </select>
                 </div>
-                <div>
-                  <input
-                    type="tel"
-                    name="phone"
-                    required
-                    placeholder="Número de teléfono"
-                    className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                    value={formData.phone}
-                    onChange={handleInputChange}
-                  />
-                </div>
               </div>
             </div>
 
-            {/* Submit */}
-            <div className="pt-6">
+            {/* Submit Button */}
+            <div className="flex flex-col sm:flex-row gap-4 pt-6">
               <button
                 type="submit"
-                className="w-full bg-blue-600 text-white py-4 px-6 rounded-lg text-lg font-semibold hover:bg-blue-700 transition-colors"
+                disabled={loading}
+                className="flex-1 bg-blue-600 text-white py-3 px-6 rounded-lg hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
               >
-                Publicar Solicitud de Servicio
+                {loading ? 'Enviando...' : 'Enviar Solicitud de Servicio'}
               </button>
-              <p className="text-sm text-gray-500 text-center mt-3">
-                Al publicar, aceptas nuestros términos de servicio. Los profesionales interesados se pondrán en contacto contigo.
+              <Link
+                href="/profesionales"
+                className="flex-1 bg-gray-200 text-gray-700 py-3 px-6 rounded-lg hover:bg-gray-300 transition-colors text-center"
+              >
+                Ver Profesionales Directamente
+              </Link>
+            </div>
+
+            <div className="bg-blue-50 rounded-lg p-4 mt-6">
+              <p className="text-sm text-blue-800">
+                <strong>💡 Tip:</strong> Mientras más detalles proporciones, mejores propuestas recibirás. 
+                Los profesionales te contactarán directamente para coordinar presupuestos y horarios.
               </p>
             </div>
           </form>

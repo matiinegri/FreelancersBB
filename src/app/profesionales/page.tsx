@@ -3,6 +3,7 @@
 import { useState, useEffect } from 'react'
 import { Search, MapPin, Star, Phone, MessageCircle, Loader2 } from 'lucide-react'
 import Link from 'next/link'
+import { Header } from '@/components/Header'
 
 interface Professional {
   id: string
@@ -68,22 +69,7 @@ export default function ProfessionalsPage() {
 
   return (
     <div className="min-h-screen bg-gray-50">
-      {/* Header */}
-      <header className="bg-white shadow-sm">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex justify-between items-center py-6">
-            <Link href="/" className="text-2xl font-bold text-blue-600">FreelancersBB</Link>
-            <nav className="hidden md:flex space-x-8">
-              <Link href="/" className="text-gray-700 hover:text-blue-600">Inicio</Link>
-              <Link href="/profesionales" className="text-blue-600 font-semibold">Profesionales</Link>
-              <Link href="/servicios" className="text-gray-700 hover:text-blue-600">Solicitar Servicio</Link>
-              <Link href="/registro" className="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700">
-                Registrarse
-              </Link>
-            </nav>
-          </div>
-        </div>
-      </header>
+      <Header />
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         {/* Search and Filters */}

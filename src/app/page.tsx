@@ -1,30 +1,12 @@
 import { Search, Users, CheckCircle, Star, Phone } from 'lucide-react'
 import Link from 'next/link'
 import { CategoriesSection } from '@/components/CategoriesSection'
+import { Header } from '@/components/Header'
 
 export default function HomePage() {
   return (
     <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100">
-      {/* Header */}
-      <header className="bg-white shadow-lg">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex justify-between items-center py-6">
-            <div className="flex items-center">
-              <h1 className="text-3xl font-bold text-blue-600">FreelancersBB</h1>
-              <span className="ml-2 text-sm text-gray-600">Bahía Blanca</span>
-            </div>
-            <nav className="hidden md:flex space-x-8">
-              <Link href="/" className="text-gray-700 hover:text-blue-600">Inicio</Link>
-              <Link href="/profesionales" className="text-gray-700 hover:text-blue-600">Profesionales</Link>
-              <Link href="/servicios" className="text-gray-700 hover:text-blue-600">Solicitar Servicio</Link>
-              <Link href="/login" className="text-gray-700 hover:text-blue-600">Iniciar Sesión</Link>
-              <Link href="/registro-profesional" className="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700">
-                Registrarse
-              </Link>
-            </nav>
-          </div>
-        </div>
-      </header>
+      <Header />
 
       {/* Hero Section */}
       <section className="py-20 px-4">

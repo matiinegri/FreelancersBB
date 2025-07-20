@@ -1,8 +1,9 @@
 'use client'
 
 import { useState, useEffect } from 'react'
-import { User, Settings, BarChart3, Eye, Phone, MessageCircle, Edit, Save, X } from 'lucide-react'
+import { User, Settings, BarChart3, Eye, Phone, MessageCircle, Edit, Save, X, Briefcase, Clock, MapPin, DollarSign } from 'lucide-react'
 import Link from 'next/link'
+import { Header } from '@/components/Header'
 
 interface Professional {
   id: string
@@ -19,9 +20,30 @@ interface Professional {
   categories: string
 }
 
+interface ServiceRequest {
+  id: string
+  title: string
+  description: string
+  location: string
+  budget: number | null
+  urgency: string
+  preferredContact: string
+  createdAt: string
+  category: {
+    name: string
+    icon: string
+  }
+  client: {
+    name: string
+    phone?: string
+  }
+}
+
 export default function DashboardPage() {
   const [professional, setProfessional] = useState<Professional | null>(null)
+  const [serviceRequests, setServiceRequests] = useState<ServiceRequest[]>([])
   const [loading, setLoading] = useState(true)
+  const [loadingRequests, setLoadingRequests] = useState(false)
   const [editing, setEditing] = useState(false)
   const [editForm, setEditForm] = useState<Partial<Professional>>({})
   const [currentUserId, setCurrentUserId] = useState<string | null>(null)
@@ -39,6 +61,7 @@ export default function DashboardPage() {
     
     setCurrentUserId(userId)
     loadProfessionalData(userId)
+    loadServiceRequests(userId)
   }, [])
 
   const loadProfessionalData = async (userId: string) => {
@@ -56,6 +79,23 @@ export default function DashboardPage() {
       console.error('Error loading professional data:', error)
     } finally {
       setLoading(false)
+    }
+  }
+
+  const loadServiceRequests = async (userId: string) => {
+    try {
+      setLoadingRequests(true)
+      const response = await fetch(`/api/services?status=OPEN&limit=5`)
+      if (response.ok) {
+        const data = await response.json()
+        setServiceRequests(data)
+      } else {
+        console.error('Error loading service requests')
+      }
+    } catch (error) {
+      console.error('Error loading service requests:', error)
+    } finally {
+      setLoadingRequests(false)
     }
   }
 
@@ -114,6 +154,13 @@ export default function DashboardPage() {
     window.location.href = '/login'
   }
 
+  const handleContactClient = (request: ServiceRequest) => {
+    const message = `Hola! Vi tu solicitud de "${request.title}" en FreelancersBB y me interesa ayudarte. ¿Podemos conversar sobre el proyecto?`
+    const phone = request.client?.phone || '1234567890' // Número por defecto si no hay
+    const whatsappUrl = `https://wa.me/549${phone.replace(/\D/g, '')}?text=${encodeURIComponent(message)}`
+    window.open(whatsappUrl, '_blank')
+  }
+
   if (loading) {
     return (
       <div className="min-h-screen bg-gray-50 flex items-center justify-center">
@@ -141,23 +188,7 @@ export default function DashboardPage() {
 
   return (
     <div className="min-h-screen bg-gray-50">
-      {/* Header */}
-      <header className="bg-white shadow-sm">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex justify-between items-center py-6">
-            <Link href="/" className="text-2xl font-bold text-blue-600">FreelancersBB</Link>
-            <nav className="flex items-center space-x-6">
-              <Link href="/profesionales" className="text-gray-700 hover:text-blue-600">Ver Profesionales</Link>
-              <button 
-                onClick={handleLogout}
-                className="text-gray-700 hover:text-blue-600"
-              >
-                Cerrar Sesión
-              </button>
-            </nav>
-          </div>
-        </div>
-      </header>
+      <Header />
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
@@ -190,17 +221,27 @@ export default function DashboardPage() {
                   <User size={20} className="mr-3" />
                   Mi Perfil
                 </button>
-                <button className="w-full flex items-center px-4 py-2 text-gray-700 hover:bg-gray-50 rounded-lg">
+                <Link href="/estadisticas" className="w-full flex items-center px-4 py-2 text-gray-700 hover:bg-gray-50 rounded-lg">
                   <BarChart3 size={20} className="mr-3" />
                   Estadísticas
-                </button>
-                <button className="w-full flex items-center px-4 py-2 text-gray-700 hover:bg-gray-50 rounded-lg">
+                </Link>
+                <Link href="/mensajes" className="w-full flex items-center px-4 py-2 text-gray-700 hover:bg-gray-50 rounded-lg">
                   <MessageCircle size={20} className="mr-3" />
                   Mensajes
-                </button>
-                <button className="w-full flex items-center px-4 py-2 text-gray-700 hover:bg-gray-50 rounded-lg">
+                </Link>
+                <Link href="/configuracion" className="w-full flex items-center px-4 py-2 text-gray-700 hover:bg-gray-50 rounded-lg">
                   <Settings size={20} className="mr-3" />
                   Configuración
+                </Link>
+                <hr className="my-2" />
+                <button 
+                  onClick={handleLogout}
+                  className="w-full flex items-center px-4 py-2 text-red-600 hover:bg-red-50 rounded-lg"
+                >
+                  <svg className="mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24" width="20" height="20">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
+                  </svg>
+                  Cerrar Sesión
                 </button>
               </nav>
             </div>
@@ -238,6 +279,110 @@ export default function DashboardPage() {
                   </div>
                 </div>
               </div>
+            </div>
+
+            {/* Nuevas Oportunidades */}
+            <div className="bg-white rounded-lg shadow-sm p-6">
+              <div className="flex justify-between items-center mb-6">
+                <h3 className="text-lg font-semibold text-gray-900 flex items-center">
+                  <Briefcase className="mr-2" size={20} />
+                  Nuevas Oportunidades
+                </h3>
+                <Link 
+                  href="/oportunidades" 
+                  className="text-blue-600 hover:text-blue-700 text-sm font-medium"
+                >
+                  Ver todas
+                </Link>
+              </div>
+
+              {loadingRequests ? (
+                <div className="text-center py-8">
+                  <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600 mx-auto mb-2"></div>
+                  <p className="text-gray-600 text-sm">Cargando oportunidades...</p>
+                </div>
+              ) : serviceRequests.length === 0 ? (
+                <div className="text-center py-8">
+                  <Briefcase className="mx-auto text-gray-400 mb-3" size={48} />
+                  <p className="text-gray-600 mb-2">No hay nuevas oportunidades</p>
+                  <p className="text-sm text-gray-500">Las solicitudes de trabajo aparecerán aquí</p>
+                </div>
+              ) : (
+                <div className="space-y-4">
+                  {serviceRequests.map((request) => (
+                    <div key={request.id} className="border border-gray-200 rounded-lg p-4 hover:border-blue-300 transition-colors">
+                      <div className="flex justify-between items-start mb-3">
+                        <div className="flex-1">
+                          <div className="flex items-center mb-2">
+                            <span className="text-2xl mr-2">{request.category.icon}</span>
+                            <span className="text-sm font-medium text-blue-600 bg-blue-50 px-2 py-1 rounded">
+                              {request.category.name}
+                            </span>
+                            {request.urgency === 'URGENT' && (
+                              <span className="ml-2 text-xs font-medium text-red-600 bg-red-50 px-2 py-1 rounded">
+                                URGENTE
+                              </span>
+                            )}
+                            {request.urgency === 'HIGH' && (
+                              <span className="ml-2 text-xs font-medium text-orange-600 bg-orange-50 px-2 py-1 rounded">
+                                ALTA
+                              </span>
+                            )}
+                          </div>
+                          <h4 className="font-semibold text-gray-900 mb-2">{request.title}</h4>
+                          <p className="text-gray-600 text-sm mb-3 line-clamp-2">{request.description}</p>
+                          
+                          <div className="flex items-center text-sm text-gray-500 space-x-4">
+                            <div className="flex items-center">
+                              <MapPin size={14} className="mr-1" />
+                              {request.location}
+                            </div>
+                            <div className="flex items-center">
+                              <Clock size={14} className="mr-1" />
+                              {new Date(request.createdAt).toLocaleDateString()}
+                            </div>
+                            {request.budget && (
+                              <div className="flex items-center">
+                                <DollarSign size={14} className="mr-1" />
+                                ${request.budget.toLocaleString()}
+                              </div>
+                            )}
+                          </div>
+                        </div>
+                        
+                        <div className="flex justify-end ml-4">
+                          <button 
+                            onClick={() => handleContactClient(request)}
+                            className="bg-green-600 text-white px-4 py-2 rounded-lg text-sm hover:bg-green-700 transition-colors"
+                          >
+                            Contactar
+                          </button>
+                        </div>
+                      </div>
+                      
+                      <div className="border-t pt-3">
+                        <p className="text-xs text-gray-500">
+                          Solicitado por <span className="font-medium">{request.client.name}</span>
+                        </p>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+
+              {serviceRequests.length > 0 && (
+                <div className="text-center mt-4">
+                  <Link 
+                    href="/oportunidades" 
+                    className="inline-flex items-center text-blue-600 hover:text-blue-700 font-medium"
+                  >
+                    Ver todas las oportunidades
+                    <svg className="ml-1 w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
+                    </svg>
+                  </Link>
+                </div>
+              )}
             </div>
 
             {/* Profile Information */}
