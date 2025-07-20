@@ -1,0 +1,136 @@
+import { NextRequest, NextResponse } from 'next/server'
+import { prisma } from '@/lib/prisma'
+
+export async function GET(request: NextRequest) {
+  try {
+    // En una implementación real, obtendrías el userId del token de autenticación
+    // Por ahora usamos un parámetro de query
+    const { searchParams } = new URL(request.url)
+    const userId = searchParams.get('userId')
+
+    if (!userId) {
+      return NextResponse.json(
+        { error: 'User ID es requerido' },
+        { status: 400 }
+      )
+    }
+
+    // Obtener el profesional con sus datos de usuario
+    const professional = await prisma.professional.findFirst({
+      where: {
+        userId: userId
+      },
+      include: {
+        user: {
+          select: {
+            id: true,
+            name: true,
+            email: true,
+            phone: true
+          }
+        }
+      }
+    })
+
+    if (!professional) {
+      return NextResponse.json(
+        { error: 'Profesional no encontrado' },
+        { status: 404 }
+      )
+    }
+
+    // Formatear los datos para el frontend
+    const formattedProfessional = {
+      id: professional.id,
+      userId: professional.user.id,
+      name: professional.user.name,
+      email: professional.user.email,
+      phone: professional.user.phone,
+      description: professional.description,
+      experience: professional.experience,
+      location: professional.location,
+      hourlyRate: professional.hourlyRate,
+      isPremium: professional.isPremium,
+      verified: professional.verified,
+      // Por ahora asignamos una categoría fija, después implementaremos la relación
+      categories: "Albañilería"
+    }
+
+    return NextResponse.json(formattedProfessional)
+
+  } catch (error) {
+    console.error('Error fetching professional:', error)
+    return NextResponse.json(
+      { error: 'Error interno del servidor' },
+      { status: 500 }
+    )
+  }
+}
+
+export async function PUT(request: NextRequest) {
+  try {
+    const body = await request.json()
+    const { userId, ...updateData } = body
+
+    if (!userId) {
+      return NextResponse.json(
+        { error: 'User ID es requerido' },
+        { status: 400 }
+      )
+    }
+
+    // Separar datos de usuario y profesional
+    const { name, email, phone, ...professionalData } = updateData
+
+    // Actualizar en una transacción
+    const result = await prisma.$transaction(async (tx: any) => {
+      // Actualizar datos del usuario
+      const updatedUser = await tx.user.update({
+        where: { id: userId },
+        data: {
+          name,
+          email,
+          phone
+        }
+      })
+
+      // Actualizar datos del profesional
+      const updatedProfessional = await tx.professional.update({
+        where: { userId: userId },
+        data: {
+          description: professionalData.description,
+          experience: professionalData.experience,
+          location: professionalData.location,
+          hourlyRate: professionalData.hourlyRate
+        }
+      })
+
+      return { user: updatedUser, professional: updatedProfessional }
+    })
+
+    // Formatear respuesta
+    const formattedResponse = {
+      id: result.professional.id,
+      userId: result.user.id,
+      name: result.user.name,
+      email: result.user.email,
+      phone: result.user.phone,
+      description: result.professional.description,
+      experience: result.professional.experience,
+      location: result.professional.location,
+      hourlyRate: result.professional.hourlyRate,
+      isPremium: result.professional.isPremium,
+      verified: result.professional.verified,
+      categories: "Albañilería"
+    }
+
+    return NextResponse.json(formattedResponse)
+
+  } catch (error) {
+    console.error('Error updating professional:', error)
+    return NextResponse.json(
+      { error: 'Error interno del servidor' },
+      { status: 500 }
+    )
+  }
+}

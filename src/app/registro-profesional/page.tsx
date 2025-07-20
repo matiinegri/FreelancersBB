@@ -1,0 +1,592 @@
+'use client'
+
+import { useState, useEffect } from 'react'
+import { Upload, CheckCircle, Star, CreditCard } from 'lucide-react'
+import Link from 'next/link'
+
+interface Category {
+  id: string
+  name: string
+  icon: string
+}
+
+export default function ProfessionalRegistrationPage() {
+  const [step, setStep] = useState(1)
+  const [isSubmitting, setIsSubmitting] = useState(false)
+  const [errors, setErrors] = useState<Record<string, string>>({})
+  const [categories, setCategories] = useState<Category[]>([])
+  
+  // Cargar categorías desde la API
+  useEffect(() => {
+    const loadCategories = async () => {
+      try {
+        const response = await fetch('/api/categories')
+        if (response.ok) {
+          const data = await response.json()
+          setCategories(data)
+        }
+      } catch (error) {
+        console.error('Error loading categories:', error)
+      }
+    }
+    
+    loadCategories()
+  }, [])
+  const [formData, setFormData] = useState({
+    // Información personal
+    name: '',
+    email: '',
+    phone: '',
+    password: '',
+    confirmPassword: '',
+    
+    // Información profesional
+    categories: [] as string[],
+    description: '',
+    experience: 0,
+    location: '',
+    hourlyRate: 0,
+    
+    // Documentos y verificación
+    documents: [] as File[],
+    
+    // Plan
+    plan: 'basic'
+  })
+
+  const plans = [
+    {
+      id: 'basic',
+      name: 'Plan Básico',
+      price: 0,
+      features: [
+        'Perfil básico',
+        'Hasta 3 categorías',
+        'Contacto directo de clientes',
+        'Soporte por email'
+      ]
+    },
+    {
+      id: 'premium',
+      name: 'Plan Premium',
+      price: 1500,
+      features: [
+        'Perfil destacado',
+        'Categorías ilimitadas',
+        'Prioridad en búsquedas',
+        'Portfolio ampliado',
+        'Estadísticas avanzadas',
+        'Soporte prioritario'
+      ],
+      badge: 'Más Popular'
+    },
+    {
+      id: 'pro',
+      name: 'Plan Profesional',
+      price: 2500,
+      features: [
+        'Todo lo del Plan Premium',
+        'Verificación express',
+        'Promoción en redes sociales',
+        'Manager personal',
+        'Certificaciones online'
+      ]
+    }
+  ]
+
+  const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
+    const { name, value } = e.target
+    
+    if (name === 'experience' || name === 'hourlyRate') {
+      setFormData({
+        ...formData,
+        [name]: value ? parseInt(value) : 0
+      })
+    } else {
+      setFormData({
+        ...formData,
+        [name]: value
+      })
+    }
+  }
+
+  const handleCategoryToggle = (categoryId: string) => {
+    const updatedCategories = formData.categories.includes(categoryId)
+      ? formData.categories.filter(id => id !== categoryId)
+      : [...formData.categories, categoryId]
+    
+    setFormData({
+      ...formData,
+      categories: updatedCategories
+    })
+  }
+
+  const handleFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+    if (e.target.files) {
+      setFormData({
+        ...formData,
+        documents: Array.from(e.target.files)
+      })
+    }
+  }
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault()
+    setErrors({})
+    
+    console.log('Current step:', step)
+    console.log('Form data:', formData)
+    
+    if (step < 4) {
+      // Validaciones por paso
+      if (step === 1) {
+        const newErrors: Record<string, string> = {}
+        if (!formData.name) newErrors.name = 'Nombre es requerido'
+        if (!formData.email) newErrors.email = 'Email es requerido'
+        if (!formData.phone) newErrors.phone = 'Teléfono es requerido'
+        if (!formData.password) newErrors.password = 'Contraseña es requerida'
+        if (formData.password !== formData.confirmPassword) {
+          newErrors.confirmPassword = 'Las contraseñas no coinciden'
+        }
+        
+        console.log('Step 1 errors:', newErrors)
+        
+        if (Object.keys(newErrors).length > 0) {
+          setErrors(newErrors)
+          return
+        }
+      }
+      
+      if (step === 2) {
+        const newErrors: Record<string, string> = {}
+        if (formData.categories.length === 0) {
+          newErrors.categories = 'Debe seleccionar al menos una categoría'
+        }
+        if (!formData.description || formData.description.length < 50) {
+          newErrors.description = 'Descripción debe tener al menos 50 caracteres'
+        }
+        if (!formData.location) newErrors.location = 'Ubicación es requerida'
+        
+        console.log('Step 2 errors:', newErrors)
+        console.log('Categories selected:', formData.categories)
+        console.log('Description length:', formData.description.length)
+        console.log('Location:', formData.location)
+        
+        if (Object.keys(newErrors).length > 0) {
+          setErrors(newErrors)
+          return
+        }
+      }
+      
+      setStep(step + 1)
+    } else {
+      // Enviar registro completo
+      setIsSubmitting(true)
+      
+      try {
+        const response = await fetch('/api/register/professional', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({
+            name: formData.name,
+            email: formData.email,
+            phone: formData.phone,
+            password: formData.password,
+            categories: formData.categories,
+            description: formData.description,
+            experience: formData.experience,
+            location: formData.location,
+            hourlyRate: formData.hourlyRate || undefined,
+            plan: formData.plan
+          })
+        })
+
+        const data = await response.json()
+
+        if (response.ok) {
+          alert('¡Registro exitoso! Te contactaremos pronto para verificar tu cuenta.')
+          // Redireccionar a página de éxito o login
+          window.location.href = '/'
+        } else {
+          if (data.details) {
+            const newErrors: Record<string, string> = {}
+            data.details.forEach((detail: any) => {
+              newErrors[detail.field] = detail.message
+            })
+            setErrors(newErrors)
+          } else {
+            alert(data.error || 'Error en el registro')
+          }
+        }
+      } catch (error) {
+        console.error('Error:', error)
+        alert('Error de conexión. Inténtalo de nuevo.')
+      } finally {
+        setIsSubmitting(false)
+      }
+    }
+  }
+
+  const renderStep = () => {
+    switch (step) {
+      case 1:
+        return (
+          <div className="space-y-6">
+            <div className="text-center mb-8">
+              <h2 className="text-2xl font-bold text-gray-900">Información Personal</h2>
+              <p className="text-gray-600">Comencemos con tus datos básicos</p>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-2">Nombre completo *</label>
+                <input
+                  type="text"
+                  name="name"
+                  required
+                  className={`w-full px-4 py-3 border rounded-lg focus:ring-2 focus:ring-blue-500 bg-white text-gray-900 ${
+                    errors.name ? 'border-red-500' : 'border-gray-300'
+                  }`}
+                  value={formData.name}
+                  onChange={handleInputChange}
+                />
+                {errors.name && <p className="text-red-500 text-sm mt-1">{errors.name}</p>}
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-2">Email *</label>
+                <input
+                  type="email"
+                  name="email"
+                  required
+                  className={`w-full px-4 py-3 border rounded-lg focus:ring-2 focus:ring-blue-500 bg-white text-gray-900 ${
+                    errors.email ? 'border-red-500' : 'border-gray-300'
+                  }`}
+                  value={formData.email}
+                  onChange={handleInputChange}
+                />
+                {errors.email && <p className="text-red-500 text-sm mt-1">{errors.email}</p>}
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-2">Teléfono *</label>
+                <input
+                  type="tel"
+                  name="phone"
+                  required
+                  className={`w-full px-4 py-3 border rounded-lg focus:ring-2 focus:ring-blue-500 bg-white text-gray-900 ${
+                    errors.phone ? 'border-red-500' : 'border-gray-300'
+                  }`}
+                  value={formData.phone}
+                  onChange={handleInputChange}
+                />
+                {errors.phone && <p className="text-red-500 text-sm mt-1">{errors.phone}</p>}
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-2">Contraseña *</label>
+                <input
+                  type="password"
+                  name="password"
+                  required
+                  className={`w-full px-4 py-3 border rounded-lg focus:ring-2 focus:ring-blue-500 bg-white text-gray-900 ${
+                    errors.password ? 'border-red-500' : 'border-gray-300'
+                  }`}
+                  value={formData.password}
+                  onChange={handleInputChange}
+                />
+                {errors.password && <p className="text-red-500 text-sm mt-1">{errors.password}</p>}
+              </div>
+              <div className="md:col-span-2">
+                <label className="block text-sm font-medium text-gray-700 mb-2">Confirmar contraseña *</label>
+                <input
+                  type="password"
+                  name="confirmPassword"
+                  required
+                  className={`w-full px-4 py-3 border rounded-lg focus:ring-2 focus:ring-blue-500 bg-white text-gray-900 ${
+                    errors.confirmPassword ? 'border-red-500' : 'border-gray-300'
+                  }`}
+                  value={formData.confirmPassword}
+                  onChange={handleInputChange}
+                />
+                {errors.confirmPassword && <p className="text-red-500 text-sm mt-1">{errors.confirmPassword}</p>}
+              </div>
+            </div>
+          </div>
+        )
+
+      case 2:
+        return (
+          <div className="space-y-6">
+            <div className="text-center mb-8">
+              <h2 className="text-2xl font-bold text-gray-900">Información Profesional</h2>
+              <p className="text-gray-600">Cuéntanos sobre tus servicios</p>
+            </div>
+
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-4">Categorías de servicio *</label>
+              <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+                {categories.map((category) => (
+                  <label
+                    key={category.id}
+                    className={`relative flex flex-col items-center p-4 border-2 rounded-lg cursor-pointer transition-colors bg-white ${
+                      formData.categories.includes(category.id)
+                        ? 'border-blue-500 bg-blue-50'
+                        : 'border-gray-200 hover:border-gray-300'
+                    }`}
+                  >
+                    <input
+                      type="checkbox"
+                      className="sr-only"
+                      checked={formData.categories.includes(category.id)}
+                      onChange={() => handleCategoryToggle(category.id)}
+                    />
+                    <span className="text-2xl mb-2">{category.icon}</span>
+                    <span className="text-sm font-medium text-center text-gray-900">{category.name}</span>
+                    {formData.categories.includes(category.id) && (
+                      <CheckCircle className="absolute top-2 right-2 text-blue-500" size={16} />
+                    )}
+                  </label>
+                ))}
+              </div>
+              {errors.categories && <p className="text-red-500 text-sm mt-2">{errors.categories}</p>}
+            </div>
+
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-2">Descripción de servicios *</label>
+              <textarea
+                name="description"
+                required
+                rows={4}
+                placeholder="Describe tu experiencia, especialidades y qué servicios ofreces..."
+                className={`w-full px-4 py-3 border rounded-lg focus:ring-2 focus:ring-blue-500 bg-white text-gray-900 ${
+                  errors.description ? 'border-red-500' : 'border-gray-300'
+                }`}
+                value={formData.description}
+                onChange={handleInputChange}
+              />
+              <p className="text-sm text-gray-500 mt-1">
+                Mínimo 50 caracteres ({formData.description.length}/50)
+              </p>
+              {errors.description && <p className="text-red-500 text-sm mt-1">{errors.description}</p>}
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-2">Años de experiencia *</label>
+                <input
+                  type="number"
+                  name="experience"
+                  required
+                  min="0"
+                  className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                  value={formData.experience.toString()}
+                  onChange={handleInputChange}
+                />
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-2">Zona de trabajo *</label>
+                <select
+                  name="location"
+                  required
+                  className={`w-full px-4 py-3 border rounded-lg focus:ring-2 focus:ring-blue-500 bg-white text-gray-900 ${
+                    errors.location ? 'border-red-500' : 'border-gray-300'
+                  }`}
+                  value={formData.location}
+                  onChange={handleInputChange}
+                >
+                  <option value="">Seleccionar zona</option>
+                  <option value="centro">Centro</option>
+                  <option value="villa-mitre">Villa Mitre</option>
+                  <option value="palihue">Palihue</option>
+                  <option value="spurr">Spurr</option>
+                  <option value="universitario">Universitario</option>
+                  <option value="barrio-norte">Barrio Norte</option>
+                  <option value="toda-la-ciudad">Toda la ciudad</option>
+                </select>
+                {errors.location && <p className="text-red-500 text-sm mt-1">{errors.location}</p>}
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-2">Tarifa por hora (ARS)</label>
+                <input
+                  type="number"
+                  name="hourlyRate"
+                  min="0"
+                  placeholder="2500"
+                  className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                  value={formData.hourlyRate.toString()}
+                  onChange={handleInputChange}
+                />
+              </div>
+            </div>
+          </div>
+        )
+
+      case 3:
+        return (
+          <div className="space-y-6">
+            <div className="text-center mb-8">
+              <h2 className="text-2xl font-bold text-gray-900">Verificación</h2>
+              <p className="text-gray-600">Sube documentos para verificar tu identidad</p>
+            </div>
+
+            <div className="border-2 border-dashed border-gray-300 rounded-lg p-8 text-center">
+              <Upload className="mx-auto text-gray-400 mb-4" size={48} />
+              <h3 className="text-lg font-medium text-gray-900 mb-2">Subir documentos</h3>
+              <p className="text-gray-600 mb-4">
+                DNI, certificados profesionales, referencias de trabajos anteriores
+              </p>
+              <input
+                type="file"
+                multiple
+                accept=".pdf,.jpg,.jpeg,.png"
+                onChange={handleFileUpload}
+                className="hidden"
+                id="file-upload"
+              />
+              <label
+                htmlFor="file-upload"
+                className="bg-blue-600 text-white px-6 py-3 rounded-lg hover:bg-blue-700 cursor-pointer inline-block"
+              >
+                Seleccionar archivos
+              </label>
+              {formData.documents.length > 0 && (
+                <div className="mt-4">
+                  <p className="text-sm text-gray-600">
+                    {formData.documents.length} archivo(s) seleccionado(s)
+                  </p>
+                </div>
+              )}
+            </div>
+
+            <div className="bg-blue-50 p-4 rounded-lg">
+              <div className="flex items-center">
+                <CheckCircle className="text-blue-500 mr-3" size={20} />
+                <div>
+                  <h4 className="font-medium text-blue-900">¿Por qué verificamos?</h4>
+                  <p className="text-blue-700 text-sm">
+                    La verificación aumenta tu credibilidad y te ayuda a conseguir más clientes.
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+        )
+
+      case 4:
+        return (
+          <div className="space-y-6">
+            <div className="text-center mb-8">
+              <h2 className="text-2xl font-bold text-gray-900">Elige tu Plan</h2>
+              <p className="text-gray-600">Selecciona el plan que mejor se adapte a tus necesidades</p>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+              {plans.map((plan) => (
+                <div
+                  key={plan.id}
+                  className={`relative border-2 rounded-lg p-6 cursor-pointer transition-colors bg-white ${
+                    formData.plan === plan.id
+                      ? 'border-blue-500 bg-blue-50'
+                      : 'border-gray-200 hover:border-gray-300'
+                  }`}
+                  onClick={() => setFormData({ ...formData, plan: plan.id })}
+                >
+                  {plan.badge && (
+                    <span className="absolute top-0 left-1/2 transform -translate-x-1/2 -translate-y-1/2 bg-orange-500 text-white px-3 py-1 rounded-full text-xs font-medium">
+                      {plan.badge}
+                    </span>
+                  )}
+                  
+                  <div className="text-center">
+                    <h3 className="text-lg font-bold text-gray-900">{plan.name}</h3>
+                    <div className="mt-2 mb-4">
+                      <span className="text-3xl font-bold text-gray-900">${plan.price}</span>
+                      {plan.price > 0 && <span className="text-gray-600">/mes</span>}
+                    </div>
+                  </div>
+
+                  <ul className="space-y-2">
+                    {plan.features.map((feature, index) => (
+                      <li key={index} className="flex items-center text-sm text-gray-700">
+                        <CheckCircle className="text-green-500 mr-2" size={16} />
+                        <span className="text-gray-700">{feature}</span>
+                      </li>
+                    ))}
+                  </ul>
+
+                  {formData.plan === plan.id && (
+                    <CheckCircle className="absolute top-4 right-4 text-blue-500" size={20} />
+                  )}
+                </div>
+              ))}
+            </div>
+          </div>
+        )
+
+      default:
+        return null
+    }
+  }
+
+  return (
+    <div className="min-h-screen bg-gray-50">
+      {/* Header */}
+      <header className="bg-white shadow-sm">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="flex justify-between items-center py-6">
+            <Link href="/" className="text-2xl font-bold text-blue-600">FreelancersBB</Link>
+            <Link href="/" className="text-gray-700 hover:text-blue-600">← Volver al inicio</Link>
+          </div>
+        </div>
+      </header>
+
+      <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <div className="bg-white rounded-lg shadow-sm p-8">
+          {/* Progress bar */}
+          <div className="mb-8">
+            <div className="flex items-center justify-between mb-4">
+              {[1, 2, 3, 4].map((i) => (
+                <div
+                  key={i}
+                  className={`flex items-center justify-center w-10 h-10 rounded-full ${
+                    i <= step ? 'bg-blue-600 text-white' : 'bg-gray-200 text-gray-600'
+                  }`}
+                >
+                  {i < step ? <CheckCircle size={20} /> : i}
+                </div>
+              ))}
+            </div>
+            <div className="w-full bg-gray-200 rounded-full h-2">
+              <div
+                className="bg-blue-600 h-2 rounded-full transition-all duration-300"
+                style={{ width: `${(step / 4) * 100}%` }}
+              ></div>
+            </div>
+          </div>
+
+          <form onSubmit={handleSubmit}>
+            {renderStep()}
+
+            <div className="flex justify-between mt-8">
+              {step > 1 && (
+                <button
+                  type="button"
+                  onClick={() => setStep(step - 1)}
+                  className="px-6 py-3 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50"
+                >
+                  Anterior
+                </button>
+              )}
+              <button
+                type="submit"
+                className="ml-auto bg-blue-600 text-white px-8 py-3 rounded-lg hover:bg-blue-700 transition-colors"
+              >
+                {step === 4 ? 'Completar Registro' : 'Siguiente'}
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  )
+}
