@@ -4,64 +4,105 @@ import { z } from 'zod'
 
 const serviceRequestSchema = z.object({
   title: z.string().min(10, 'El título debe tener al menos 10 caracteres'),
-  description: z.string().min(50, 'La descripción debe tener al menos 50 caracteres'),
-  categoryId: z.string().min(1, 'Debe seleccionar una categoría'),
-  location: z.string().min(1, 'La ubicación es requerida'),
-  budget: z.string().optional(),
-  urgency: z.enum(['LOW', 'NORMAL', 'HIGH', 'URGENT']),
-  preferredContact: z.enum(['WHATSAPP', 'PHONE', 'EMAIL']),
-  clientName: z.string().min(2, 'El nombre debe tener al menos 2 caracteres'),
-  clientEmail: z.string().email('Email inválido'),
-  clientPhone: z.string().min(10, 'El teléfono debe tener al menos 10 dígitos')
+  description: z.string().min(20, 'La descripción debe tener al menos 20 caracteres'),
+  category: z.string().optional(),
+  location: z.string().optional(),
+  budget: z.number().optional().nullable(),
+  urgency: z.enum(['low', 'normal', 'high', 'urgent']),
+  preferredContact: z.enum(['whatsapp', 'phone', 'email'])
 })
 
 export async function POST(request: NextRequest) {
   try {
     const body = await request.json()
     
-    // Validar datos
-    const validatedData = serviceRequestSchema.parse(body)
+    // Obtener userId del header o body (simulando autenticación)
+    const authHeader = request.headers.get('authorization')
+    let userId = body.userId || localStorage?.getItem?.('userId') // Fallback para desarrollo
     
-    // Verificar que la categoría existe
-    const category = await prisma.category.findUnique({
-      where: { id: validatedData.categoryId }
-    })
+    // En producción, extraer userId del JWT token
+    // const token = authHeader?.replace('Bearer ', '')
+    // const decoded = jwt.verify(token, process.env.JWT_SECRET)
+    // userId = decoded.userId
     
-    if (!category) {
+    if (!userId) {
       return NextResponse.json(
-        { error: 'La categoría seleccionada no es válida' },
-        { status: 400 }
+        { error: 'Usuario no autenticado' },
+        { status: 401 }
       )
     }
 
-    // Buscar o crear el cliente
-    let client = await prisma.user.findUnique({
-      where: { email: validatedData.clientEmail }
+    // Verificar que el usuario existe y es un cliente
+    const user = await prisma.user.findUnique({
+      where: { id: userId }
     })
 
-    if (!client) {
-      // Crear nuevo usuario cliente
-      client = await prisma.user.create({
-        data: {
-          name: validatedData.clientName,
-          email: validatedData.clientEmail,
-          phone: validatedData.clientPhone,
-          role: 'CLIENT'
+    if (!user) {
+      return NextResponse.json(
+        { error: 'Usuario no encontrado' },
+        { status: 404 }
+      )
+    }
+
+    if (user.role !== 'CLIENT') {
+      return NextResponse.json(
+        { error: 'Solo los clientes pueden solicitar servicios' },
+        { status: 403 }
+      )
+    }
+    
+    // Validar datos del servicio
+    const validatedData = serviceRequestSchema.parse(body)
+    
+    // Buscar categoría por nombre si se proporcionó, o usar la primera categoría disponible
+    let categoryId: string
+    if (validatedData.category) {
+      const category = await prisma.category.findFirst({
+        where: { 
+          name: {
+            contains: validatedData.category
+          }
         }
       })
+      categoryId = category?.id || (await prisma.category.findFirst())?.id || ''
+    } else {
+      // Usar la primera categoría disponible como default
+      const defaultCategory = await prisma.category.findFirst()
+      categoryId = defaultCategory?.id || ''
+    }
+
+    if (!categoryId) {
+      return NextResponse.json(
+        { error: 'No hay categorías disponibles en el sistema' },
+        { status: 500 }
+      )
+    }
+
+    // Convertir urgencia a uppercase para la base de datos
+    const urgencyMap: {[key: string]: string} = {
+      'low': 'LOW',
+      'normal': 'NORMAL', 
+      'high': 'HIGH',
+      'urgent': 'URGENT'
+    }
+
+    const contactMap: {[key: string]: string} = {
+      'whatsapp': 'WHATSAPP',
+      'phone': 'PHONE',
+      'email': 'EMAIL'
     }
 
     // Crear la solicitud de servicio
     const serviceRequest = await prisma.serviceRequest.create({
       data: {
-        clientId: client.id,
+        clientId: user.id,
         title: validatedData.title,
         description: validatedData.description,
-        categoryId: validatedData.categoryId,
-        location: validatedData.location,
-        budget: validatedData.budget ? parseFloat(validatedData.budget) : null,
-        urgency: validatedData.urgency,
-        preferredContact: validatedData.preferredContact,
+        categoryId: categoryId,
+        location: validatedData.location || 'No especificada',
+        budget: validatedData.budget,
+        urgency: urgencyMap[validatedData.urgency],
+        preferredContact: contactMap[validatedData.preferredContact],
         status: 'OPEN'
       },
       include: {
@@ -77,10 +118,7 @@ export async function POST(request: NextRequest) {
     })
 
     // Log para seguimiento
-    console.log(`✅ Nueva solicitud de servicio: ${validatedData.title} por ${validatedData.clientName}`)
-
-    // En producción aquí se enviarían notificaciones a profesionales de la categoría
-    // TODO: Implementar notificaciones WhatsApp/Email
+    console.log(`✅ Nueva solicitud de servicio: ${validatedData.title} por ${user.name}`)
 
     return NextResponse.json({
       success: true,
@@ -88,7 +126,7 @@ export async function POST(request: NextRequest) {
       data: {
         requestId: serviceRequest.id,
         title: serviceRequest.title,
-        category: serviceRequest.category.name,
+        category: serviceRequest.category?.name || 'Sin categoría',
         urgency: serviceRequest.urgency,
         location: serviceRequest.location
       }

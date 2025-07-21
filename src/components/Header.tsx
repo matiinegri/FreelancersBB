@@ -29,6 +29,7 @@ export function Header() {
       await fetch('/api/auth/logout', { method: 'POST' })
       localStorage.removeItem('userId')
       localStorage.removeItem('userRole')
+      localStorage.removeItem('userName')
       setIsAuthenticated(false)
       setUserRole(null)
       window.location.href = '/'
@@ -57,7 +58,7 @@ export function Header() {
             <Link href="/profesionales" className="text-gray-700 hover:text-blue-600 transition-colors">
               Profesionales
             </Link>
-            <Link href="/servicios" className="text-gray-700 hover:text-blue-600 transition-colors">
+            <Link href="/solicitar-servicio" className="text-gray-700 hover:text-blue-600 transition-colors">
               Solicitar Servicio
             </Link>
             
@@ -66,6 +67,9 @@ export function Header() {
               <>
                 {userRole === 'PROFESSIONAL' && (
                   <>
+                    <Link href="/oportunidades" className="text-gray-700 hover:text-blue-600 transition-colors">
+                      Oportunidades
+                    </Link>
                     <Link href="/dashboard" className="text-gray-700 hover:text-blue-600 transition-colors flex items-center">
                       <User className="mr-1" size={16} />
                       Mi Dashboard
@@ -75,6 +79,7 @@ export function Header() {
                     </Link>
                   </>
                 )}
+                
                 <button 
                   onClick={handleLogout}
                   className="text-gray-700 hover:text-red-600 transition-colors flex items-center"
@@ -88,9 +93,14 @@ export function Header() {
                 <Link href="/login" className="text-gray-700 hover:text-blue-600 transition-colors">
                   Iniciar Sesión
                 </Link>
-                <Link href="/registro-profesional" className="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition-colors">
-                  Registrarse
-                </Link>
+                <div className="flex space-x-2">
+                  <Link href="/registro-cliente" className="bg-green-600 text-white px-3 py-2 rounded-lg hover:bg-green-700 transition-colors text-sm">
+                    Cliente
+                  </Link>
+                  <Link href="/registro-profesional" className="bg-blue-600 text-white px-3 py-2 rounded-lg hover:bg-blue-700 transition-colors text-sm">
+                    Profesional
+                  </Link>
+                </div>
               </>
             )}
           </nav>
@@ -132,7 +142,7 @@ export function Header() {
               Profesionales
             </Link>
             <Link
-              href="/servicios"
+              href="/solicitar-servicio"
               className="block px-3 py-2 rounded-md text-base font-medium text-gray-700 hover:text-blue-600 hover:bg-gray-50"
               onClick={() => setIsMenuOpen(false)}
             >
@@ -145,6 +155,13 @@ export function Header() {
                 {userRole === 'PROFESSIONAL' && (
                   <>
                     <Link
+                      href="/oportunidades"
+                      className="block px-3 py-2 rounded-md text-base font-medium text-gray-700 hover:text-blue-600 hover:bg-gray-50"
+                      onClick={() => setIsMenuOpen(false)}
+                    >
+                      Oportunidades
+                    </Link>
+                    <Link
                       href="/dashboard"
                       className="block px-3 py-2 rounded-md text-base font-medium text-gray-700 hover:text-blue-600 hover:bg-gray-50 flex items-center"
                       onClick={() => setIsMenuOpen(false)}
@@ -154,17 +171,24 @@ export function Header() {
                     </Link>
                     <Link
                       href="/dashboard/editar-perfil"
-                      className="block px-3 py-2 rounded-md text-base font-medium text-gray-700 hover:text-purple-600 hover:bg-purple-50"
+                      className="block px-3 py-2 rounded-md text-base font-medium text-gray-700 hover:text-purple-600 hover:bg-gray-50"
                       onClick={() => setIsMenuOpen(false)}
                     >
                       Editar Perfil
                     </Link>
                   </>
                 )}
+                
+                {userRole === 'CLIENT' && (
+                  <>
+                    {/* Client-specific options removed as per user request */}
+                  </>
+                )}
+                
                 <button
                   onClick={() => {
-                    handleLogout()
                     setIsMenuOpen(false)
+                    handleLogout()
                   }}
                   className="block w-full text-left px-3 py-2 rounded-md text-base font-medium text-red-600 hover:text-red-700 hover:bg-red-50 flex items-center"
                 >
@@ -182,11 +206,18 @@ export function Header() {
                   Iniciar Sesión
                 </Link>
                 <Link
-                  href="/registro-profesional"
-                  className="block px-3 py-2 rounded-md text-base font-medium bg-blue-600 text-white hover:bg-blue-700 mx-3 text-center"
+                  href="/registro-cliente"
+                  className="block px-3 py-2 rounded-md text-base font-medium bg-green-600 text-white hover:bg-green-700 mx-3 mt-2"
                   onClick={() => setIsMenuOpen(false)}
                 >
-                  Registrarse
+                  Registrarse como Cliente
+                </Link>
+                <Link
+                  href="/registro-profesional"
+                  className="block px-3 py-2 rounded-md text-base font-medium bg-blue-600 text-white hover:bg-blue-700 mx-3 mt-1"
+                  onClick={() => setIsMenuOpen(false)}
+                >
+                  Registrarse como Profesional
                 </Link>
               </>
             )}

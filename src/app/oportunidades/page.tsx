@@ -114,6 +114,21 @@ export default function OpportunityListPage() {
   })
 
   const handleContactClient = (request: ServiceRequest) => {
+    // Verificar que el usuario esté autenticado
+    const userId = localStorage.getItem('userId')
+    const userRole = localStorage.getItem('userRole')
+    
+    if (!userId) {
+      alert('Debes iniciar sesión para contactar clientes')
+      window.location.href = '/login'
+      return
+    }
+
+    if (userRole !== 'PROFESSIONAL') {
+      alert('Solo los profesionales pueden contactar clientes')
+      return
+    }
+
     const message = `Hola! Vi tu solicitud de "${request.title}" en FreelancersBB y me interesa ayudarte. ¿Podemos conversar sobre el proyecto?`
     const phone = request.client?.phone || '1234567890'
     const whatsappUrl = `https://wa.me/549${phone.replace(/\D/g, '')}?text=${encodeURIComponent(message)}`
