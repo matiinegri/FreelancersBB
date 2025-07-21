@@ -29,6 +29,14 @@ export async function POST(request: NextRequest) {
       )
     }
 
+    // Verificar que el usuario tenga contraseña
+    if (!user.password) {
+      return NextResponse.json(
+        { error: 'Usuario sin contraseña configurada' },
+        { status: 401 }
+      )
+    }
+
     // Verificar contraseña
     const isValidPassword = await bcrypt.compare(password, user.password)
 

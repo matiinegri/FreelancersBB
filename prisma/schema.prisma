@@ -27,29 +27,32 @@ model User {
 }
 
 model Professional {
-  id           String           @id @default(cuid())
-  userId       String           @unique
+  id           String                 @id @default(cuid())
+  userId       String                 @unique
   description  String?
   experience   Int?
   location     String?
   hourlyRate   Float?
-  availability Boolean          @default(true)
-  verified     Boolean          @default(false)
+  availability Boolean                @default(true)
+  verified     Boolean                @default(false)
   verifiedAt   DateTime?
-  totalJobs    Int              @default(0)
+  totalJobs    Int                    @default(0)
   rating       Float?
-  reviewCount  Int              @default(0)
-  isPremium    Boolean          @default(false)
+  reviewCount  Int                    @default(0)
+  isPremium    Boolean                @default(false)
   premiumUntil DateTime?
-  createdAt    DateTime         @default(now())
-  updatedAt    DateTime         @updatedAt
+  createdAt    DateTime               @default(now())
+  updatedAt    DateTime               @updatedAt
   contracts    Contract[]
   portfolio    Portfolio[]
-  user         User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  user         User                   @relation(fields: [userId], references: [id], onDelete: Cascade)
   proposals    Proposal[]
   reviews      Review[]
   requests     ServiceRequest[]
-  categories   Category[]       @relation("CategoryToProfessional")
+  categories   Category[]             @relation("CategoryToProfessional")
+  skills       Skill[]
+  certifications Certification[]
+  settings     ProfessionalSettings?
 
   @@map("professionals")
 }
@@ -154,4 +157,44 @@ model Review {
   reviewer       User         @relation(fields: [reviewerId], references: [id])
 
   @@map("reviews")
+}
+
+model Skill {
+  id             String       @id @default(cuid())
+  professionalId String
+  name           String
+  level          String       // Básico, Intermedio, Avanzado, Experto
+  createdAt      DateTime     @default(now())
+  professional   Professional @relation(fields: [professionalId], references: [id], onDelete: Cascade)
+
+  @@map("skills")
+}
+
+model Certification {
+  id             String       @id @default(cuid())
+  professionalId String
+  name           String
+  issuer         String
+  issuedDate     DateTime?
+  expiryDate     DateTime?
+  credentialId   String?
+  credentialUrl  String?
+  createdAt      DateTime     @default(now())
+  professional   Professional @relation(fields: [professionalId], references: [id], onDelete: Cascade)
+
+  @@map("certifications")
+}
+
+model ProfessionalSettings {
+  id             String       @id @default(cuid())
+  professionalId String       @unique
+  available      Boolean      @default(true)
+  weeklyHours    Int?
+  workSchedule   String?
+  responseTime   String?
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+  professional   Professional @relation(fields: [professionalId], references: [id], onDelete: Cascade)
+
+  @@map("professional_settings")
 }

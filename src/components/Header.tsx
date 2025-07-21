@@ -65,10 +65,15 @@ export function Header() {
             {isAuthenticated ? (
               <>
                 {userRole === 'PROFESSIONAL' && (
-                  <Link href="/dashboard" className="text-gray-700 hover:text-blue-600 transition-colors flex items-center">
-                    <User className="mr-1" size={16} />
-                    Mi Dashboard
-                  </Link>
+                  <>
+                    <Link href="/dashboard" className="text-gray-700 hover:text-blue-600 transition-colors flex items-center">
+                      <User className="mr-1" size={16} />
+                      Mi Dashboard
+                    </Link>
+                    <Link href="/dashboard/editar-perfil" className="text-gray-700 hover:text-purple-600 transition-colors">
+                      Editar Perfil
+                    </Link>
+                  </>
                 )}
                 <button 
                   onClick={handleLogout}
@@ -138,14 +143,23 @@ export function Header() {
             {isAuthenticated ? (
               <>
                 {userRole === 'PROFESSIONAL' && (
-                  <Link
-                    href="/dashboard"
-                    className="block px-3 py-2 rounded-md text-base font-medium text-gray-700 hover:text-blue-600 hover:bg-gray-50 flex items-center"
-                    onClick={() => setIsMenuOpen(false)}
-                  >
-                    <User className="mr-2" size={16} />
-                    Mi Dashboard
-                  </Link>
+                  <>
+                    <Link
+                      href="/dashboard"
+                      className="block px-3 py-2 rounded-md text-base font-medium text-gray-700 hover:text-blue-600 hover:bg-gray-50 flex items-center"
+                      onClick={() => setIsMenuOpen(false)}
+                    >
+                      <User className="mr-2" size={16} />
+                      Mi Dashboard
+                    </Link>
+                    <Link
+                      href="/dashboard/editar-perfil"
+                      className="block px-3 py-2 rounded-md text-base font-medium text-gray-700 hover:text-purple-600 hover:bg-purple-50"
+                      onClick={() => setIsMenuOpen(false)}
+                    >
+                      Editar Perfil
+                    </Link>
+                  </>
                 )}
                 <button
                   onClick={() => {

@@ -137,7 +137,7 @@ export default function OpportunityListPage() {
           
           <div className="flex items-center justify-between">
             <div>
-              <h1 className="text-3xl font-bold text-gray-900 mb-2">📋 Todas las Oportunidades (VERSIÓN NUEVA)</h1>
+              <h1 className="text-3xl font-bold text-gray-900 mb-2">Todas las Oportunidades</h1>
               <p className="text-gray-600">Explora todos los trabajos disponibles en tu área</p>
             </div>
             <div className="flex items-center text-sm text-gray-500">

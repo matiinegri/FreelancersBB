@@ -528,13 +528,20 @@ export default function DashboardPage() {
             {/* Quick Actions */}
             <div className="bg-white rounded-lg shadow-sm p-6">
               <h3 className="text-lg font-semibold text-gray-900 mb-4">Acciones Rápidas</h3>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                 <Link 
                   href="/profesionales"
                   className="flex items-center justify-center px-4 py-3 bg-blue-50 text-blue-600 rounded-lg hover:bg-blue-100 transition-colors"
                 >
                   <Eye size={20} className="mr-2" />
                   Ver mi perfil público
+                </Link>
+                <Link 
+                  href="/dashboard/editar-perfil"
+                  className="flex items-center justify-center px-4 py-3 bg-purple-50 text-purple-600 rounded-lg hover:bg-purple-100 transition-colors"
+                >
+                  <Edit size={20} className="mr-2" />
+                  Editar mi perfil
                 </Link>
                 <button className="flex items-center justify-center px-4 py-3 bg-green-50 text-green-600 rounded-lg hover:bg-green-100 transition-colors">
                   <MessageCircle size={20} className="mr-2" />
