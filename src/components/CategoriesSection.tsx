@@ -14,16 +14,31 @@ interface Category {
 export function CategoriesSection() {
   const [categories, setCategories] = useState<Category[]>([])
   const [loading, setLoading] = useState(true)
+  const [error, setError] = useState(false)
 
   useEffect(() => {
     fetch('/api/categories')
-      .then(res => res.json())
+      .then(res => {
+        if (!res.ok) {
+          throw new Error('Network response was not ok')
+        }
+        return res.json()
+      })
       .then(data => {
-        setCategories(data)
+        // Asegurar que data es un array
+        if (Array.isArray(data)) {
+          setCategories(data)
+        } else {
+          console.error('Expected array but got:', data)
+          setCategories([])
+          setError(true)
+        }
         setLoading(false)
       })
       .catch(error => {
         console.error('Error fetching categories:', error)
+        setCategories([])
+        setError(true)
         setLoading(false)
       })
   }, [])
@@ -40,6 +55,19 @@ export function CategoriesSection() {
                 <div className="w-16 h-4 bg-gray-300 rounded mx-auto"></div>
               </div>
             ))}
+          </div>
+        </div>
+      </section>
+    )
+  }
+
+  if (error || categories.length === 0) {
+    return (
+      <section className="py-16 bg-white">
+        <div className="max-w-7xl mx-auto px-4">
+          <h3 className="text-3xl font-bold text-center text-gray-900 mb-12">Servicios Disponibles</h3>
+          <div className="text-center">
+            <p className="text-gray-600">No se pudieron cargar las categorías en este momento.</p>
           </div>
         </div>
       </section>
