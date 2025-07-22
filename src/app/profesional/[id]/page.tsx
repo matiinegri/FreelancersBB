@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useCallback } from 'react'
 import { useParams } from 'next/navigation'
 import { ArrowLeft, Star, MapPin, Clock, Phone, MessageCircle, Share2, Camera, CheckCircle, Calendar } from 'lucide-react'
 import Link from 'next/link'
@@ -52,13 +52,7 @@ export default function ProfessionalProfilePage() {
     serviceDescription: ''
   })
 
-  useEffect(() => {
-    if (professionalId) {
-      loadProfessionalData()
-    }
-  }, [professionalId])
-
-  const loadProfessionalData = async () => {
+  const loadProfessionalData = useCallback(async () => {
     try {
       setLoading(true)
       
@@ -81,7 +75,13 @@ export default function ProfessionalProfilePage() {
     } finally {
       setLoading(false)
     }
-  }
+  }, [professionalId])
+
+  useEffect(() => {
+    if (professionalId) {
+      loadProfessionalData()
+    }
+  }, [professionalId, loadProfessionalData])
 
   const handleShare = async () => {
     if (navigator.share && professional) {
