@@ -8,7 +8,7 @@ export async function GET(
   try {
     const professionalId = params.id
 
-    // Obtener todas las reseñas del profesional
+    // Obtener todas las reseñas del profesional desde la base de datos
     const reviews = await prisma.review.findMany({
       where: {
         professionalId: professionalId

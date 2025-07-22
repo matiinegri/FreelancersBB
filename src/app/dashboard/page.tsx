@@ -73,10 +73,12 @@ export default function DashboardPage() {
         setProfessional(data)
         setEditForm(data)
       } else {
-        console.error('Error loading professional data')
+        throw new Error('Failed to fetch professional data')
       }
     } catch (error) {
       console.error('Error loading professional data:', error)
+      setProfessional(null)
+      setEditForm({})
     } finally {
       setLoading(false)
     }
@@ -90,10 +92,11 @@ export default function DashboardPage() {
         const data = await response.json()
         setServiceRequests(data)
       } else {
-        console.error('Error loading service requests')
+        throw new Error('Failed to fetch service requests')
       }
     } catch (error) {
       console.error('Error loading service requests:', error)
+      setServiceRequests([])
     } finally {
       setLoadingRequests(false)
     }

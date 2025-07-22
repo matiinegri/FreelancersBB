@@ -24,10 +24,28 @@ export default function ProfessionalRegistrationPage() {
         if (response.ok) {
           const data = await response.json()
           setCategories(data)
+        } else {
+          // Si falla la API, usar categorías por defecto
+          console.log('API failed, using default categories')
+          setDefaultCategories()
         }
       } catch (error) {
         console.error('Error loading categories:', error)
+        // Si hay error, usar categorías por defecto
+        setDefaultCategories()
       }
+    }
+    
+    const setDefaultCategories = () => {
+      const defaultCategories = [
+        { id: 'electricidad', name: 'Electricidad', icon: '⚡' },
+        { id: 'plomeria', name: 'Plomería', icon: '🔧' },
+        { id: 'albanileria', name: 'Albañilería', icon: '🧱' },
+        { id: 'carpinteria', name: 'Carpintería', icon: '🪚' },
+        { id: 'pintura', name: 'Pintura', icon: '🎨' },
+        { id: 'gas', name: 'Gas', icon: '🔥' }
+      ]
+      setCategories(defaultCategories)
     }
     
     loadCategories()

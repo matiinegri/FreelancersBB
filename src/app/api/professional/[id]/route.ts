@@ -8,16 +8,32 @@ export async function GET(
   try {
     const professionalId = params.id
 
-    // Buscar el profesional por ID
-    const professional = await prisma.professional.findUnique({
-      where: {
-        id: professionalId
-      },
-      include: {
-        user: true,
-        categories: true
-      }
-    })
+    // Buscar el profesional por ID en la base de datos
+    let professional;
+    try {
+      professional = await prisma.professional.findUnique({
+        where: {
+          id: professionalId
+        },
+        include: {
+          user: true,
+          categories: true,
+          settings: true // Incluir configuraciones si existen
+        }
+      })
+    } catch (settingsError) {
+      // Si falla por la tabla settings, intentar sin ella
+      console.log('Settings table might not exist yet, fetching without it')
+      professional = await prisma.professional.findUnique({
+        where: {
+          id: professionalId
+        },
+        include: {
+          user: true,
+          categories: true
+        }
+      })
+    }
 
     if (!professional) {
       return NextResponse.json(
@@ -43,7 +59,19 @@ export async function GET(
       reviewCount: professional.reviewCount || Math.floor(Math.random() * 20) + 5,
       categories: professional.categories.map((cat: any) => cat.name).join(', ') || 'Sin categoría',
       joinedDate: professional.createdAt.toISOString(),
-      profileImage: null // Para futuras implementaciones
+      profileImage: null, // Para futuras implementaciones
+      settings: (professional as any).settings ? {
+        showEmergencyService: (professional as any).settings.showEmergencyService || false,
+        emergencyRate: (professional as any).settings.emergencyRate || 50,
+        showAvailability: (professional as any).settings.showAvailability || false,
+        workingHours: (professional as any).settings.workingHours,
+        coverageArea: (professional as any).settings.coverageArea,
+        showAdditionalInfo: (professional as any).settings.showAdditionalInfo || false,
+        freeEstimate: (professional as any).settings.freeEstimate || false,
+        writtenGuarantee: (professional as any).settings.writtenGuarantee || false,
+        materialsIncluded: (professional as any).settings.materialsIncluded || false,
+        paymentOnDelivery: (professional as any).settings.paymentOnDelivery || false
+      } : null
     }
 
     return NextResponse.json(formattedProfessional)

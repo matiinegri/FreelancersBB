@@ -1,7 +1,7 @@
 'use client'
 
 import { useState, useEffect } from 'react'
-import { ArrowLeft, Save, X, Plus, User, Camera } from 'lucide-react'
+import { ArrowLeft, Save, X, Plus, User, Camera, Settings, Clock, MapPin, Info } from 'lucide-react'
 import { Header } from '@/components/Header'
 
 interface PortfolioItem {
@@ -32,6 +32,28 @@ export default function EditProfilePage() {
   const [newPortfolioItem, setNewPortfolioItem] = useState<PortfolioItem>({
     image: '',
     description: ''
+  })
+
+  // Configuraciones de perfil público
+  const [profileSettings, setProfileSettings] = useState({
+    showEmergencyService: false,
+    emergencyRate: 50,
+    showAvailability: false,
+    workingHours: {
+      monday: '8:00-18:00',
+      tuesday: '8:00-18:00',
+      wednesday: '8:00-18:00',
+      thursday: '8:00-18:00',
+      friday: '8:00-18:00',
+      saturday: '8:00-13:00',
+      sunday: 'Solo urgencias'
+    },
+    coverageArea: 'Radio de 15km',
+    showAdditionalInfo: false,
+    freeEstimate: false,
+    writtenGuarantee: false,
+    materialsIncluded: false,
+    paymentOnDelivery: false
   })
 
   const [professionalId, setProfessionalId] = useState<string | null>(null)
@@ -90,9 +112,12 @@ export default function EditProfilePage() {
             ])
           }
         }
+      } else {
+        throw new Error('Failed to fetch professional data')
       }
     } catch (error) {
-      console.error('Error loading profile:', error)
+      console.error('Error loading professional data:', error)
+      // Mantener valores por defecto vacíos si falla
     } finally {
       setLoading(false)
     }
@@ -104,9 +129,12 @@ export default function EditProfilePage() {
       if (response.ok) {
         const data = await response.json()
         setCategories(data)
+      } else {
+        throw new Error('Failed to fetch categories')
       }
     } catch (error) {
       console.error('Error loading categories:', error)
+      setCategories([])
     }
   }
 
@@ -140,6 +168,36 @@ export default function EditProfilePage() {
     }
   }
 
+  const handleSaveProfileSettings = async () => {
+    try {
+      setSaving(true)
+      
+      if (!professionalId) {
+        alert('Error: ID del profesional no encontrado')
+        return
+      }
+      
+      const response = await fetch(`/api/professional/${professionalId}/settings`, {
+        method: 'PUT',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(profileSettings)
+      })
+
+      if (response.ok) {
+        alert('Configuraciones guardadas exitosamente')
+      } else {
+        alert('Error al guardar las configuraciones')
+      }
+    } catch (error) {
+      console.error('Error saving profile settings:', error)
+      alert('Error al guardar las configuraciones')
+    } finally {
+      setSaving(false)
+    }
+  }
+
   const addPortfolioItem = () => {
     if (newPortfolioItem.image && newPortfolioItem.description) {
       setPortfolio([...portfolio, { ...newPortfolioItem, id: Date.now().toString() }])
@@ -156,6 +214,7 @@ export default function EditProfilePage() {
 
   const tabs = [
     { id: 'basica', label: 'Información Básica', icon: User },
+    { id: 'configuraciones', label: 'Configuraciones de Perfil', icon: Settings },
     { id: 'portfolio', label: 'Portfolio', icon: Camera }
   ]
 
@@ -351,6 +410,229 @@ export default function EditProfilePage() {
                   >
                     <Save className="mr-2" size={16} />
                     {saving ? 'Guardando...' : 'Guardar Cambios'}
+                  </button>
+                </div>
+              </div>
+            )}
+
+            {/* Configuraciones de Perfil */}
+            {activeTab === 'configuraciones' && (
+              <div className="space-y-8">
+                <div>
+                  <h3 className="text-lg font-semibold text-gray-900 mb-4">Configuraciones de Perfil Público</h3>
+                  <p className="text-gray-600 mb-6">Controla qué información adicional aparece en tu perfil público. Los clientes verán solo las secciones que habilites.</p>
+                </div>
+
+                {/* Servicio de Urgencias */}
+                <div className="border border-gray-200 rounded-lg p-6">
+                  <div className="flex items-center justify-between mb-4">
+                    <div>
+                      <h4 className="text-md font-medium text-gray-900 flex items-center">
+                        <Clock className="mr-2 text-orange-500" size={20} />
+                        Servicio de Urgencias
+                      </h4>
+                      <p className="text-sm text-gray-600">Mostrar que ofreces servicios de emergencia con recargo</p>
+                    </div>
+                    <label className="relative inline-flex items-center cursor-pointer">
+                      <input
+                        type="checkbox"
+                        checked={profileSettings.showEmergencyService}
+                        onChange={(e) => setProfileSettings({...profileSettings, showEmergencyService: e.target.checked})}
+                        className="sr-only peer"
+                      />
+                      <div className="w-11 h-6 bg-gray-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-blue-300 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-blue-600"></div>
+                    </label>
+                  </div>
+                  
+                  {profileSettings.showEmergencyService && (
+                    <div className="mt-4 pl-6">
+                      <label className="block text-sm font-medium text-gray-700 mb-2">
+                        Recargo por urgencias (%)
+                      </label>
+                      <select
+                        value={profileSettings.emergencyRate}
+                        onChange={(e) => setProfileSettings({...profileSettings, emergencyRate: Number(e.target.value)})}
+                        className="w-48 px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                      >
+                        <option value={25}>25% - Recargo mínimo</option>
+                        <option value={50}>50% - Recargo estándar</option>
+                        <option value={75}>75% - Recargo alto</option>
+                        <option value={100}>100% - Recargo máximo</option>
+                      </select>
+                    </div>
+                  )}
+                </div>
+
+                {/* Disponibilidad y Horarios */}
+                <div className="border border-gray-200 rounded-lg p-6">
+                  <div className="flex items-center justify-between mb-4">
+                    <div>
+                      <h4 className="text-md font-medium text-gray-900 flex items-center">
+                        <MapPin className="mr-2 text-green-500" size={20} />
+                        Disponibilidad y Cobertura
+                      </h4>
+                      <p className="text-sm text-gray-600">Mostrar horarios de trabajo y zona de cobertura</p>
+                    </div>
+                    <label className="relative inline-flex items-center cursor-pointer">
+                      <input
+                        type="checkbox"
+                        checked={profileSettings.showAvailability}
+                        onChange={(e) => setProfileSettings({...profileSettings, showAvailability: e.target.checked})}
+                        className="sr-only peer"
+                      />
+                      <div className="w-11 h-6 bg-gray-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-blue-300 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-blue-600"></div>
+                    </label>
+                  </div>
+                  
+                  {profileSettings.showAvailability && (
+                    <div className="mt-4 pl-6 space-y-4">
+                      <div>
+                        <label className="block text-sm font-medium text-gray-700 mb-2">
+                          Zona de cobertura
+                        </label>
+                        <select
+                          value={profileSettings.coverageArea}
+                          onChange={(e) => setProfileSettings({...profileSettings, coverageArea: e.target.value})}
+                          className="w-full max-w-md px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                        >
+                          <option value="Radio de 10km">Radio de 10km</option>
+                          <option value="Radio de 15km">Radio de 15km</option>
+                          <option value="Radio de 20km">Radio de 20km</option>
+                          <option value="Radio de 30km">Radio de 30km</option>
+                          <option value="Toda Bahía Blanca">Toda Bahía Blanca</option>
+                          <option value="Bahía Blanca y alrededores">Bahía Blanca y alrededores</option>
+                        </select>
+                      </div>
+                      
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                          <label className="block text-sm font-medium text-gray-700 mb-2">
+                            Lunes a Viernes
+                          </label>
+                          <select
+                            value={profileSettings.workingHours.monday}
+                            onChange={(e) => setProfileSettings({
+                              ...profileSettings, 
+                              workingHours: {
+                                ...profileSettings.workingHours,
+                                monday: e.target.value,
+                                tuesday: e.target.value,
+                                wednesday: e.target.value,
+                                thursday: e.target.value,
+                                friday: e.target.value
+                              }
+                            })}
+                            className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                          >
+                            <option value="8:00-18:00">8:00 - 18:00</option>
+                            <option value="7:00-17:00">7:00 - 17:00</option>
+                            <option value="9:00-19:00">9:00 - 19:00</option>
+                            <option value="8:00-16:00">8:00 - 16:00</option>
+                            <option value="24 horas">24 horas</option>
+                          </select>
+                        </div>
+                        
+                        <div>
+                          <label className="block text-sm font-medium text-gray-700 mb-2">
+                            Sábados
+                          </label>
+                          <select
+                            value={profileSettings.workingHours.saturday}
+                            onChange={(e) => setProfileSettings({
+                              ...profileSettings, 
+                              workingHours: {...profileSettings.workingHours, saturday: e.target.value}
+                            })}
+                            className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                          >
+                            <option value="8:00-13:00">8:00 - 13:00</option>
+                            <option value="8:00-16:00">8:00 - 16:00</option>
+                            <option value="9:00-14:00">9:00 - 14:00</option>
+                            <option value="No trabajo">No trabajo</option>
+                            <option value="Solo urgencias">Solo urgencias</option>
+                          </select>
+                        </div>
+                      </div>
+                    </div>
+                  )}
+                </div>
+
+                {/* Información Adicional */}
+                <div className="border border-gray-200 rounded-lg p-6">
+                  <div className="flex items-center justify-between mb-4">
+                    <div>
+                      <h4 className="text-md font-medium text-gray-900 flex items-center">
+                        <Info className="mr-2 text-blue-500" size={20} />
+                        Información Adicional
+                      </h4>
+                      <p className="text-sm text-gray-600">Destacar servicios y políticas especiales</p>
+                    </div>
+                    <label className="relative inline-flex items-center cursor-pointer">
+                      <input
+                        type="checkbox"
+                        checked={profileSettings.showAdditionalInfo}
+                        onChange={(e) => setProfileSettings({...profileSettings, showAdditionalInfo: e.target.checked})}
+                        className="sr-only peer"
+                      />
+                      <div className="w-11 h-6 bg-gray-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-blue-300 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-blue-600"></div>
+                    </label>
+                  </div>
+                  
+                  {profileSettings.showAdditionalInfo && (
+                    <div className="mt-4 pl-6">
+                      <p className="text-sm text-gray-600 mb-4">Selecciona las opciones que aplican a tu servicio:</p>
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <label className="flex items-center">
+                          <input
+                            type="checkbox"
+                            checked={profileSettings.freeEstimate}
+                            onChange={(e) => setProfileSettings({...profileSettings, freeEstimate: e.target.checked})}
+                            className="mr-3 h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded"
+                          />
+                          <span className="text-sm text-gray-700">Presupuesto sin cargo</span>
+                        </label>
+                        
+                        <label className="flex items-center">
+                          <input
+                            type="checkbox"
+                            checked={profileSettings.writtenGuarantee}
+                            onChange={(e) => setProfileSettings({...profileSettings, writtenGuarantee: e.target.checked})}
+                            className="mr-3 h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded"
+                          />
+                          <span className="text-sm text-gray-700">Garantía por escrito</span>
+                        </label>
+                        
+                        <label className="flex items-center">
+                          <input
+                            type="checkbox"
+                            checked={profileSettings.materialsIncluded}
+                            onChange={(e) => setProfileSettings({...profileSettings, materialsIncluded: e.target.checked})}
+                            className="mr-3 h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded"
+                          />
+                          <span className="text-sm text-gray-700">Materiales incluidos</span>
+                        </label>
+                        
+                        <label className="flex items-center">
+                          <input
+                            type="checkbox"
+                            checked={profileSettings.paymentOnDelivery}
+                            onChange={(e) => setProfileSettings({...profileSettings, paymentOnDelivery: e.target.checked})}
+                            className="mr-3 h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded"
+                          />
+                          <span className="text-sm text-gray-700">Pago contra entrega</span>
+                        </label>
+                      </div>
+                    </div>
+                  )}
+                </div>
+
+                <div className="flex justify-end">
+                  <button
+                    onClick={handleSaveProfileSettings}
+                    disabled={saving}
+                    className="inline-flex items-center px-4 py-2 bg-blue-600 text-white text-sm font-medium rounded-lg hover:bg-blue-700 focus:ring-4 focus:ring-blue-300 disabled:opacity-50"
+                  >
+                    <Save className="mr-2" size={16} />
+                    {saving ? 'Guardando...' : 'Guardar Configuraciones'}
                   </button>
                 </div>
               </div>

@@ -186,15 +186,28 @@ model Certification {
 }
 
 model ProfessionalSettings {
-  id             String       @id @default(cuid())
-  professionalId String       @unique
-  available      Boolean      @default(true)
-  weeklyHours    Int?
-  workSchedule   String?
-  responseTime   String?
-  createdAt      DateTime     @default(now())
-  updatedAt      DateTime     @updatedAt
-  professional   Professional @relation(fields: [professionalId], references: [id], onDelete: Cascade)
+  id                    String       @id @default(cuid())
+  professionalId        String       @unique
+  available             Boolean      @default(true)
+  weeklyHours           Int?
+  workSchedule          String?
+  responseTime          String?
+  
+  // Configuraciones de perfil público
+  showEmergencyService  Boolean      @default(false)
+  emergencyRate         Float?       // Porcentaje de recargo (ej: 50 para 50%)
+  showAvailability      Boolean      @default(false)
+  workingHours          String?      // JSON con horarios
+  coverageArea          String?      // Radio de cobertura
+  showAdditionalInfo    Boolean      @default(false)
+  freeEstimate          Boolean      @default(false)
+  writtenGuarantee      Boolean      @default(false)
+  materialsIncluded     Boolean      @default(false)
+  paymentOnDelivery     Boolean      @default(false)
+  
+  createdAt            DateTime     @default(now())
+  updatedAt            DateTime     @updatedAt
+  professional         Professional @relation(fields: [professionalId], references: [id], onDelete: Cascade)
 
   @@map("professional_settings")
 }

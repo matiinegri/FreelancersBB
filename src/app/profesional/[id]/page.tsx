@@ -22,6 +22,18 @@ interface Professional {
   reviewCount: number
   categories: string
   joinedDate: string
+  settings?: {
+    showEmergencyService?: boolean
+    emergencyRate?: number
+    showAvailability?: boolean
+    workingHours?: string
+    coverageArea?: string
+    showAdditionalInfo?: boolean
+    freeEstimate?: boolean
+    writtenGuarantee?: boolean
+    materialsIncluded?: boolean
+    paymentOnDelivery?: boolean
+  }
 }
 
 interface Review {
@@ -353,7 +365,7 @@ export default function ProfessionalProfilePage() {
                     </div>
 
                     {/* Estadísticas rápidas */}
-                    <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                       <div className="text-center p-4 bg-blue-50 rounded-lg">
                         <div className="text-2xl font-bold text-blue-600">{professional.experience}</div>
                         <div className="text-sm text-blue-700">Años de experiencia</div>
@@ -365,10 +377,6 @@ export default function ProfessionalProfilePage() {
                       <div className="text-center p-4 bg-yellow-50 rounded-lg">
                         <div className="text-2xl font-bold text-yellow-600">{professional.rating.toFixed(1)}</div>
                         <div className="text-sm text-yellow-700">Calificación promedio</div>
-                      </div>
-                      <div className="text-center p-4 bg-purple-50 rounded-lg">
-                        <div className="text-2xl font-bold text-purple-600">24h</div>
-                        <div className="text-sm text-purple-700">Tiempo de respuesta</div>
                       </div>
                     </div>
 
@@ -383,81 +391,98 @@ export default function ProfessionalProfilePage() {
                             <span className="text-gray-500 text-sm">/hora</span>
                           </div>
                         </div>
-                        <div className="border border-gray-200 rounded-lg p-4 hover:border-green-300 transition-colors">
-                          <h4 className="font-medium text-gray-900 mb-2">Urgencias</h4>
-                          <p className="text-sm text-gray-600">Disponible 24/7 para emergencias</p>
-                          <div className="mt-2">
-                            <span className="text-lg font-bold text-green-600">Recargo</span>
-                            <span className="text-gray-500 text-sm"> +50%</span>
+                        
+                        {/* Servicio de urgencias - Solo mostrar si el profesional lo habilitó */}
+                        {professional.settings?.showEmergencyService && (
+                          <div className="border border-gray-200 rounded-lg p-4 hover:border-green-300 transition-colors">
+                            <h4 className="font-medium text-gray-900 mb-2">Urgencias</h4>
+                            <p className="text-sm text-gray-600">Disponible 24/7 para emergencias</p>
+                            <div className="mt-2">
+                              <span className="text-lg font-bold text-green-600">Recargo</span>
+                              <span className="text-gray-500 text-sm"> +{professional.settings.emergencyRate || 50}%</span>
+                            </div>
                           </div>
-                        </div>
+                        )}
                       </div>
                     </div>
 
-                    {/* Disponibilidad */}
-                    <div>
-                      <h3 className="text-lg font-semibold text-gray-900 mb-3">Disponibilidad</h3>
-                      <div className="bg-gray-50 rounded-lg p-4">
-                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                          <div>
-                            <h4 className="font-medium text-gray-700 mb-2">Horarios de trabajo</h4>
-                            <div className="space-y-1 text-sm">
-                              <div className="flex justify-between">
-                                <span className="text-gray-600">Lunes a Viernes:</span>
-                                <span className="text-gray-900">8:00 - 18:00</span>
-                              </div>
-                              <div className="flex justify-between">
-                                <span className="text-gray-600">Sábados:</span>
-                                <span className="text-gray-900">8:00 - 13:00</span>
-                              </div>
-                              <div className="flex justify-between">
-                                <span className="text-gray-600">Domingos:</span>
-                                <span className="text-red-600">Solo urgencias</span>
+                    {/* Disponibilidad - Solo mostrar si el profesional lo habilitó */}
+                    {professional.settings?.showAvailability && (
+                      <div>
+                        <h3 className="text-lg font-semibold text-gray-900 mb-3">Disponibilidad</h3>
+                        <div className="bg-gray-50 rounded-lg p-4">
+                          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div>
+                              <h4 className="font-medium text-gray-700 mb-2">Horarios de trabajo</h4>
+                              <div className="space-y-1 text-sm">
+                                <div className="flex justify-between">
+                                  <span className="text-gray-600">Lunes a Viernes:</span>
+                                  <span className="text-gray-900">8:00 - 18:00</span>
+                                </div>
+                                <div className="flex justify-between">
+                                  <span className="text-gray-600">Sábados:</span>
+                                  <span className="text-gray-900">8:00 - 13:00</span>
+                                </div>
+                                <div className="flex justify-between">
+                                  <span className="text-gray-600">Domingos:</span>
+                                  <span className="text-red-600">Solo urgencias</span>
+                                </div>
                               </div>
                             </div>
-                          </div>
-                          <div>
-                            <h4 className="font-medium text-gray-700 mb-2">Zona de cobertura</h4>
-                            <div className="space-y-1 text-sm">
-                              <div className="flex items-center">
-                                <MapPin size={14} className="text-green-500 mr-2" />
-                                <span className="text-gray-600 capitalize">{professional.location.replace('-', ' ')}</span>
-                              </div>
-                              <div className="flex items-center">
-                                <MapPin size={14} className="text-green-500 mr-2" />
-                                <span className="text-gray-600">Radio de 15km</span>
-                              </div>
-                              <div className="flex items-center">
-                                <Clock size={14} className="text-blue-500 mr-2" />
-                                <span className="text-gray-600">Sin cargo por traslado</span>
+                            <div>
+                              <h4 className="font-medium text-gray-700 mb-2">Zona de cobertura</h4>
+                              <div className="space-y-1 text-sm">
+                                <div className="flex items-center">
+                                  <MapPin size={14} className="text-green-500 mr-2" />
+                                  <span className="text-gray-600 capitalize">{professional.location.replace('-', ' ')}</span>
+                                </div>
+                                <div className="flex items-center">
+                                  <MapPin size={14} className="text-green-500 mr-2" />
+                                  <span className="text-gray-600">{professional.settings.coverageArea || 'Radio de 15km'}</span>
+                                </div>
+                                <div className="flex items-center">
+                                  <Clock size={14} className="text-blue-500 mr-2" />
+                                  <span className="text-gray-600">Sin cargo por traslado</span>
+                                </div>
                               </div>
                             </div>
                           </div>
                         </div>
                       </div>
-                    </div>
+                    )}
 
-                    <div>
-                      <h3 className="text-lg font-semibold text-gray-900 mb-3">Información adicional</h3>
-                      <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
-                        <div className="flex items-center p-3 bg-gray-50 rounded-lg">
-                          <CheckCircle className="text-green-500 mr-3" size={16} />
-                          <span className="text-gray-700">Presupuesto sin cargo</span>
-                        </div>
-                        <div className="flex items-center p-3 bg-gray-50 rounded-lg">
-                          <CheckCircle className="text-green-500 mr-3" size={16} />
-                          <span className="text-gray-700">Garantía por escrito</span>
-                        </div>
-                        <div className="flex items-center p-3 bg-gray-50 rounded-lg">
-                          <CheckCircle className="text-green-500 mr-3" size={16} />
-                          <span className="text-gray-700">Materiales incluidos</span>
-                        </div>
-                        <div className="flex items-center p-3 bg-gray-50 rounded-lg">
-                          <CheckCircle className="text-green-500 mr-3" size={16} />
-                          <span className="text-gray-700">Pago contra entrega</span>
+                    {/* Información adicional - Solo mostrar si el profesional lo habilitó */}
+                    {professional.settings?.showAdditionalInfo && (
+                      <div>
+                        <h3 className="text-lg font-semibold text-gray-900 mb-3">Información adicional</h3>
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
+                          {professional.settings.freeEstimate && (
+                            <div className="flex items-center p-3 bg-gray-50 rounded-lg">
+                              <CheckCircle className="text-green-500 mr-3" size={16} />
+                              <span className="text-gray-700">Presupuesto sin cargo</span>
+                            </div>
+                          )}
+                          {professional.settings.writtenGuarantee && (
+                            <div className="flex items-center p-3 bg-gray-50 rounded-lg">
+                              <CheckCircle className="text-green-500 mr-3" size={16} />
+                              <span className="text-gray-700">Garantía por escrito</span>
+                            </div>
+                          )}
+                          {professional.settings.materialsIncluded && (
+                            <div className="flex items-center p-3 bg-gray-50 rounded-lg">
+                              <CheckCircle className="text-green-500 mr-3" size={16} />
+                              <span className="text-gray-700">Materiales incluidos</span>
+                            </div>
+                          )}
+                          {professional.settings.paymentOnDelivery && (
+                            <div className="flex items-center p-3 bg-gray-50 rounded-lg">
+                              <CheckCircle className="text-green-500 mr-3" size={16} />
+                              <span className="text-gray-700">Pago contra entrega</span>
+                            </div>
+                          )}
                         </div>
                       </div>
-                    </div>
+                    )}
                   </div>
                 )}
 
