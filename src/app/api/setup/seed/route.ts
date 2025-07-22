@@ -1,40 +1,110 @@
 import { NextResponse } from 'next/server'
+import { prisma } from '@/lib/prisma'
+import bcrypt from 'bcryptjs'
 
 export async function POST() {
   try {
-    console.log('=== SEED API BASIC TEST ===')
+    console.log('=== SEED API START ===')
     
-    // Test 1: API básico funciona?
-    console.log('Test 1: API endpoint is working')
-    
-    // Test 2: Podemos importar Prisma?
-    console.log('Test 2: Importing Prisma...')
-    const { prisma } = await import('@/lib/prisma')
-    console.log('✅ Prisma imported successfully')
-
-    // Test 3: Podemos conectar a la base de datos?
-    console.log('Test 3: Connecting to database...')
+    // Conectar a la base de datos
     await prisma.$connect()
     console.log('✅ Database connected successfully')
 
-    // Test 4: Podemos hacer una query básica?
-    console.log('Test 4: Testing basic query...')
-    const result = await prisma.$queryRaw`SELECT 1 as test`
-    console.log('✅ Basic query result:', result)
+    // Limpiar datos existentes
+    console.log('Clearing existing data...')
+    await prisma.review.deleteMany()
+    await prisma.serviceRequest.deleteMany()
+    await prisma.professional.deleteMany()
+    await prisma.user.deleteMany()
+    console.log('✅ Existing data cleared')
 
-    // Test 5: Podemos contar usuarios?
-    console.log('Test 5: Counting users...')
-    const userCount = await prisma.user.count()
-    console.log('✅ Current user count:', userCount)
+    // Crear usuarios de prueba
+    console.log('Creating test users...')
+    
+    const client1 = await prisma.user.create({
+      data: {
+        email: 'maria.gonzalez@email.com',
+        password: await bcrypt.hash('123456', 10),
+        name: 'María González',
+        phone: '+54 291 456-7890',
+        role: 'CLIENT',
+        verified: true,
+      }
+    })
+    console.log('✅ Client 1 created:', client1.email)
 
-    console.log('=== ALL TESTS PASSED ===')
+    const client2 = await prisma.user.create({
+      data: {
+        email: 'carlos.lopez@email.com',
+        password: await bcrypt.hash('123456', 10),
+        name: 'Carlos López',
+        phone: '+54 291 567-8901',
+        role: 'CLIENT',
+        verified: true,
+      }
+    })
+    console.log('✅ Client 2 created:', client2.email)
+
+    // Crear un profesional
+    const professionalUser = await prisma.user.create({
+      data: {
+        email: 'juan.plomero@email.com',
+        password: await bcrypt.hash('123456', 10),
+        name: 'Juan Rodríguez',
+        phone: '+54 291 123-4567',
+        role: 'PROFESSIONAL',
+        verified: true,
+      }
+    })
+    console.log('✅ Professional user created:', professionalUser.email)
+
+    // Crear perfil de profesional
+    const professional = await prisma.professional.create({
+      data: {
+        userId: professionalUser.id,
+        description: 'Plomero con más de 15 años de experiencia en instalaciones y reparaciones.',
+        experience: 15,
+        location: 'Bahía Blanca Centro',
+        hourlyRate: 3500,
+        availability: true,
+        verified: true,
+        verifiedAt: new Date(),
+        totalJobs: 50,
+        rating: 4.8,
+        reviewCount: 10,
+        isPremium: true,
+        premiumUntil: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000),
+      }
+    })
+    console.log('✅ Professional profile created')
+
+    // Crear una reseña de ejemplo
+    const review = await prisma.review.create({
+      data: {
+        contractId: 'contract-example-1',
+        reviewerId: client1.id,
+        professionalId: professional.id,
+        rating: 5,
+        comment: 'Excelente trabajo! Muy profesional y puntual.',
+      }
+    })
+    console.log('✅ Example review created')
+
+    console.log('=== SEED COMPLETED SUCCESSFULLY ===')
 
     return NextResponse.json({ 
       success: true, 
-      message: 'Todos los tests básicos pasaron exitosamente',
+      message: 'Base de datos poblada exitosamente con datos de prueba',
       data: {
-        tests: 5,
-        userCount: userCount
+        users: {
+          clients: 2,
+          professionals: 1
+        },
+        testAccounts: [
+          { email: 'maria.gonzalez@email.com', password: '123456', role: 'Cliente' },
+          { email: 'carlos.lopez@email.com', password: '123456', role: 'Cliente' },
+          { email: 'juan.plomero@email.com', password: '123456', role: 'Profesional' }
+        ]
       }
     })
 
@@ -42,43 +112,14 @@ export async function POST() {
     console.error('=== SEED API ERROR ===')
     console.error('Error details:', error)
     
-    let errorInfo = {
-      message: 'Unknown error',
-      type: 'unknown',
-      stack: undefined as string | undefined
-    }
-    
-    if (error instanceof Error) {
-      errorInfo.message = error.message
-      errorInfo.type = error.constructor.name
-      errorInfo.stack = error.stack
-      console.error('Error name:', error.name)
-      console.error('Error message:', error.message)
-      console.error('Error stack:', error.stack)
-    }
-    
-    // Intentar obtener más información sobre el error
-    if (error && typeof error === 'object' && 'code' in error) {
-      console.error('Error code:', (error as any).code)
-      errorInfo.message += ` (Code: ${(error as any).code})`
-    }
-    
     return NextResponse.json(
       { 
-        error: 'Error en test de seed',
-        details: errorInfo.message,
-        type: errorInfo.type,
-        stack: errorInfo.stack
+        error: 'Error poblando la base de datos',
+        details: error instanceof Error ? error.message : String(error)
       },
       { status: 500 }
     )
   } finally {
-    try {
-      const { prisma } = await import('@/lib/prisma')
-      await prisma.$disconnect()
-      console.log('Database disconnected')
-    } catch (disconnectError) {
-      console.error('Error disconnecting:', disconnectError)
-    }
+    await prisma.$disconnect()
   }
 }
