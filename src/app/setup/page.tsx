@@ -11,28 +11,39 @@ export default function SetupPage() {
     setStatus('Iniciando configuración de base de datos...')
     
     try {
-      // Ejecutar migraciones
-      setStatus('Ejecutando migraciones...')
+      // Paso 1: Crear tablas con prisma db push
+      setStatus('Paso 1/3: Creando tablas en la base de datos...')
+      const pushResponse = await fetch('/api/setup/push', { method: 'POST' })
+      const pushResult = await pushResponse.json()
+      
+      if (!pushResponse.ok) {
+        throw new Error(pushResult.error || 'Error creando tablas')
+      }
+      
+      setStatus('Paso 2/3: Verificando conexión a la base de datos...')
+      
+      // Paso 2: Verificar conexión
       const migrateResponse = await fetch('/api/setup/migrate', { method: 'POST' })
       const migrateResult = await migrateResponse.json()
       
       if (!migrateResponse.ok) {
-        throw new Error(migrateResult.error || 'Error en migraciones')
+        throw new Error(migrateResult.error || 'Error en verificación: ' + (migrateResult.details || ''))
       }
       
-      setStatus('Migraciones exitosas. Poblando base de datos...')
+      setStatus('Paso 3/3: Poblando base de datos con datos de prueba...')
       
-      // Poblar con datos de prueba
+      // Paso 3: Poblar con datos de prueba
       const seedResponse = await fetch('/api/setup/seed', { method: 'POST' })
       const seedResult = await seedResponse.json()
       
       if (!seedResponse.ok) {
-        throw new Error(seedResult.error || 'Error poblando datos')
+        throw new Error(seedResult.error || 'Error poblando datos: ' + (seedResult.details || ''))
       }
       
-      setStatus('✅ Base de datos configurada exitosamente!')
+      setStatus('✅ Base de datos configurada exitosamente! Ahora puedes usar el login y registro.')
       
     } catch (error) {
+      console.error('Setup error:', error)
       setStatus(`❌ Error: ${error instanceof Error ? error.message : 'Unknown error'}`)
     } finally {
       setLoading(false)
