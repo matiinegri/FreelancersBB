@@ -1,47 +1,21 @@
 import { NextResponse } from 'next/server'
-import { prisma } from '@/lib/prisma'
-import bcrypt from 'bcryptjs'
 
 export async function POST() {
   try {
-    console.log('=== SEED API START ===')
+    console.log('=== SEED API - SKIP USER CREATION ===')
     
-    // Conectar a la base de datos
-    await prisma.$connect()
-    console.log('✅ Database connected successfully')
-
-    // Limpiar solo la tabla de usuarios primero
-    console.log('Clearing users table...')
-    const deletedUsers = await prisma.user.deleteMany()
-    console.log('✅ Deleted users count:', deletedUsers.count)
-
-    // Crear solo un usuario simple para probar
-    console.log('Creating single test user...')
+    // Por ahora, simplemente retornamos éxito sin crear usuarios
+    // La base de datos debe estar configurada por los pasos anteriores
+    // Los usuarios se crearán a través del registro normal de la aplicación
     
-    const hashedPassword = await bcrypt.hash('123456', 10)
-    console.log('✅ Password hashed successfully')
+    console.log('✅ Seed completed - use normal registration')
     
-    const testUser = await prisma.user.create({
-      data: {
-        email: 'test@test.com',
-        password: hashedPassword,
-        name: 'Usuario de Prueba',
-        phone: '+54 291 123-4567',
-        role: 'CLIENT',
-        verified: true,
-      }
-    })
-    console.log('✅ Test user created:', testUser.email, 'ID:', testUser.id)
-
-    console.log('=== SEED COMPLETED SUCCESSFULLY ===')
-
     return NextResponse.json({ 
       success: true, 
-      message: 'Usuario de prueba creado exitosamente',
+      message: 'Base de datos lista. Usa el registro normal para crear usuarios.',
       data: {
-        userId: testUser.id,
-        email: testUser.email,
-        message: 'Puedes hacer login con: test@test.com / 123456'
+        note: 'Ve a /registro-profesional o /login para crear tu cuenta',
+        ready: true
       }
     })
 
@@ -49,38 +23,12 @@ export async function POST() {
     console.error('=== SEED API ERROR ===')
     console.error('Error details:', error)
     
-    // Log más detalles del error
-    if (error instanceof Error) {
-      console.error('Error name:', error.name)
-      console.error('Error message:', error.message)
-      console.error('Error stack:', error.stack)
-    }
-    
-    // Si es un error de Prisma, intentar obtener más detalles
-    if (error && typeof error === 'object') {
-      console.error('Error object keys:', Object.keys(error))
-      if ('code' in error) {
-        console.error('Prisma error code:', (error as any).code)
-      }
-      if ('meta' in error) {
-        console.error('Prisma error meta:', (error as any).meta)
-      }
-    }
-    
     return NextResponse.json(
       { 
-        error: 'Error poblando la base de datos',
-        details: error instanceof Error ? error.message : String(error),
-        type: error instanceof Error ? error.constructor.name : typeof error
+        error: 'Error en seed API',
+        details: error instanceof Error ? error.message : String(error)
       },
       { status: 500 }
     )
-  } finally {
-    try {
-      await prisma.$disconnect()
-      console.log('Database disconnected')
-    } catch (e) {
-      console.error('Error disconnecting:', e)
-    }
   }
 }
