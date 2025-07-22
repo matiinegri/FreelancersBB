@@ -6,11 +6,14 @@ const prisma = new PrismaClient()
 
 export async function POST(request: Request) {
   try {
+    console.log('Client registration attempt started')
     const body = await request.json()
     const { name, email, phone, password } = body
+    console.log('Registration attempt for email:', email)
 
     // Validación básica
     if (!name || !email || !phone || !password) {
+      console.log('Missing required fields')
       return NextResponse.json(
         { error: 'Todos los campos son requeridos' },
         { status: 400 }
@@ -18,16 +21,19 @@ export async function POST(request: Request) {
     }
 
     if (password.length < 6) {
+      console.log('Password too short')
       return NextResponse.json(
         { error: 'La contraseña debe tener al menos 6 caracteres' },
         { status: 400 }
       )
     }
 
+    console.log('Checking if email exists...')
     // Verificar si el email ya existe
     const existingUser = await prisma.user.findUnique({
       where: { email }
     })
+    console.log('Email check completed, exists:', !!existingUser)
 
     if (existingUser) {
       return NextResponse.json(
@@ -61,8 +67,16 @@ export async function POST(request: Request) {
 
   } catch (error) {
     console.error('Error registering client:', error)
+    console.error('Error details:', {
+      message: error instanceof Error ? error.message : 'Unknown error',
+      stack: error instanceof Error ? error.stack : undefined,
+      type: typeof error
+    })
     return NextResponse.json(
-      { error: 'Error interno del servidor' },
+      { 
+        error: 'Error interno del servidor',
+        details: process.env.NODE_ENV === 'development' ? (error instanceof Error ? error.message : 'Unknown error') : undefined
+      },
       { status: 500 }
     )
   } finally {

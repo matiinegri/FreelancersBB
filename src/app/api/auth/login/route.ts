@@ -4,16 +4,20 @@ import bcrypt from 'bcryptjs'
 
 export async function POST(request: NextRequest) {
   try {
+    console.log('Login attempt started')
     const { email, password } = await request.json()
+    console.log('Login attempt for email:', email)
 
     // Validar datos
     if (!email || !password) {
+      console.log('Missing email or password')
       return NextResponse.json(
         { error: 'Email y contraseña son requeridos' },
         { status: 400 }
       )
     }
 
+    console.log('Attempting to connect to database...')
     // Buscar usuario por email
     const user = await prisma.user.findUnique({
       where: { email },
@@ -21,6 +25,7 @@ export async function POST(request: NextRequest) {
         profile: true // Incluir perfil de profesional si existe
       }
     })
+    console.log('Database query completed, user found:', !!user)
 
     if (!user) {
       return NextResponse.json(
@@ -60,8 +65,16 @@ export async function POST(request: NextRequest) {
 
   } catch (error) {
     console.error('Error during login:', error)
+    console.error('Error details:', {
+      message: error instanceof Error ? error.message : 'Unknown error',
+      stack: error instanceof Error ? error.stack : undefined,
+      type: typeof error
+    })
     return NextResponse.json(
-      { error: 'Error interno del servidor' },
+      { 
+        error: 'Error interno del servidor',
+        details: process.env.NODE_ENV === 'development' ? (error instanceof Error ? error.message : 'Unknown error') : undefined
+      },
       { status: 500 }
     )
   }
