@@ -1,51 +1,40 @@
 import { NextResponse } from 'next/server'
-import { prisma } from '@/lib/prisma'
-import bcrypt from 'bcryptjs'
 
 export async function POST() {
   try {
-    console.log('=== SEED API START ===')
+    console.log('=== SEED API BASIC TEST ===')
     
-    // Test 1: Verificar conexión básica
-    console.log('Test 1: Connecting to database...')
+    // Test 1: API básico funciona?
+    console.log('Test 1: API endpoint is working')
+    
+    // Test 2: Podemos importar Prisma?
+    console.log('Test 2: Importing Prisma...')
+    const { prisma } = await import('@/lib/prisma')
+    console.log('✅ Prisma imported successfully')
+
+    // Test 3: Podemos conectar a la base de datos?
+    console.log('Test 3: Connecting to database...')
     await prisma.$connect()
     console.log('✅ Database connected successfully')
 
-    // Test 2: Verificar que podemos hacer una consulta simple
-    console.log('Test 2: Testing basic query...')
+    // Test 4: Podemos hacer una query básica?
+    console.log('Test 4: Testing basic query...')
+    const result = await prisma.$queryRaw`SELECT 1 as test`
+    console.log('✅ Basic query result:', result)
+
+    // Test 5: Podemos contar usuarios?
+    console.log('Test 5: Counting users...')
     const userCount = await prisma.user.count()
     console.log('✅ Current user count:', userCount)
 
-    // Test 3: Intentar limpiar solo users (lo más simple)
-    console.log('Test 3: Clearing users table...')
-    const deleteResult = await prisma.user.deleteMany({})
-    console.log('✅ Deleted users:', deleteResult.count)
-
-    // Test 4: Crear un solo usuario sin ID manual
-    console.log('Test 4: Creating single user...')
-    const hashedPassword = await bcrypt.hash('123456', 10)
-    console.log('✅ Password hashed')
-
-    const testUser = await prisma.user.create({
-      data: {
-        email: 'test@test.com',
-        password: hashedPassword,
-        name: 'Test User',
-        phone: '+54 291 123-4567',
-        role: 'CLIENT',
-        verified: true,
-      }
-    })
-    console.log('✅ Test user created:', testUser.id)
-
-    console.log('=== SEED API SUCCESS ===')
+    console.log('=== ALL TESTS PASSED ===')
 
     return NextResponse.json({ 
       success: true, 
-      message: 'Test de seed completado exitosamente',
+      message: 'Todos los tests básicos pasaron exitosamente',
       data: {
-        userId: testUser.id,
-        userCount: 1
+        tests: 5,
+        userCount: userCount
       }
     })
 
@@ -53,7 +42,16 @@ export async function POST() {
     console.error('=== SEED API ERROR ===')
     console.error('Error details:', error)
     
+    let errorInfo = {
+      message: 'Unknown error',
+      type: 'unknown',
+      stack: undefined as string | undefined
+    }
+    
     if (error instanceof Error) {
+      errorInfo.message = error.message
+      errorInfo.type = error.constructor.name
+      errorInfo.stack = error.stack
       console.error('Error name:', error.name)
       console.error('Error message:', error.message)
       console.error('Error stack:', error.stack)
@@ -62,18 +60,21 @@ export async function POST() {
     // Intentar obtener más información sobre el error
     if (error && typeof error === 'object' && 'code' in error) {
       console.error('Error code:', (error as any).code)
+      errorInfo.message += ` (Code: ${(error as any).code})`
     }
     
     return NextResponse.json(
       { 
         error: 'Error en test de seed',
-        details: error instanceof Error ? error.message : String(error),
-        type: error instanceof Error ? error.constructor.name : typeof error
+        details: errorInfo.message,
+        type: errorInfo.type,
+        stack: errorInfo.stack
       },
       { status: 500 }
     )
   } finally {
     try {
+      const { prisma } = await import('@/lib/prisma')
       await prisma.$disconnect()
       console.log('Database disconnected')
     } catch (disconnectError) {
