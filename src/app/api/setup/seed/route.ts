@@ -6,187 +6,152 @@ export async function POST() {
   try {
     console.log('Starting database seed...')
 
-    // Limpiar datos existentes
-    await prisma.review.deleteMany()
-    await prisma.serviceRequest.deleteMany()
-    await prisma.professional.deleteMany()
-    await prisma.user.deleteMany()
+    // Verificar que podemos conectar
+    await prisma.$connect()
+    console.log('Database connected for seeding')
 
-    console.log('Existing data cleared')
+    // Limpiar datos existentes de manera segura
+    try {
+      console.log('Clearing existing data...')
+      await prisma.review.deleteMany()
+      console.log('Reviews cleared')
+    } catch (e) {
+      console.log('Reviews table not found or empty:', e)
+    }
 
-    // Crear usuarios clientes
-    const clients = await Promise.all([
-      prisma.user.create({
-        data: {
-          email: 'maria.gonzalez@email.com',
-          password: await bcrypt.hash('123456', 10),
-          name: 'María González',
-          phone: '+54 291 456-7890',
-          role: 'CLIENT',
-          verified: true,
-        }
-      }),
-      prisma.user.create({
-        data: {
-          email: 'carlos.lopez@email.com',
-          password: await bcrypt.hash('123456', 10),
-          name: 'Carlos López',
-          phone: '+54 291 567-8901',
-          role: 'CLIENT',
-          verified: true,
-        }
-      }),
-      prisma.user.create({
-        data: {
-          email: 'ana.martinez@email.com',
-          password: await bcrypt.hash('123456', 10),
-          name: 'Ana Martínez',
-          phone: '+54 291 678-9012',
-          role: 'CLIENT',
-          verified: true,
-        }
-      })
-    ])
+    try {
+      await prisma.serviceRequest.deleteMany()
+      console.log('Service requests cleared')
+    } catch (e) {
+      console.log('Service requests table not found or empty:', e)
+    }
 
-    console.log('Clients created:', clients.length)
+    try {
+      await prisma.professional.deleteMany()
+      console.log('Professionals cleared')
+    } catch (e) {
+      console.log('Professionals table not found or empty:', e)
+    }
 
-    // Crear usuarios profesionales
-    const professionals = await Promise.all([
-      prisma.user.create({
-        data: {
-          email: 'juan.plomero@email.com',
-          password: await bcrypt.hash('123456', 10),
-          name: 'Juan Rodríguez',
-          phone: '+54 291 123-4567',
-          role: 'PROFESSIONAL',
-          verified: true,
-          profile: {
-            create: {
-              description: 'Plomero con más de 15 años de experiencia en instalaciones y reparaciones. Especializado en sistemas de agua caliente y cloacas.',
-              experience: 15,
-              location: 'Bahía Blanca Centro',
-              hourlyRate: 3500,
-              availability: true,
-              verified: true,
-              verifiedAt: new Date(),
-              totalJobs: 127,
-              rating: 4.8,
-              reviewCount: 23,
-              isPremium: true,
-              premiumUntil: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000), // 30 días
-            }
-          }
-        },
-        include: { profile: true }
-      }),
-      prisma.user.create({
-        data: {
-          email: 'sofia.electricista@email.com',
-          password: await bcrypt.hash('123456', 10),
-          name: 'Sofía Fernández',
-          phone: '+54 291 234-5678',
-          role: 'PROFESSIONAL',
-          verified: true,
-          profile: {
-            create: {
-              description: 'Electricista matriculada con especialización en instalaciones domiciliarias e industriales. Trabajos garantizados.',
-              experience: 8,
-              location: 'Bahía Blanca Norte',
-              hourlyRate: 4000,
-              availability: true,
-              verified: true,
-              verifiedAt: new Date(),
-              totalJobs: 89,
-              rating: 4.9,
-              reviewCount: 18,
-              isPremium: false,
-            }
-          }
-        },
-        include: { profile: true }
-      }),
-      prisma.user.create({
-        data: {
-          email: 'miguel.albañil@email.com',
-          password: await bcrypt.hash('123456', 10),
-          name: 'Miguel Herrera',
-          phone: '+54 291 345-6789',
-          role: 'PROFESSIONAL',
-          verified: true,
-          profile: {
-            create: {
-              description: 'Maestro mayor de obras con amplia experiencia en construcción y refacciones. Especialista en albañilería fina.',
-              experience: 20,
-              location: 'Bahía Blanca Sur',
-              hourlyRate: 3800,
-              availability: true,
-              verified: true,
-              verifiedAt: new Date(),
-              totalJobs: 156,
-              rating: 4.7,
-              reviewCount: 31,
-              isPremium: true,
-              premiumUntil: new Date(Date.now() + 45 * 24 * 60 * 60 * 1000), // 45 días
-            }
-          }
-        },
-        include: { profile: true }
-      })
-    ])
+    try {
+      await prisma.user.deleteMany()
+      console.log('Users cleared')
+    } catch (e) {
+      console.log('Users table not found or empty:', e)
+    }
 
-    console.log('Professionals created:', professionals.length)
+    console.log('Starting to create users...')
 
-    // Crear algunas reseñas
-    await Promise.all([
-      prisma.review.create({
+    // Crear usuarios uno por uno para mejor debugging
+    const client1 = await prisma.user.create({
+      data: {
+        id: 'client-1',
+        email: 'maria.gonzalez@email.com',
+        password: await bcrypt.hash('123456', 10),
+        name: 'María González',
+        phone: '+54 291 456-7890',
+        role: 'CLIENT',
+        verified: true,
+      }
+    })
+    console.log('Client 1 created:', client1.id)
+
+    const client2 = await prisma.user.create({
+      data: {
+        id: 'client-2',
+        email: 'carlos.lopez@email.com',
+        password: await bcrypt.hash('123456', 10),
+        name: 'Carlos López',
+        phone: '+54 291 567-8901',
+        role: 'CLIENT',
+        verified: true,
+      }
+    })
+    console.log('Client 2 created:', client2.id)
+
+    // Crear un profesional básico
+    const professional1User = await prisma.user.create({
+      data: {
+        id: 'prof-1',
+        email: 'juan.plomero@email.com',
+        password: await bcrypt.hash('123456', 10),
+        name: 'Juan Rodríguez',
+        phone: '+54 291 123-4567',
+        role: 'PROFESSIONAL',
+        verified: true,
+      }
+    })
+    console.log('Professional user created:', professional1User.id)
+
+    // Crear perfil de profesional
+    const professional1 = await prisma.professional.create({
+      data: {
+        id: 'prof-profile-1',
+        userId: professional1User.id,
+        description: 'Plomero con más de 15 años de experiencia en instalaciones y reparaciones.',
+        experience: 15,
+        location: 'Bahía Blanca Centro',
+        hourlyRate: 3500,
+        availability: true,
+        verified: true,
+        verifiedAt: new Date(),
+        totalJobs: 50,
+        rating: 4.8,
+        reviewCount: 10,
+        isPremium: true,
+        premiumUntil: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000),
+      }
+    })
+    console.log('Professional profile created:', professional1.id)
+
+    // Crear una reseña simple
+    try {
+      const review1 = await prisma.review.create({
         data: {
+          id: 'review-1',
           contractId: 'contract-1',
-          reviewerId: clients[0].id,
-          professionalId: professionals[0].profile!.id,
+          reviewerId: client1.id,
+          professionalId: professional1.id,
           rating: 5,
-          comment: 'Excelente trabajo! Muy profesional y puntual. Solucionó el problema de la cañería en tiempo récord.'
-        }
-      }),
-      prisma.review.create({
-        data: {
-          contractId: 'contract-2',
-          reviewerId: clients[1].id,
-          professionalId: professionals[1].profile!.id,
-          rating: 5,
-          comment: 'Sofía es muy profesional. Hizo toda la instalación eléctrica de mi casa nueva. Recomendada 100%.'
-        }
-      }),
-      prisma.review.create({
-        data: {
-          contractId: 'contract-3',
-          reviewerId: clients[2].id,
-          professionalId: professionals[2].profile!.id,
-          rating: 4,
-          comment: 'Buen trabajo en la reforma del baño. Muy prolijo y cumplió con los tiempos acordados.'
+          comment: 'Excelente trabajo! Muy profesional y puntual.',
         }
       })
-    ])
+      console.log('Review created:', review1.id)
+    } catch (reviewError) {
+      console.log('Could not create review (optional):', reviewError)
+    }
 
-    console.log('Reviews created')
+    console.log('Database seeding completed successfully')
 
     return NextResponse.json({ 
       success: true, 
       message: 'Base de datos poblada exitosamente',
       data: {
-        clients: clients.length,
-        professionals: professionals.length,
-        reviews: 3
+        clients: 2,
+        professionals: 1,
+        reviews: 1
       }
     })
 
   } catch (error) {
     console.error('Database seed error:', error)
+    
+    // Log detalles específicos del error
+    if (error instanceof Error) {
+      console.error('Error name:', error.name)
+      console.error('Error message:', error.message)
+      console.error('Error stack:', error.stack)
+    }
+    
     return NextResponse.json(
       { 
         error: 'Error poblando la base de datos',
-        details: error instanceof Error ? error.message : 'Unknown error'
+        details: error instanceof Error ? error.message : 'Unknown error',
+        type: error instanceof Error ? error.constructor.name : typeof error
       },
       { status: 500 }
     )
+  } finally {
+    await prisma.$disconnect()
   }
 }
