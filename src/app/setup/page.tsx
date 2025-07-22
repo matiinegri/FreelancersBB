@@ -1,0 +1,69 @@
+'use client'
+
+import { useState } from 'react'
+
+export default function SetupPage() {
+  const [status, setStatus] = useState<string>('')
+  const [loading, setLoading] = useState(false)
+
+  const setupDatabase = async () => {
+    setLoading(true)
+    setStatus('Iniciando configuración de base de datos...')
+    
+    try {
+      // Ejecutar migraciones
+      setStatus('Ejecutando migraciones...')
+      const migrateResponse = await fetch('/api/setup/migrate', { method: 'POST' })
+      const migrateResult = await migrateResponse.json()
+      
+      if (!migrateResponse.ok) {
+        throw new Error(migrateResult.error || 'Error en migraciones')
+      }
+      
+      setStatus('Migraciones exitosas. Poblando base de datos...')
+      
+      // Poblar con datos de prueba
+      const seedResponse = await fetch('/api/setup/seed', { method: 'POST' })
+      const seedResult = await seedResponse.json()
+      
+      if (!seedResponse.ok) {
+        throw new Error(seedResult.error || 'Error poblando datos')
+      }
+      
+      setStatus('✅ Base de datos configurada exitosamente!')
+      
+    } catch (error) {
+      setStatus(`❌ Error: ${error instanceof Error ? error.message : 'Unknown error'}`)
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  return (
+    <div className="min-h-screen bg-gray-100 flex items-center justify-center">
+      <div className="bg-white p-8 rounded-lg shadow-md max-w-md w-full">
+        <h1 className="text-2xl font-bold mb-6 text-center">Configurar Base de Datos</h1>
+        
+        <div className="mb-6">
+          <p className="text-gray-600 mb-4">
+            Ejecuta este proceso una sola vez para configurar las tablas y datos de prueba.
+          </p>
+          
+          {status && (
+            <div className="bg-gray-50 p-3 rounded mb-4">
+              <p className="text-sm">{status}</p>
+            </div>
+          )}
+        </div>
+        
+        <button 
+          onClick={setupDatabase}
+          disabled={loading}
+          className="w-full bg-blue-600 text-white py-2 px-4 rounded hover:bg-blue-700 disabled:bg-gray-400"
+        >
+          {loading ? 'Configurando...' : 'Configurar Base de Datos'}
+        </button>
+      </div>
+    </div>
+  )
+}
