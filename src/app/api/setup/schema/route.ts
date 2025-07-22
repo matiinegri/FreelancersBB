@@ -89,7 +89,29 @@ export async function POST() {
     `)
     console.log('✅ Reviews table created')
 
-    // 4. Crear tabla service_requests
+    // 4. Crear tabla categories
+    console.log('Creating categories table...')
+    await prisma.$executeRawUnsafe(`
+      CREATE TABLE IF NOT EXISTS "categories" (
+        "id" TEXT NOT NULL,
+        "name" TEXT NOT NULL,
+        "description" TEXT,
+        "icon" TEXT,
+        "active" BOOLEAN NOT NULL DEFAULT true,
+        "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+        CONSTRAINT "categories_pkey" PRIMARY KEY ("id")
+      );
+    `)
+    console.log('✅ Categories table created')
+
+    // Agregar constraint de name único si no existe
+    try {
+      await prisma.$executeRawUnsafe(`ALTER TABLE "categories" ADD CONSTRAINT "categories_name_key" UNIQUE ("name");`)
+    } catch (e) {
+      console.log('Categories name unique constraint already exists')
+    }
+
+    // 5. Crear tabla service_requests
     console.log('Creating service_requests table...')
     await prisma.$executeRawUnsafe(`
       CREATE TABLE IF NOT EXISTS "service_requests" (
@@ -111,7 +133,25 @@ export async function POST() {
     `)
     console.log('✅ Service requests table created')
 
-    // 5. Agregar foreign keys de forma segura
+    // 6. Crear tabla para relación many-to-many entre categories y professionals
+    console.log('Creating CategoryToProfessional relation table...')
+    await prisma.$executeRawUnsafe(`
+      CREATE TABLE IF NOT EXISTS "_CategoryToProfessional" (
+        "A" TEXT NOT NULL,
+        "B" TEXT NOT NULL
+      );
+    `)
+    console.log('✅ CategoryToProfessional relation table created')
+
+    // Agregar índices únicos para la relación many-to-many
+    try {
+      await prisma.$executeRawUnsafe(`CREATE UNIQUE INDEX IF NOT EXISTS "_CategoryToProfessional_AB_unique" ON "_CategoryToProfessional"("A", "B");`)
+      await prisma.$executeRawUnsafe(`CREATE INDEX IF NOT EXISTS "_CategoryToProfessional_B_index" ON "_CategoryToProfessional"("B");`)
+    } catch (e) {
+      console.log('CategoryToProfessional indexes already exist')
+    }
+
+    // 7. Agregar foreign keys de forma segura
     console.log('Adding foreign key constraints...')
     try {
       await prisma.$executeRawUnsafe(`
@@ -150,7 +190,37 @@ export async function POST() {
         FOREIGN KEY ("clientId") REFERENCES "users"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
       `)
     } catch (e) {
-      console.log('Service requests foreign key already exists')
+      console.log('Service requests clientId foreign key already exists')
+    }
+
+    try {
+      await prisma.$executeRawUnsafe(`
+        ALTER TABLE "service_requests" 
+        ADD CONSTRAINT "service_requests_categoryId_fkey" 
+        FOREIGN KEY ("categoryId") REFERENCES "categories"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
+      `)
+    } catch (e) {
+      console.log('Service requests categoryId foreign key already exists')
+    }
+
+    try {
+      await prisma.$executeRawUnsafe(`
+        ALTER TABLE "_CategoryToProfessional" 
+        ADD CONSTRAINT "_CategoryToProfessional_A_fkey" 
+        FOREIGN KEY ("A") REFERENCES "categories"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+      `)
+    } catch (e) {
+      console.log('CategoryToProfessional A foreign key already exists')
+    }
+
+    try {
+      await prisma.$executeRawUnsafe(`
+        ALTER TABLE "_CategoryToProfessional" 
+        ADD CONSTRAINT "_CategoryToProfessional_B_fkey" 
+        FOREIGN KEY ("B") REFERENCES "professionals"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+      `)
+    } catch (e) {
+      console.log('CategoryToProfessional B foreign key already exists')
     }
 
     console.log('✅ All tables and constraints created successfully')
@@ -158,7 +228,7 @@ export async function POST() {
     return NextResponse.json({ 
       success: true, 
       message: 'Esquema completo de base de datos creado exitosamente',
-      tables: ['users', 'professionals', 'reviews', 'service_requests']
+      tables: ['users', 'professionals', 'reviews', 'categories', 'service_requests', '_CategoryToProfessional']
     })
     
   } catch (error) {
