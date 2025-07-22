@@ -128,10 +128,18 @@ export async function POST() {
         "preferredContact" TEXT NOT NULL DEFAULT 'WHATSAPP',
         "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
         "updatedAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+        "completedAt" TIMESTAMP(3),
         CONSTRAINT "service_requests_pkey" PRIMARY KEY ("id")
       );
     `)
     console.log('✅ Service requests table created')
+
+    // Agregar la columna completedAt si no existe
+    try {
+      await prisma.$executeRawUnsafe(`ALTER TABLE "service_requests" ADD COLUMN IF NOT EXISTS "completedAt" TIMESTAMP(3);`)
+    } catch (e) {
+      console.log('CompletedAt column already exists or error adding it')
+    }
 
     // 6. Crear tabla para relación many-to-many entre categories y professionals
     console.log('Creating CategoryToProfessional relation table...')
