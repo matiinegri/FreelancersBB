@@ -11,13 +11,13 @@ export default function SetupPage() {
     setStatus('Iniciando configuración de base de datos...')
     
     try {
-      // Paso 1: Crear tablas con prisma db push
-      setStatus('Paso 1/3: Creando tablas en la base de datos...')
-      const pushResponse = await fetch('/api/setup/push', { method: 'POST' })
-      const pushResult = await pushResponse.json()
+      // Paso 1: Crear esquema completo de la base de datos
+      setStatus('Paso 1/3: Creando esquema de base de datos...')
+      const schemaResponse = await fetch('/api/setup/schema', { method: 'POST' })
+      const schemaResult = await schemaResponse.json()
       
-      if (!pushResponse.ok) {
-        throw new Error(pushResult.error || 'Error creando tablas')
+      if (!schemaResponse.ok) {
+        throw new Error(schemaResult.error || 'Error creando esquema: ' + (schemaResult.details || ''))
       }
       
       setStatus('Paso 2/3: Verificando conexión a la base de datos...')
