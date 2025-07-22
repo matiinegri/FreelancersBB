@@ -22,15 +22,21 @@ export default function SetupPage() {
       
       setStatus('Paso 2/3: Verificando conexión a la base de datos...')
       
-      // Paso 2: Verificar conexión
-      const migrateResponse = await fetch('/api/setup/migrate', { method: 'POST' })
-      const migrateResult = await migrateResponse.json()
-      
-      if (!migrateResponse.ok) {
-        throw new Error(migrateResult.error || 'Error en verificación: ' + (migrateResult.details || ''))
+      // Paso 2: Verificar conexión (opcional - no fallar si hay error)
+      try {
+        const migrateResponse = await fetch('/api/setup/migrate', { method: 'POST' })
+        const migrateResult = await migrateResponse.json()
+        
+        if (migrateResponse.ok) {
+          setStatus('Verificación exitosa. Paso 3/3: Poblando base de datos...')
+        } else {
+          setStatus('Verificación con warnings. Paso 3/3: Poblando base de datos...')
+          console.warn('Migration verification failed:', migrateResult)
+        }
+      } catch (verifyError) {
+        console.warn('Verification step failed, but continuing:', verifyError)
+        setStatus('Saltando verificación. Paso 3/3: Poblando base de datos...')
       }
-      
-      setStatus('Paso 3/3: Poblando base de datos con datos de prueba...')
       
       // Paso 3: Poblar con datos de prueba
       const seedResponse = await fetch('/api/setup/seed', { method: 'POST' })
