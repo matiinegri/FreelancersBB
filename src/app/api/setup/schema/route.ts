@@ -3,14 +3,25 @@ import { prisma } from '@/lib/prisma'
 
 export async function POST() {
   try {
-    console.log('Starting full database schema creation...')
+    console.log('Starting database schema update...')
     
     await prisma.$connect()
     console.log('Database connected successfully')
     
-    // Crear todas las tablas del esquema
+    // Primero, intentar agregar la columna avatar si no existe
+    try {
+      console.log('Adding missing avatar column...')
+      await prisma.$executeRawUnsafe(`
+        ALTER TABLE "users" ADD COLUMN IF NOT EXISTS "avatar" TEXT;
+      `)
+      console.log('✅ Avatar column added or already exists')
+    } catch (error) {
+      console.log('Avatar column might already exist:', error)
+    }
+    
+    // Crear todas las tablas del esquema completo
     const createTablesSQL = `
-      -- Crear tabla users
+      -- Crear tabla users con todas las columnas
       CREATE TABLE IF NOT EXISTS "users" (
         "id" TEXT NOT NULL,
         "email" TEXT NOT NULL,
