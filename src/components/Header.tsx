@@ -58,9 +58,11 @@ export function Header() {
             <Link href="/profesionales" className="text-gray-700 hover:text-blue-600 transition-colors">
               Profesionales
             </Link>
-            <Link href="/solicitar-servicio" className="text-gray-700 hover:text-blue-600 transition-colors">
-              Solicitar Servicio
-            </Link>
+            {userRole !== 'PROFESSIONAL' && (
+              <Link href="/servicios" className="text-gray-700 hover:text-blue-600 transition-colors">
+                Solicitar Servicio
+              </Link>
+            )}
             
             {/* Opciones según estado de autenticación */}
             {isAuthenticated ? (
@@ -141,13 +143,15 @@ export function Header() {
             >
               Profesionales
             </Link>
-            <Link
-              href="/solicitar-servicio"
-              className="block px-3 py-2 rounded-md text-base font-medium text-gray-700 hover:text-blue-600 hover:bg-gray-50"
-              onClick={() => setIsMenuOpen(false)}
-            >
-              Solicitar Servicio
-            </Link>
+            {userRole !== 'PROFESSIONAL' && (
+              <Link
+                href="/servicios"
+                className="block px-3 py-2 rounded-md text-base font-medium text-gray-700 hover:text-blue-600 hover:bg-gray-50"
+                onClick={() => setIsMenuOpen(false)}
+              >
+                Solicitar Servicio
+              </Link>
+            )}
             
             {/* Opciones móviles según estado de autenticación */}
             {isAuthenticated ? (

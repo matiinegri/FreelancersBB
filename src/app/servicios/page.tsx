@@ -94,6 +94,11 @@ export default function ServicesPage() {
           clientEmail: '',
           clientPhone: ''
         })
+        
+        // Redirect to home after 3 seconds
+        setTimeout(() => {
+          window.location.href = '/'
+        }, 3000)
       } else {
         setError(data.error || 'Error al enviar la solicitud')
       }
