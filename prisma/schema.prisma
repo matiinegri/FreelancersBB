@@ -3,8 +3,8 @@ generator client {
 }
 
 datasource db {
-  provider = "postgresql"
-  url      = env("DATABASE_URL")
+  provider = "sqlite"
+  url      = "file:./dev.db"
 }
 
 model User {
@@ -41,6 +41,7 @@ model Professional {
   reviewCount  Int                    @default(0)
   isPremium    Boolean                @default(false)
   premiumUntil DateTime?
+  portfolioData String?               // JSON string para portfolio
   createdAt    DateTime               @default(now())
   updatedAt    DateTime               @updatedAt
   contracts    Contract[]

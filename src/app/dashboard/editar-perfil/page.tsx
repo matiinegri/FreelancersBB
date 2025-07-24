@@ -17,6 +17,7 @@ interface BasicInfo {
 interface PortfolioItem {
   id: string
   image: string
+  title: string
   description: string
 }
 
@@ -31,11 +32,13 @@ export default function EditarPerfil() {
   const [activeTab, setActiveTab] = useState('basico')
   const [loading, setLoading] = useState(true)
   const [saving, setSaving] = useState(false)
+  const [savingPortfolio, setSavingPortfolio] = useState(false)
   const [professionalId, setProfessionalId] = useState('')
   
   // Estados para el portfolio
   const [showAddWorkModal, setShowAddWorkModal] = useState(false)
-  const [newWork, setNewWork] = useState({ image: '', description: '' })
+  const [newWork, setNewWork] = useState({ title: '', image: '', description: '' })
+  const [portfolioChanged, setPortfolioChanged] = useState(false)
 
   const [basicInfo, setBasicInfo] = useState<BasicInfo>({
     name: '',
@@ -76,15 +79,24 @@ export default function EditarPerfil() {
     try {
       setLoading(true)
       const userId = localStorage.getItem('userId')
+      console.log('=== DEBUG LOAD PROFILE ===')
+      console.log('Loading profile for userId:', userId)
       
       // Primero obtener el professional ID usando el userId
       const profileResponse = await fetch(`/api/dashboard?userId=${userId}`)
+      console.log('Profile response status:', profileResponse.status)
+      
       if (profileResponse.ok) {
         const profileData = await profileResponse.json()
-        const profId = profileData.professional?.id
+        console.log('Profile data received:', profileData)
+        
+        // El endpoint devuelve directamente el professional, no anidado
+        const profId = profileData.id
+        console.log('Extracted professionalId:', profId)
         
         if (profId) {
           setProfessionalId(profId)
+          console.log('Set professionalId to:', profId)
           
           // Cargar datos del profesional usando su ID
           const response = await fetch(`/api/professional/${profId}`)
@@ -101,18 +113,30 @@ export default function EditarPerfil() {
               categories: data.categories?.split(',') || []
             })
 
-            // Portfolio simple (simulado por ahora)
-            setPortfolio([
-              {
-                id: '1',
-                image: '/api/placeholder/400/300',
-                description: 'Página web moderna para empresa de marketing'
+            // Cargar portfolio desde la base de datos
+            if (data.portfolio) {
+              try {
+                const portfolioData = JSON.parse(data.portfolio)
+                // Migrar datos antiguos sin título
+                const migratedPortfolio = portfolioData.map((item: any) => ({
+                  ...item,
+                  title: item.title || item.description || 'Trabajo sin título'
+                }))
+                setPortfolio(migratedPortfolio)
+              } catch (error) {
+                console.error('Error parsing portfolio data:', error)
+                setPortfolio([])
               }
-            ])
+            } else {
+              setPortfolio([])
+            }
           }
+        } else {
+          console.log('No professionalId found in profile data')
+          throw new Error('No se encontró información del profesional. ¿Eres un usuario profesional?')
         }
       } else {
-        throw new Error('Failed to fetch professional data')
+        throw new Error('Failed to fetch profile data from dashboard')
       }
     } catch (error) {
       console.error('Error loading professional data:', error)
@@ -173,18 +197,100 @@ export default function EditarPerfil() {
   }
 
   const handleAddWork = () => {
-    if (newWork.image && newWork.description) {
+    if (newWork.title && newWork.image && newWork.description) {
       const newPortfolioItem: PortfolioItem = {
         id: Date.now().toString(),
+        title: newWork.title,
         image: newWork.image,
         description: newWork.description
       }
-      setPortfolio([...portfolio, newPortfolioItem])
-      setNewWork({ image: '', description: '' })
+      const updatedPortfolio = [...portfolio, newPortfolioItem]
+      setPortfolio(updatedPortfolio)
+      setNewWork({ title: '', image: '', description: '' })
       setShowAddWorkModal(false)
-      alert('Trabajo agregado exitosamente')
+      setPortfolioChanged(true)
+      
+      alert('Trabajo agregado. Recuerda guardar los cambios.')
     } else {
       alert('Por favor completa todos los campos')
+    }
+  }
+
+  const removeWork = (id: string) => {
+    const updatedPortfolio = portfolio.filter(item => item.id !== id)
+    setPortfolio(updatedPortfolio)
+    setPortfolioChanged(true)
+    
+    alert('Trabajo eliminado. Recuerda guardar los cambios.')
+  }
+
+  const handleSavePortfolio = async () => {
+    console.log('=== DEBUG PORTFOLIO SAVE ===')
+    console.log('Portfolio to save:', portfolio)
+    console.log('Professional ID:', professionalId)
+    console.log('User ID from localStorage:', localStorage.getItem('userId'))
+    
+    if (!professionalId) {
+      alert('Error: No se encontró el ID del profesional. Por favor recarga la página.')
+      return
+    }
+    
+    setSavingPortfolio(true)
+    try {
+      await savePortfolioToDatabase(portfolio)
+      setPortfolioChanged(false)
+      alert('Portfolio guardado exitosamente')
+    } catch (error) {
+      console.error('Error in handleSavePortfolio:', error)
+      alert('Error al guardar el portfolio: ' + (error instanceof Error ? error.message : 'Error desconocido'))
+    } finally {
+      setSavingPortfolio(false)
+    }
+  }
+
+  const savePortfolioToDatabase = async (portfolioData: PortfolioItem[]) => {
+    try {
+      console.log('Saving portfolio to database:', portfolioData)
+      console.log('Current professionalId:', professionalId)
+      console.log('Current userId:', localStorage.getItem('userId'))
+      
+      const userId = localStorage.getItem('userId')
+      
+      if (!userId) {
+        throw new Error('Usuario ID no encontrado en localStorage')
+      }
+      
+      if (!professionalId) {
+        throw new Error('Professional ID no encontrado. Verifica que el perfil se haya cargado correctamente.')
+      }
+
+      const requestBody = {
+        professionalId: professionalId,
+        portfolio: portfolioData
+      }
+      
+      console.log('Sending request with body:', requestBody)
+
+      const response = await fetch(`/api/professional/update`, {
+        method: 'PUT',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(requestBody)
+      })
+
+      if (!response.ok) {
+        const errorData = await response.json()
+        console.error('Error response:', errorData)
+        throw new Error(`Error ${response.status}: ${errorData.error || 'Error desconocido'}`)
+      }
+
+      const result = await response.json()
+      console.log('Portfolio guardado exitosamente:', result)
+      return result
+    } catch (error) {
+      console.error('Error saving portfolio:', error)
+      throw error
     }
   }
 
@@ -197,11 +303,6 @@ export default function EditarPerfil() {
       }
       reader.readAsDataURL(file)
     }
-  }
-
-  const removeWork = (id: string) => {
-    setPortfolio(portfolio.filter(item => item.id !== id))
-    alert('Trabajo eliminado exitosamente')
   }
 
   const handleSaveProfileSettings = async () => {
@@ -444,22 +545,36 @@ export default function EditarPerfil() {
                       <div className="aspect-w-16 aspect-h-9 mb-3">
                         <img
                           src={item.image}
-                          alt={item.description}
+                          alt={item.title}
                           className="w-full h-32 object-cover rounded"
                         />
                       </div>
+                      <h4 className="font-medium text-gray-900 text-sm mb-1">{item.title}</h4>
                       <p className="text-sm text-gray-700">{item.description}</p>
                     </div>
                   ))}
                 </div>
 
-                <div className="text-center">
+                <div className="flex flex-col sm:flex-row gap-4 justify-center items-center">
                   <button 
                     onClick={() => setShowAddWorkModal(true)}
                     className="px-6 py-2 border border-gray-300 rounded-md hover:bg-gray-50"
                   >
                     Agregar Trabajo
                   </button>
+                  
+                  {portfolioChanged && (
+                    <div className="flex items-center gap-3">
+                      <span className="text-sm text-amber-600">Hay cambios sin guardar</span>
+                      <button
+                        onClick={handleSavePortfolio}
+                        disabled={savingPortfolio}
+                        className="px-6 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 disabled:opacity-50"
+                      >
+                        {savingPortfolio ? 'Guardando...' : 'Guardar Portfolio'}
+                      </button>
+                    </div>
+                  )}
                 </div>
 
                 {/* Modal para agregar trabajo */}
@@ -469,6 +584,19 @@ export default function EditarPerfil() {
                       <h3 className="text-lg font-semibold mb-4">Agregar Nuevo Trabajo</h3>
                       
                       <div className="space-y-4">
+                        <div>
+                          <label className="block text-sm font-medium text-gray-700 mb-2">
+                            Título del trabajo
+                          </label>
+                          <input
+                            type="text"
+                            value={newWork.title}
+                            onChange={(e) => setNewWork({ ...newWork, title: e.target.value })}
+                            className="block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500"
+                            placeholder="Ej: Reparación de cañería, Instalación eléctrica..."
+                          />
+                        </div>
+
                         <div>
                           <label className="block text-sm font-medium text-gray-700 mb-2">
                             Imagen del trabajo
@@ -508,7 +636,7 @@ export default function EditarPerfil() {
                         <button
                           onClick={() => {
                             setShowAddWorkModal(false)
-                            setNewWork({ image: '', description: '' })
+                            setNewWork({ title: '', image: '', description: '' })
                           }}
                           className="px-4 py-2 text-gray-600 border border-gray-300 rounded-md hover:bg-gray-50"
                         >

@@ -45,11 +45,18 @@ interface Review {
   service: string
 }
 
+interface PortfolioItem {
+  id: string
+  image: string
+  description: string
+}
+
 export default function ProfessionalProfilePage() {
   const params = useParams()
   const professionalId = params.id as string
   
   const [professional, setProfessional] = useState<Professional | null>(null)
+  const [portfolio, setPortfolio] = useState<PortfolioItem[]>([])
   const [reviews, setReviews] = useState<Review[]>([])
   const [loading, setLoading] = useState(true)
   const [activeTab, setActiveTab] = useState('overview')
@@ -73,6 +80,19 @@ export default function ProfessionalProfilePage() {
       if (response.ok) {
         const data = await response.json()
         setProfessional(data)
+        
+        // Cargar portfolio desde los datos del profesional
+        if (data.portfolio) {
+          try {
+            const portfolioData = JSON.parse(data.portfolio)
+            setPortfolio(portfolioData)
+          } catch (error) {
+            console.error('Error parsing portfolio data:', error)
+            setPortfolio([])
+          }
+        } else {
+          setPortfolio([])
+        }
       }
 
       // Cargar reseñas reales
@@ -538,46 +558,34 @@ export default function ProfessionalProfilePage() {
 
                     {/* Galería de imágenes de trabajos */}
                     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                      {/* Trabajo 1 */}
-                      <div className="bg-gray-100 rounded-lg overflow-hidden hover:shadow-md transition-shadow">
-                        <div className="aspect-square bg-gradient-to-br from-blue-100 to-blue-200 flex items-center justify-center">
-                          <Camera className="text-blue-400" size={32} />
+                      {portfolio && portfolio.length > 0 ? (
+                        portfolio.map((item, index) => (
+                          <div key={index} className="bg-gray-100 rounded-lg overflow-hidden hover:shadow-md transition-shadow">
+                            <div className="aspect-square bg-gradient-to-br from-gray-100 to-gray-200 flex items-center justify-center overflow-hidden">
+                              {item.image ? (
+                                <img 
+                                  src={item.image} 
+                                  alt={item.title}
+                                  className="w-full h-full object-cover"
+                                />
+                              ) : (
+                                <Camera className="text-gray-400" size={32} />
+                              )}
+                            </div>
+                            <div className="p-3">
+                              <h4 className="font-medium text-gray-900 text-sm">{item.title}</h4>
+                              <p className="text-xs text-gray-600 mt-1">{item.description}</p>
+                            </div>
+                          </div>
+                        ))
+                      ) : (
+                        <div className="col-span-full text-center py-8 border-2 border-dashed border-gray-200 rounded-lg">
+                          <Camera className="mx-auto text-gray-400 mb-3" size={40} />
+                          <p className="text-gray-600 text-sm">
+                            Aún no hay trabajos en el portfolio de {professional.name}
+                          </p>
                         </div>
-                        <div className="p-3">
-                          <h4 className="font-medium text-gray-900 text-sm">Reparación de cañería</h4>
-                          <p className="text-xs text-gray-600 mt-1">Instalación completa en casa familiar</p>
-                        </div>
-                      </div>
-
-                      {/* Trabajo 2 */}
-                      <div className="bg-gray-100 rounded-lg overflow-hidden hover:shadow-md transition-shadow">
-                        <div className="aspect-square bg-gradient-to-br from-green-100 to-green-200 flex items-center justify-center">
-                          <Camera className="text-green-400" size={32} />
-                        </div>
-                        <div className="p-3">
-                          <h4 className="font-medium text-gray-900 text-sm">Mantenimiento preventivo</h4>
-                          <p className="text-xs text-gray-600 mt-1">Servicio mensual en oficina</p>
-                        </div>
-                      </div>
-
-                      {/* Trabajo 3 */}
-                      <div className="bg-gray-100 rounded-lg overflow-hidden hover:shadow-md transition-shadow">
-                        <div className="aspect-square bg-gradient-to-br from-purple-100 to-purple-200 flex items-center justify-center">
-                          <Camera className="text-purple-400" size={32} />
-                        </div>
-                        <div className="p-3">
-                          <h4 className="font-medium text-gray-900 text-sm">Instalación nueva</h4>
-                          <p className="text-xs text-gray-600 mt-1">Proyecto residencial completo</p>
-                        </div>
-                      </div>
-                    </div>
-
-                    <div className="text-center py-8 border-2 border-dashed border-gray-200 rounded-lg">
-                      <Camera className="mx-auto text-gray-400 mb-3" size={40} />
-                      <p className="text-gray-600 text-sm">
-                        ¿Eres {professional.name}? <br/>
-                        <span className="text-blue-600 hover:underline cursor-pointer">Sube fotos de tus trabajos</span> para mostrar tu experiencia
-                      </p>
+                      )}
                     </div>
                   </div>
                 )}

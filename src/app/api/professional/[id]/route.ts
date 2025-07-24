@@ -60,6 +60,7 @@ export async function GET(
       categories: professional.categories.map((cat: any) => cat.name).join(', ') || 'Sin categoría',
       joinedDate: professional.createdAt.toISOString(),
       profileImage: null, // Para futuras implementaciones
+      portfolio: (professional as any).portfolioData || null, // Agregar portfolio
       settings: (professional as any).settings ? {
         showEmergencyService: (professional as any).settings.showEmergencyService || false,
         emergencyRate: (professional as any).settings.emergencyRate || 50,
