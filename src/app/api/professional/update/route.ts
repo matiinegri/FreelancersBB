@@ -4,7 +4,7 @@ import { prisma } from '@/lib/prisma'
 export async function PUT(request: NextRequest) {
   try {
     const body = await request.json()
-    const { professionalId, ...updateData } = body
+    const { professionalId, settings, ...updateData } = body
 
     if (!professionalId) {
       return NextResponse.json(
@@ -14,15 +14,27 @@ export async function PUT(request: NextRequest) {
     }
 
     try {
+      // Preparar datos para actualizar
+      const professionalUpdateData: any = {}
+      
+      if (updateData.description !== undefined) professionalUpdateData.description = updateData.description
+      if (updateData.experience !== undefined) professionalUpdateData.experience = updateData.experience
+      if (updateData.location !== undefined) professionalUpdateData.location = updateData.location
+      if (updateData.hourlyRate !== undefined) professionalUpdateData.hourlyRate = updateData.hourlyRate
+      if (updateData.categories !== undefined) professionalUpdateData.categories = updateData.categories.join(',')
+      
+      // Si se enviaron configuraciones, agregarlas
+      if (settings) {
+        professionalUpdateData.visibility = settings.visibility
+        professionalUpdateData.allowDirectContact = settings.allowDirectContact
+        professionalUpdateData.showLocation = settings.showLocation
+        professionalUpdateData.showHourlyRate = settings.showHourlyRate
+      }
+
       // Actualizar el profesional en la base de datos
       const updatedProfessional = await prisma.professional.update({
         where: { id: professionalId },
-        data: {
-          description: updateData.description,
-          experience: updateData.experience,
-          location: updateData.location,
-          hourlyRate: updateData.hourlyRate
-        },
+        data: professionalUpdateData,
         include: {
           user: {
             select: {

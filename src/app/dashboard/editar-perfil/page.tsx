@@ -32,6 +32,10 @@ export default function EditarPerfil() {
   const [loading, setLoading] = useState(true)
   const [saving, setSaving] = useState(false)
   const [professionalId, setProfessionalId] = useState('')
+  
+  // Estados para el portfolio
+  const [showAddWorkModal, setShowAddWorkModal] = useState(false)
+  const [newWork, setNewWork] = useState({ image: '', description: '' })
 
   const [basicInfo, setBasicInfo] = useState<BasicInfo>({
     name: '',
@@ -168,6 +172,38 @@ export default function EditarPerfil() {
     }
   }
 
+  const handleAddWork = () => {
+    if (newWork.image && newWork.description) {
+      const newPortfolioItem: PortfolioItem = {
+        id: Date.now().toString(),
+        image: newWork.image,
+        description: newWork.description
+      }
+      setPortfolio([...portfolio, newPortfolioItem])
+      setNewWork({ image: '', description: '' })
+      setShowAddWorkModal(false)
+      alert('Trabajo agregado exitosamente')
+    } else {
+      alert('Por favor completa todos los campos')
+    }
+  }
+
+  const handleImageUpload = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0]
+    if (file) {
+      const reader = new FileReader()
+      reader.onload = (e) => {
+        setNewWork({ ...newWork, image: e.target?.result as string })
+      }
+      reader.readAsDataURL(file)
+    }
+  }
+
+  const removeWork = (id: string) => {
+    setPortfolio(portfolio.filter(item => item.id !== id))
+    alert('Trabajo eliminado exitosamente')
+  }
+
   const handleSaveProfileSettings = async () => {
     try {
       setSaving(true)
@@ -177,12 +213,17 @@ export default function EditarPerfil() {
         return
       }
       
-      const response = await fetch(`/api/professional/${professionalId}/settings`, {
+      const userId = localStorage.getItem('userId')
+      const response = await fetch(`/api/professional/update`, {
         method: 'PUT',
         headers: {
           'Content-Type': 'application/json',
         },
-        body: JSON.stringify(profileSettings)
+        body: JSON.stringify({
+          userId: userId,
+          professionalId: professionalId,
+          settings: profileSettings
+        })
       })
 
       if (response.ok) {
@@ -306,13 +347,13 @@ export default function EditarPerfil() {
                   </div>
                   <div>
                     <label className="block text-sm font-medium text-gray-700 mb-2">
-                      Tarifa por hora (USD)
+                      Tarifa por hora (ARS)
                     </label>
                     <Input
                       type="number"
                       value={basicInfo.hourlyRate}
                       onChange={(e) => setBasicInfo({ ...basicInfo, hourlyRate: Number(e.target.value) })}
-                      placeholder="25"
+                      placeholder="5000"
                     />
                   </div>
                   <div>
@@ -393,7 +434,13 @@ export default function EditarPerfil() {
 
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                   {portfolio.map((item) => (
-                    <div key={item.id} className="bg-gray-50 rounded-lg p-4">
+                    <div key={item.id} className="bg-gray-50 rounded-lg p-4 relative">
+                      <button
+                        onClick={() => removeWork(item.id)}
+                        className="absolute top-2 right-2 bg-red-500 text-white rounded-full w-6 h-6 flex items-center justify-center text-xs hover:bg-red-600"
+                      >
+                        ×
+                      </button>
                       <div className="aspect-w-16 aspect-h-9 mb-3">
                         <img
                           src={item.image}
@@ -407,10 +454,76 @@ export default function EditarPerfil() {
                 </div>
 
                 <div className="text-center">
-                  <button className="px-6 py-2 border border-gray-300 rounded-md hover:bg-gray-50">
+                  <button 
+                    onClick={() => setShowAddWorkModal(true)}
+                    className="px-6 py-2 border border-gray-300 rounded-md hover:bg-gray-50"
+                  >
                     Agregar Trabajo
                   </button>
                 </div>
+
+                {/* Modal para agregar trabajo */}
+                {showAddWorkModal && (
+                  <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+                    <div className="bg-white rounded-lg p-6 w-full max-w-md mx-4">
+                      <h3 className="text-lg font-semibold mb-4">Agregar Nuevo Trabajo</h3>
+                      
+                      <div className="space-y-4">
+                        <div>
+                          <label className="block text-sm font-medium text-gray-700 mb-2">
+                            Imagen del trabajo
+                          </label>
+                          <input
+                            type="file"
+                            accept="image/*"
+                            onChange={handleImageUpload}
+                            className="block w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100"
+                          />
+                          {newWork.image && (
+                            <div className="mt-2">
+                              <img
+                                src={newWork.image}
+                                alt="Preview"
+                                className="w-full h-32 object-cover rounded"
+                              />
+                            </div>
+                          )}
+                        </div>
+                        
+                        <div>
+                          <label className="block text-sm font-medium text-gray-700 mb-2">
+                            Descripción del trabajo
+                          </label>
+                          <textarea
+                            value={newWork.description}
+                            onChange={(e) => setNewWork({ ...newWork, description: e.target.value })}
+                            rows={3}
+                            className="block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500"
+                            placeholder="Describe este trabajo..."
+                          />
+                        </div>
+                      </div>
+
+                      <div className="flex justify-end space-x-3 mt-6">
+                        <button
+                          onClick={() => {
+                            setShowAddWorkModal(false)
+                            setNewWork({ image: '', description: '' })
+                          }}
+                          className="px-4 py-2 text-gray-600 border border-gray-300 rounded-md hover:bg-gray-50"
+                        >
+                          Cancelar
+                        </button>
+                        <button
+                          onClick={handleAddWork}
+                          className="px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700"
+                        >
+                          Agregar
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                )}
               </div>
             )}
 
