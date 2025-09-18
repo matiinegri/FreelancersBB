@@ -4,14 +4,14 @@ import { prisma } from '@/lib/prisma'
 export async function PUT(request: NextRequest) {
   try {
     const body = await request.json()
-    console.log('Received request body:', body)
+
     
     const { professionalId, settings, portfolio, ...updateData } = body
-    console.log('Extracted professionalId:', professionalId)
-    console.log('Extracted portfolio:', portfolio)
+
+
 
     if (!professionalId) {
-      console.log('Error: professionalId is missing')
+
       return NextResponse.json(
         { error: 'ID del profesional es requerido' },
         { status: 400 }
@@ -83,7 +83,7 @@ export async function PUT(request: NextRequest) {
         verified: updatedProfessional.verified
       }
 
-      console.log(`✅ Perfil profesional actualizado: ${professionalId}`)
+
 
       return NextResponse.json(formattedResponse)
       
@@ -105,7 +105,7 @@ export async function PUT(request: NextRequest) {
         verified: true
       }
 
-      console.log(`✅ Perfil actualizado (modo fallback): ${professionalId}`)
+
 
       return NextResponse.json(mockUpdatedProfessional)
     }

@@ -3,6 +3,7 @@
 import { useState, useEffect } from 'react'
 import { ArrowLeft, MapPin, DollarSign, Clock, FileText, User } from 'lucide-react'
 import { Header } from '@/components/Header'
+import { useNotification } from '@/components/NotificationProvider'
 
 interface Category {
   id: string
@@ -22,6 +23,7 @@ export default function RequestServicePage() {
   const [categories, setCategories] = useState<Category[]>([])
   const [loading, setLoading] = useState(false)
   const [isAuthenticated, setIsAuthenticated] = useState(false)
+  const { showSuccess, showError } = useNotification()
   const [userName, setUserName] = useState('')
 
   useEffect(() => {
@@ -32,7 +34,7 @@ export default function RequestServicePage() {
     
     if (!userId || userRole !== 'CLIENT') {
       // Redirigir a login si no es cliente autenticado
-      alert('Debes iniciar sesión como cliente para solicitar servicios')
+      showError('Debes iniciar sesión como cliente para solicitar servicios')
       window.location.href = '/login'
       return
     }
@@ -58,7 +60,7 @@ export default function RequestServicePage() {
     e.preventDefault()
     
     if (!formData.title.trim() || !formData.description.trim()) {
-      alert('El título y la descripción son obligatorios')
+      showError('El título y la descripción son obligatorios')
       return
     }
 
@@ -80,15 +82,15 @@ export default function RequestServicePage() {
       })
 
       if (response.ok) {
-        alert('¡Servicio solicitado exitosamente! Los profesionales podrán contactarte pronto.')
+        showSuccess('¡Servicio solicitado exitosamente! Los profesionales podrán contactarte pronto.')
         window.location.href = '/dashboard'
       } else {
         const data = await response.json()
-        alert(data.error || 'Error al enviar la solicitud')
+        showError(data.error || 'Error al enviar la solicitud')
       }
     } catch (error) {
       console.error('Error:', error)
-      alert('Error de conexión')
+      showError('Error de conexión')
     } finally {
       setLoading(false)
     }

@@ -4,20 +4,20 @@ import bcrypt from 'bcryptjs'
 
 export async function POST(request: NextRequest) {
   try {
-    console.log('Login attempt started')
+
     const { email, password } = await request.json()
-    console.log('Login attempt for email:', email)
+
 
     // Validar datos
     if (!email || !password) {
-      console.log('Missing email or password')
+
       return NextResponse.json(
         { error: 'Email y contraseña son requeridos' },
         { status: 400 }
       )
     }
 
-    console.log('Attempting to connect to database...')
+
     
     try {
       // Buscar usuario por email
@@ -27,7 +27,7 @@ export async function POST(request: NextRequest) {
           profile: true // Incluir perfil de profesional si existe
         }
       })
-      console.log('Database query completed, user found:', !!user)
+
 
       if (!user) {
         return NextResponse.json(
@@ -67,7 +67,7 @@ export async function POST(request: NextRequest) {
       
     } catch (dbError) {
       // Si falla la base de datos, simular login exitoso con datos básicos
-      console.log('Database connection failed, simulating login for testing')
+
       
       const mockResponseData = {
         userId: `user_${Date.now()}`,

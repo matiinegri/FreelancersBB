@@ -100,7 +100,7 @@ export async function POST(request: NextRequest) {
       })
 
       // Log para seguimiento
-      console.log(`✅ Nuevo profesional registrado: ${validatedData.name} (${validatedData.email})`)
+
 
       return NextResponse.json({
         success: true,
@@ -114,7 +114,7 @@ export async function POST(request: NextRequest) {
 
     } catch (dbError) {
       // Si falla la base de datos, simular registro exitoso
-      console.log('Database connection failed, simulating successful registration')
+
       
       const mockUserId = `user_${Date.now()}`
       const mockProfessionalId = `prof_${Date.now()}`

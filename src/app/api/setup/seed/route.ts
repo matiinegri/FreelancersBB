@@ -3,10 +3,10 @@ import { prisma } from '@/lib/prisma'
 
 export async function POST() {
   try {
-    console.log('=== SEED API - CREATE BASIC CATEGORIES ===')
+
     
     await prisma.$connect()
-    console.log('Database connected successfully')
+
 
     // Crear categorías básicas para que la aplicación funcione
     const categories = [
@@ -18,7 +18,7 @@ export async function POST() {
       { id: 'pintura', name: 'Pintura', description: 'Pintura de interiores y exteriores', icon: '🎨' }
     ]
 
-    console.log('Creating basic categories...')
+
     
     for (const category of categories) {
       try {
@@ -27,13 +27,13 @@ export async function POST() {
           update: {}, // No actualizar si ya existe
           create: category
         })
-        console.log(`✅ Category created: ${category.name}`)
+
       } catch (error) {
-        console.log(`Category ${category.name} might already exist:`, error)
+
       }
     }
 
-    console.log('✅ Basic categories created successfully')
+
     
     return NextResponse.json({ 
       success: true, 

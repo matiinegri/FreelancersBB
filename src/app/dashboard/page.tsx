@@ -4,6 +4,7 @@ import { useState, useEffect } from 'react'
 import { User, Settings, BarChart3, Eye, Phone, MessageCircle, Edit, Save, X, Briefcase, Clock, MapPin, DollarSign } from 'lucide-react'
 import Link from 'next/link'
 import { Header } from '@/components/Header'
+import { useNotification } from '@/components/NotificationProvider'
 
 interface Professional {
   id: string
@@ -47,6 +48,7 @@ export default function DashboardPage() {
   const [editing, setEditing] = useState(false)
   const [editForm, setEditForm] = useState<Partial<Professional>>({})
   const [currentUserId, setCurrentUserId] = useState<string | null>(null)
+  const { showSuccess, showError } = useNotification()
 
   useEffect(() => {
     // Verificar autenticación
@@ -126,15 +128,15 @@ export default function DashboardPage() {
         const updatedData = await response.json()
         setProfessional(updatedData)
         setEditing(false)
-        alert('Perfil actualizado correctamente!')
+        showSuccess('Perfil actualizado correctamente!')
       } else {
         const error = await response.json()
         console.error('Error saving changes:', error)
-        alert('Error al guardar los cambios')
+        showError('Error al guardar los cambios')
       }
     } catch (error) {
       console.error('Error saving changes:', error)
-      alert('Error al guardar los cambios')
+      showError('Error al guardar los cambios')
     }
   }
 

@@ -3,13 +3,13 @@ import { prisma } from '@/lib/prisma'
 
 export async function POST() {
   try {
-    console.log('=== UPDATE PROFESSIONAL SETTINGS TABLE ===')
+
     
     await prisma.$connect()
-    console.log('Database connected successfully')
+
 
     // Agregar nuevas columnas a la tabla professional_settings
-    console.log('Adding new columns to professional_settings table...')
+
     
     const alterQueries = [
       // Configuraciones de perfil público
@@ -27,15 +27,15 @@ export async function POST() {
 
     for (const query of alterQueries) {
       try {
-        console.log(`Executing: ${query}`)
+
         await prisma.$executeRawUnsafe(query)
-        console.log('✅ Query executed successfully')
+
       } catch (error) {
-        console.log(`⚠️ Query might have failed (column might already exist):`, error)
+
       }
     }
 
-    console.log('✅ Professional settings table updated successfully')
+
     
     return NextResponse.json({ 
       success: true, 

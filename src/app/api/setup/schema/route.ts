@@ -3,13 +3,13 @@ import { prisma } from '@/lib/prisma'
 
 export async function POST() {
   try {
-    console.log('Starting database schema creation step by step...')
+
     
     await prisma.$connect()
-    console.log('Database connected successfully')
+
     
     // 1. Crear tabla users
-    console.log('Creating users table...')
+
     await prisma.$executeRawUnsafe(`
       CREATE TABLE IF NOT EXISTS "users" (
         "id" TEXT NOT NULL,
@@ -25,24 +25,24 @@ export async function POST() {
         CONSTRAINT "users_pkey" PRIMARY KEY ("id")
       );
     `)
-    console.log('✅ Users table created')
+
 
     // Agregar la columna avatar si no existe
     try {
       await prisma.$executeRawUnsafe(`ALTER TABLE "users" ADD COLUMN IF NOT EXISTS "avatar" TEXT;`)
     } catch (e) {
-      console.log('Avatar column already exists or error adding it')
+
     }
 
     // Agregar constraint de email único si no existe
     try {
       await prisma.$executeRawUnsafe(`ALTER TABLE "users" ADD CONSTRAINT "users_email_key" UNIQUE ("email");`)
     } catch (e) {
-      console.log('Email unique constraint already exists')
+
     }
 
     // 2. Crear tabla professionals
-    console.log('Creating professionals table...')
+
     await prisma.$executeRawUnsafe(`
       CREATE TABLE IF NOT EXISTS "professionals" (
         "id" TEXT NOT NULL,
@@ -64,17 +64,17 @@ export async function POST() {
         CONSTRAINT "professionals_pkey" PRIMARY KEY ("id")
       );
     `)
-    console.log('✅ Professionals table created')
+
 
     // Agregar constraint de userId único si no existe
     try {
       await prisma.$executeRawUnsafe(`ALTER TABLE "professionals" ADD CONSTRAINT "professionals_userId_key" UNIQUE ("userId");`)
     } catch (e) {
-      console.log('Professional userId unique constraint already exists')
+
     }
 
     // 3. Crear tabla reviews
-    console.log('Creating reviews table...')
+
     await prisma.$executeRawUnsafe(`
       CREATE TABLE IF NOT EXISTS "reviews" (
         "id" TEXT NOT NULL,
@@ -87,10 +87,10 @@ export async function POST() {
         CONSTRAINT "reviews_pkey" PRIMARY KEY ("id")
       );
     `)
-    console.log('✅ Reviews table created')
+
 
     // 4. Crear tabla categories
-    console.log('Creating categories table...')
+
     await prisma.$executeRawUnsafe(`
       CREATE TABLE IF NOT EXISTS "categories" (
         "id" TEXT NOT NULL,
@@ -102,17 +102,17 @@ export async function POST() {
         CONSTRAINT "categories_pkey" PRIMARY KEY ("id")
       );
     `)
-    console.log('✅ Categories table created')
+
 
     // Agregar constraint de name único si no existe
     try {
       await prisma.$executeRawUnsafe(`ALTER TABLE "categories" ADD CONSTRAINT "categories_name_key" UNIQUE ("name");`)
     } catch (e) {
-      console.log('Categories name unique constraint already exists')
+
     }
 
     // 5. Crear tabla service_requests
-    console.log('Creating service_requests table...')
+
     await prisma.$executeRawUnsafe(`
       CREATE TABLE IF NOT EXISTS "service_requests" (
         "id" TEXT NOT NULL,
@@ -132,35 +132,35 @@ export async function POST() {
         CONSTRAINT "service_requests_pkey" PRIMARY KEY ("id")
       );
     `)
-    console.log('✅ Service requests table created')
+
 
     // Agregar la columna completedAt si no existe
     try {
       await prisma.$executeRawUnsafe(`ALTER TABLE "service_requests" ADD COLUMN IF NOT EXISTS "completedAt" TIMESTAMP(3);`)
     } catch (e) {
-      console.log('CompletedAt column already exists or error adding it')
+
     }
 
     // 6. Crear tabla para relación many-to-many entre categories y professionals
-    console.log('Creating CategoryToProfessional relation table...')
+
     await prisma.$executeRawUnsafe(`
       CREATE TABLE IF NOT EXISTS "_CategoryToProfessional" (
         "A" TEXT NOT NULL,
         "B" TEXT NOT NULL
       );
     `)
-    console.log('✅ CategoryToProfessional relation table created')
+
 
     // Agregar índices únicos para la relación many-to-many
     try {
       await prisma.$executeRawUnsafe(`CREATE UNIQUE INDEX IF NOT EXISTS "_CategoryToProfessional_AB_unique" ON "_CategoryToProfessional"("A", "B");`)
       await prisma.$executeRawUnsafe(`CREATE INDEX IF NOT EXISTS "_CategoryToProfessional_B_index" ON "_CategoryToProfessional"("B");`)
     } catch (e) {
-      console.log('CategoryToProfessional indexes already exist')
+
     }
 
     // 7. Agregar foreign keys de forma segura
-    console.log('Adding foreign key constraints...')
+
     try {
       await prisma.$executeRawUnsafe(`
         ALTER TABLE "professionals" 
@@ -168,7 +168,7 @@ export async function POST() {
         FOREIGN KEY ("userId") REFERENCES "users"("id") ON DELETE CASCADE ON UPDATE CASCADE;
       `)
     } catch (e) {
-      console.log('Professionals foreign key already exists')
+
     }
 
     try {
@@ -178,7 +178,7 @@ export async function POST() {
         FOREIGN KEY ("reviewerId") REFERENCES "users"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
       `)
     } catch (e) {
-      console.log('Reviews reviewerId foreign key already exists')
+
     }
 
     try {
@@ -188,7 +188,7 @@ export async function POST() {
         FOREIGN KEY ("professionalId") REFERENCES "professionals"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
       `)
     } catch (e) {
-      console.log('Reviews professionalId foreign key already exists')
+
     }
 
     try {
@@ -198,7 +198,7 @@ export async function POST() {
         FOREIGN KEY ("clientId") REFERENCES "users"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
       `)
     } catch (e) {
-      console.log('Service requests clientId foreign key already exists')
+
     }
 
     try {
@@ -208,7 +208,7 @@ export async function POST() {
         FOREIGN KEY ("categoryId") REFERENCES "categories"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
       `)
     } catch (e) {
-      console.log('Service requests categoryId foreign key already exists')
+
     }
 
     try {
@@ -218,7 +218,7 @@ export async function POST() {
         FOREIGN KEY ("A") REFERENCES "categories"("id") ON DELETE CASCADE ON UPDATE CASCADE;
       `)
     } catch (e) {
-      console.log('CategoryToProfessional A foreign key already exists')
+
     }
 
     try {
@@ -228,10 +228,10 @@ export async function POST() {
         FOREIGN KEY ("B") REFERENCES "professionals"("id") ON DELETE CASCADE ON UPDATE CASCADE;
       `)
     } catch (e) {
-      console.log('CategoryToProfessional B foreign key already exists')
+
     }
 
-    console.log('✅ All tables and constraints created successfully')
+
     
     return NextResponse.json({ 
       success: true, 

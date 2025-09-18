@@ -3,6 +3,7 @@
 import { useState, useEffect } from 'react'
 import { ArrowLeft, Clock, MapPin, DollarSign, Phone, Search, Briefcase, User } from 'lucide-react'
 import { Header } from '@/components/Header'
+import { useNotification } from '@/components/NotificationProvider'
 
 interface ServiceRequest {
   id: string
@@ -25,6 +26,7 @@ export default function OpportunityListPage() {
   const [searchTerm, setSearchTerm] = useState('')
   const [urgencyFilter, setUrgencyFilter] = useState('')
   const [budgetFilter, setBudgetFilter] = useState('')
+  const { showError, showInfo } = useNotification()
 
   useEffect(() => {
     // Verificar autenticación
@@ -119,13 +121,13 @@ export default function OpportunityListPage() {
     const userRole = localStorage.getItem('userRole')
     
     if (!userId) {
-      alert('Debes iniciar sesión para contactar clientes')
+      showError('Debes iniciar sesión para contactar clientes')
       window.location.href = '/login'
       return
     }
 
     if (userRole !== 'PROFESSIONAL') {
-      alert('Solo los profesionales pueden contactar clientes')
+      showError('Solo los profesionales pueden contactar clientes')
       return
     }
 

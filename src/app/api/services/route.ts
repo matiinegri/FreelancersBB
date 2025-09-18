@@ -79,7 +79,7 @@ export async function POST(request: NextRequest) {
         }
       })
 
-      console.log(`✅ Nueva solicitud de servicio: ${validatedData.title} por ${user.name}`)
+
 
       return NextResponse.json(serviceRequest, { status: 201 })
       

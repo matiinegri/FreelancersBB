@@ -3,7 +3,7 @@ import { prisma } from '@/lib/prisma'
 
 export async function GET() {
   try {
-    console.log('Fetching categories from database...')
+
     
     // Obtener categorías de la base de datos
     const categories = await prisma.category.findMany({
@@ -11,7 +11,7 @@ export async function GET() {
       orderBy: { name: 'asc' }
     })
     
-    console.log(`Found ${categories.length} categories`)
+
     
     return NextResponse.json(categories)
   } catch (error) {

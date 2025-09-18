@@ -3,19 +3,19 @@ import { prisma } from '@/lib/prisma'
 
 export async function GET() {
   try {
-    console.log('Testing database connection...')
+
     
     // Test basic connection
     await prisma.$connect()
-    console.log('✅ Database connected successfully')
+
     
     // Test query
     const userCount = await prisma.user.count()
-    console.log(`📊 Total users in database: ${userCount}`)
+
     
     // Test categories
     const categoryCount = await prisma.category.count()
-    console.log(`📊 Total categories in database: ${categoryCount}`)
+
     
     return NextResponse.json({
       success: true,

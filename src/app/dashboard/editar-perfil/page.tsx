@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from 'react'
 import { Input } from '@/components/ui/Input'
+import { useNotification } from '@/components/NotificationProvider'
 
 interface BasicInfo {
   name: string
@@ -34,6 +35,7 @@ export default function EditarPerfil() {
   const [saving, setSaving] = useState(false)
   const [savingPortfolio, setSavingPortfolio] = useState(false)
   const [professionalId, setProfessionalId] = useState('')
+  const { showSuccess, showError, showInfo } = useNotification()
   
   // Estados para el portfolio
   const [showAddWorkModal, setShowAddWorkModal] = useState(false)
@@ -79,25 +81,19 @@ export default function EditarPerfil() {
     try {
       setLoading(true)
       const userId = localStorage.getItem('userId')
-      console.log('=== DEBUG LOAD PROFILE ===')
-      console.log('Loading profile for userId:', userId)
-      
+
       // Primero obtener el professional ID usando el userId
       const profileResponse = await fetch(`/api/dashboard?userId=${userId}`)
-      console.log('Profile response status:', profileResponse.status)
-      
+
       if (profileResponse.ok) {
         const profileData = await profileResponse.json()
-        console.log('Profile data received:', profileData)
-        
+
         // El endpoint devuelve directamente el professional, no anidado
         const profId = profileData.id
-        console.log('Extracted professionalId:', profId)
-        
+
         if (profId) {
           setProfessionalId(profId)
-          console.log('Set professionalId to:', profId)
-          
+
           // Cargar datos del profesional usando su ID
           const response = await fetch(`/api/professional/${profId}`)
           if (response.ok) {
@@ -132,7 +128,7 @@ export default function EditarPerfil() {
             }
           }
         } else {
-          console.log('No professionalId found in profile data')
+          
           throw new Error('No se encontró información del profesional. ¿Eres un usuario profesional?')
         }
       } else {
@@ -166,7 +162,7 @@ export default function EditarPerfil() {
       setSaving(true)
       
       if (!professionalId) {
-        alert('Error: ID del profesional no encontrado')
+        showError('Error: ID del profesional no encontrado')
         return
       }
       
@@ -184,13 +180,13 @@ export default function EditarPerfil() {
       })
 
       if (response.ok) {
-        alert('Información actualizada exitosamente')
+        showSuccess('Información actualizada exitosamente')
       } else {
-        alert('Error al actualizar la información')
+        showError('Error al actualizar la información')
       }
     } catch (error) {
       console.error('Error saving basic info:', error)
-      alert('Error al guardar los cambios')
+      showError('Error al guardar los cambios')
     } finally {
       setSaving(false)
     }
@@ -210,9 +206,9 @@ export default function EditarPerfil() {
       setShowAddWorkModal(false)
       setPortfolioChanged(true)
       
-      alert('Trabajo agregado. Recuerda guardar los cambios.')
+      showInfo('Trabajo agregado. Recuerda guardar los cambios.')
     } else {
-      alert('Por favor completa todos los campos')
+      showError('Por favor completa todos los campos')
     }
   }
 
@@ -221,17 +217,12 @@ export default function EditarPerfil() {
     setPortfolio(updatedPortfolio)
     setPortfolioChanged(true)
     
-    alert('Trabajo eliminado. Recuerda guardar los cambios.')
+    showInfo('Trabajo eliminado. Recuerda guardar los cambios.')
   }
 
   const handleSavePortfolio = async () => {
-    console.log('=== DEBUG PORTFOLIO SAVE ===')
-    console.log('Portfolio to save:', portfolio)
-    console.log('Professional ID:', professionalId)
-    console.log('User ID from localStorage:', localStorage.getItem('userId'))
-    
     if (!professionalId) {
-      alert('Error: No se encontró el ID del profesional. Por favor recarga la página.')
+      showError('Error: No se encontró el ID del profesional. Por favor recarga la página.')
       return
     }
     
@@ -239,10 +230,10 @@ export default function EditarPerfil() {
     try {
       await savePortfolioToDatabase(portfolio)
       setPortfolioChanged(false)
-      alert('Portfolio guardado exitosamente')
+      showSuccess('Portfolio guardado exitosamente')
     } catch (error) {
       console.error('Error in handleSavePortfolio:', error)
-      alert('Error al guardar el portfolio: ' + (error instanceof Error ? error.message : 'Error desconocido'))
+      showError('Error al guardar el portfolio: ' + (error instanceof Error ? error.message : 'Error desconocido'))
     } finally {
       setSavingPortfolio(false)
     }
@@ -250,10 +241,6 @@ export default function EditarPerfil() {
 
   const savePortfolioToDatabase = async (portfolioData: PortfolioItem[]) => {
     try {
-      console.log('Saving portfolio to database:', portfolioData)
-      console.log('Current professionalId:', professionalId)
-      console.log('Current userId:', localStorage.getItem('userId'))
-      
       const userId = localStorage.getItem('userId')
       
       if (!userId) {
@@ -268,8 +255,6 @@ export default function EditarPerfil() {
         professionalId: professionalId,
         portfolio: portfolioData
       }
-      
-      console.log('Sending request with body:', requestBody)
 
       const response = await fetch(`/api/professional/update`, {
         method: 'PUT',
@@ -286,7 +271,7 @@ export default function EditarPerfil() {
       }
 
       const result = await response.json()
-      console.log('Portfolio guardado exitosamente:', result)
+      
       return result
     } catch (error) {
       console.error('Error saving portfolio:', error)
@@ -310,7 +295,7 @@ export default function EditarPerfil() {
       setSaving(true)
       
       if (!professionalId) {
-        alert('Error: ID del profesional no encontrado')
+        showError('Error: ID del profesional no encontrado')
         return
       }
       
@@ -328,13 +313,13 @@ export default function EditarPerfil() {
       })
 
       if (response.ok) {
-        alert('Configuraciones guardadas exitosamente')
+        showSuccess('Configuraciones guardadas exitosamente')
       } else {
-        alert('Error al guardar las configuraciones')
+        showError('Error al guardar las configuraciones')
       }
     } catch (error) {
       console.error('Error saving profile settings:', error)
-      alert('Error al guardar las configuraciones')
+      showError('Error al guardar las configuraciones')
     } finally {
       setSaving(false)
     }

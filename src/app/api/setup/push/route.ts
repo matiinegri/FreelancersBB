@@ -3,12 +3,12 @@ import { prisma } from '@/lib/prisma'
 
 export async function POST() {
   try {
-    console.log('Starting database connection and schema sync...')
-    console.log('DATABASE_URL exists:', !!process.env.DATABASE_URL)
+
+
     
     // Conectar a la base de datos
     await prisma.$connect()
-    console.log('Database connection successful')
+
     
     // En lugar de prisma db push, vamos a intentar crear las tablas manualmente
     // Primero verificamos si las tablas ya existen
@@ -19,13 +19,13 @@ export async function POST() {
         WHERE table_schema = 'public' 
         AND table_name IN ('users', 'professionals', 'reviews')
       `
-      console.log('Existing tables:', result)
+
     } catch (queryError) {
-      console.log('Error querying tables (this might be normal):', queryError)
+
     }
     
     // Ejecutar el comando de migración usando $executeRaw
-    console.log('Attempting to create schema...')
+
     
     // Intentar crear las tablas básicas si no existen
     await prisma.$executeRaw`
@@ -44,7 +44,7 @@ export async function POST() {
       );
     `
     
-    console.log('Basic tables created or verified')
+
     
     return NextResponse.json({ 
       success: true, 

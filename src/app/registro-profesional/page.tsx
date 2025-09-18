@@ -3,6 +3,7 @@
 import { useState, useEffect } from 'react'
 import { Upload, CheckCircle, Star, CreditCard } from 'lucide-react'
 import Link from 'next/link'
+import { useNotification } from '@/components/NotificationProvider'
 
 interface Category {
   id: string
@@ -11,6 +12,7 @@ interface Category {
 }
 
 export default function ProfessionalRegistrationPage() {
+  const { showSuccess, showError } = useNotification()
   const [step, setStep] = useState(1)
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [errors, setErrors] = useState<Record<string, string>>({})
@@ -26,7 +28,7 @@ export default function ProfessionalRegistrationPage() {
           setCategories(data)
         } else {
           // Si falla la API, usar categorías por defecto
-          console.log('API failed, using default categories')
+
           setDefaultCategories()
         }
       } catch (error) {
@@ -151,10 +153,7 @@ export default function ProfessionalRegistrationPage() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
     setErrors({})
-    
-    console.log('Current step:', step)
-    console.log('Form data:', formData)
-    
+
     if (step < 4) {
       // Validaciones por paso
       if (step === 1) {
@@ -166,9 +165,7 @@ export default function ProfessionalRegistrationPage() {
         if (formData.password !== formData.confirmPassword) {
           newErrors.confirmPassword = 'Las contraseñas no coinciden'
         }
-        
-        console.log('Step 1 errors:', newErrors)
-        
+
         if (Object.keys(newErrors).length > 0) {
           setErrors(newErrors)
           return
@@ -184,12 +181,7 @@ export default function ProfessionalRegistrationPage() {
           newErrors.description = 'Descripción debe tener al menos 50 caracteres'
         }
         if (!formData.location) newErrors.location = 'Ubicación es requerida'
-        
-        console.log('Step 2 errors:', newErrors)
-        console.log('Categories selected:', formData.categories)
-        console.log('Description length:', formData.description.length)
-        console.log('Location:', formData.location)
-        
+
         if (Object.keys(newErrors).length > 0) {
           setErrors(newErrors)
           return
@@ -198,6 +190,40 @@ export default function ProfessionalRegistrationPage() {
       
       setStep(step + 1)
     } else {
+      // Validaciones finales antes del envío
+      const finalErrors: Record<string, string> = {}
+      
+      // Validar email
+      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+      if (!emailRegex.test(formData.email)) {
+        finalErrors.email = 'Por favor ingresa un email válido'
+      }
+      
+      // Validar teléfono
+      const phoneRegex = /^\d{10,}$/
+      if (!phoneRegex.test(formData.phone.replace(/\D/g, ''))) {
+        finalErrors.phone = 'El teléfono debe tener al menos 10 dígitos'
+      }
+      
+      // Validar contraseña
+      if (formData.password.length < 6) {
+        finalErrors.password = 'La contraseña debe tener al menos 6 caracteres'
+      }
+      
+      // Validar campos requeridos
+      if (!formData.name.trim()) finalErrors.name = 'Nombre es requerido'
+      if (formData.categories.length === 0) finalErrors.categories = 'Debe seleccionar al menos una categoría'
+      if (!formData.description.trim()) finalErrors.description = 'Descripción es requerida'
+      if (!formData.location.trim()) finalErrors.location = 'Ubicación es requerida'
+      if (!formData.plan) finalErrors.plan = 'Debe seleccionar un plan'
+      
+      if (Object.keys(finalErrors).length > 0) {
+        setErrors(finalErrors)
+        showError('Por favor completa todos los campos correctamente. Revisa los errores marcados.')
+        setIsSubmitting(false)
+        return
+      }
+      
       // Enviar registro completo
       setIsSubmitting(true)
       
@@ -224,7 +250,7 @@ export default function ProfessionalRegistrationPage() {
         const data = await response.json()
 
         if (response.ok) {
-          alert('¡Registro exitoso! Te contactaremos pronto para verificar tu cuenta.')
+          showSuccess('¡Registro exitoso! Te contactaremos pronto para verificar tu cuenta.')
           // Redireccionar a página de éxito o login
           window.location.href = '/'
         } else {
@@ -235,12 +261,12 @@ export default function ProfessionalRegistrationPage() {
             })
             setErrors(newErrors)
           } else {
-            alert(data.error || 'Error en el registro')
+            showError(data.error || 'Error en el registro')
           }
         }
       } catch (error) {
         console.error('Error:', error)
-        alert('Error de conexión. Inténtalo de nuevo.')
+        showError('Error de conexión. Inténtalo de nuevo.')
       } finally {
         setIsSubmitting(false)
       }

@@ -4,6 +4,7 @@ import { useState, useEffect } from 'react'
 import { ArrowLeft, Settings, User, Lock, Bell, Globe, Phone, Mail, MapPin, Save, Eye, EyeOff } from 'lucide-react'
 import Link from 'next/link'
 import { Header } from '@/components/Header'
+import { useNotification } from '@/components/NotificationProvider'
 
 interface ConfigSettings {
   emailNotifications: boolean
@@ -40,6 +41,7 @@ export default function ConfiguracionPage() {
     newPassword: '',
     confirmPassword: ''
   })
+  const { showSuccess, showError } = useNotification()
 
   useEffect(() => {
     // Verificar autenticación
@@ -74,10 +76,10 @@ export default function ConfiguracionPage() {
       setLoading(true)
       // Aquí implementaríamos la llamada a la API para guardar configuraciones
       await new Promise(resolve => setTimeout(resolve, 1000))
-      alert('Configuración guardada exitosamente')
+            showSuccess('Configuración guardada exitosamente')
     } catch (error) {
       console.error('Error saving settings:', error)
-      alert('Error al guardar la configuración')
+            showError('Error al guardar la configuración')
     } finally {
       setLoading(false)
     }
@@ -85,12 +87,12 @@ export default function ConfiguracionPage() {
 
   const handleChangePassword = async () => {
     if (securitySettings.newPassword !== securitySettings.confirmPassword) {
-      alert('Las contraseñas no coinciden')
+      showError('Las contraseñas no coinciden')
       return
     }
 
     if (securitySettings.newPassword.length < 6) {
-      alert('La contraseña debe tener al menos 6 caracteres')
+      showError('La contraseña debe tener al menos 6 caracteres')
       return
     }
 
@@ -98,7 +100,7 @@ export default function ConfiguracionPage() {
       setLoading(true)
       // Aquí implementaríamos la llamada a la API para cambiar contraseña
       await new Promise(resolve => setTimeout(resolve, 1000))
-      alert('Contraseña cambiada exitosamente')
+      showSuccess('Contraseña cambiada exitosamente')
       setSecuritySettings({
         currentPassword: '',
         newPassword: '',
@@ -106,7 +108,7 @@ export default function ConfiguracionPage() {
       })
     } catch (error) {
       console.error('Error changing password:', error)
-      alert('Error al cambiar la contraseña')
+      showError('Error al cambiar la contraseña')
     } finally {
       setLoading(false)
     }

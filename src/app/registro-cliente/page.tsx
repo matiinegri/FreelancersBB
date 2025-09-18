@@ -3,6 +3,7 @@
 import { useState } from 'react'
 import { ArrowLeft, User, Mail, Phone, Lock, Eye, EyeOff } from 'lucide-react'
 import { Header } from '@/components/Header'
+import { useNotification } from '@/components/NotificationProvider'
 
 export default function ClientRegisterPage() {
   const [formData, setFormData] = useState({
@@ -16,6 +17,7 @@ export default function ClientRegisterPage() {
   const [showPassword, setShowPassword] = useState(false)
   const [showConfirmPassword, setShowConfirmPassword] = useState(false)
   const [errors, setErrors] = useState<{[key: string]: string}>({})
+  const { showSuccess, showError } = useNotification()
 
   const validateForm = () => {
     const newErrors: {[key: string]: string} = {}
@@ -74,14 +76,14 @@ export default function ClientRegisterPage() {
       const data = await response.json()
 
       if (response.ok) {
-        alert('¡Registro exitoso! Ahora puedes iniciar sesión.')
+        showSuccess('¡Registro exitoso! Ahora puedes iniciar sesión.')
         window.location.href = '/login'
       } else {
-        alert(data.error || 'Error en el registro')
+        showError(data.error || 'Error en el registro')
       }
     } catch (error) {
       console.error('Error:', error)
-      alert('Error de conexión')
+      showError('Error de conexión')
     } finally {
       setLoading(false)
     }

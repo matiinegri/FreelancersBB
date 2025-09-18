@@ -5,6 +5,7 @@ import { useParams } from 'next/navigation'
 import { ArrowLeft, Star, MapPin, Clock, Phone, MessageCircle, Share2, Camera, CheckCircle, Calendar } from 'lucide-react'
 import Link from 'next/link'
 import Image from 'next/image'
+import { useNotification } from '@/components/NotificationProvider'
 
 interface Professional {
   id: string
@@ -47,6 +48,7 @@ interface Review {
 
 interface PortfolioItem {
   id: string
+  title: string
   image: string
   description: string
 }
@@ -62,6 +64,7 @@ export default function ProfessionalProfilePage() {
   const [activeTab, setActiveTab] = useState('overview')
   const [showContactForm, setShowContactForm] = useState(false)
   const [showReviewForm, setShowReviewForm] = useState(false)
+  const { showSuccess, showError, showInfo } = useNotification()
   const [submittingReview, setSubmittingReview] = useState(false)
   const [reviewForm, setReviewForm] = useState({
     rating: 5,
@@ -126,12 +129,12 @@ export default function ProfessionalProfilePage() {
       } catch (error) {
         // Fallback: copiar al portapapeles
         navigator.clipboard.writeText(window.location.href)
-        alert('Enlace copiado al portapapeles')
+        showInfo('Enlace copiado al portapapeles')
       }
     } else {
       // Fallback: copiar al portapapeles
       navigator.clipboard.writeText(window.location.href)
-      alert('Enlace copiado al portapapeles')
+      showInfo('Enlace copiado al portapapeles')
     }
   }
 
@@ -139,7 +142,7 @@ export default function ProfessionalProfilePage() {
     e.preventDefault()
     
     if (!reviewForm.clientName.trim() || reviewForm.rating < 1 || reviewForm.rating > 5) {
-      alert('Por favor completa todos los campos requeridos')
+      showError('Por favor completa todos los campos requeridos')
       return
     }
 
@@ -170,17 +173,17 @@ export default function ProfessionalProfilePage() {
         })
         
         setShowReviewForm(false)
-        alert('¡Reseña enviada exitosamente!')
+        showSuccess('¡Reseña enviada exitosamente!')
         
         // Recargar datos del profesional para actualizar estadísticas
         loadProfessionalData()
       } else {
         const errorData = await response.json()
-        alert(errorData.error || 'Error al enviar la reseña')
+        showError(errorData.error || 'Error al enviar la reseña')
       }
     } catch (error) {
       console.error('Error submitting review:', error)
-      alert('Error al enviar la reseña')
+      showError('Error al enviar la reseña')
     } finally {
       setSubmittingReview(false)
     }

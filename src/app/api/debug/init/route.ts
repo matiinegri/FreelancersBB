@@ -3,7 +3,7 @@ import { prisma } from '@/lib/prisma'
 
 export async function POST() {
   try {
-    console.log('Initializing basic data...')
+
     
     // Crear categorías básicas si no existen
     const categories = [
@@ -27,9 +27,9 @@ export async function POST() {
           data: category
         })
         createdCategories.push(created)
-        console.log(`✅ Created category: ${category.name}`)
+
       } else {
-        console.log(`ℹ️ Category already exists: ${category.name}`)
+
       }
     }
     

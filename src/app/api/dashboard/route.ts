@@ -8,8 +8,8 @@ export async function GET(request: NextRequest) {
     const { searchParams } = new URL(request.url)
     const userId = searchParams.get('userId')
     
-    console.log('=== DEBUG DASHBOARD API ===')
-    console.log('Requested userId:', userId)
+
+
 
     if (!userId) {
       return NextResponse.json(
@@ -36,10 +36,10 @@ export async function GET(request: NextRequest) {
         }
       })
 
-      console.log('Professional found in DB:', professional)
+
 
       if (!professional) {
-        console.log('No professional found for userId:', userId)
+
         return NextResponse.json(
           { error: 'Profesional no encontrado' },
           { status: 404 }
@@ -63,14 +63,14 @@ export async function GET(request: NextRequest) {
         categories: "Albañilería"
       }
 
-      console.log('Formatted professional data:', formattedProfessional)
+
       
       return NextResponse.json(formattedProfessional)
       
     } catch (dbError) {
       // Si falla la base de datos, devolver datos de prueba
-      console.log('Database connection failed, returning mock data')
-      console.log('DB Error:', dbError)
+
+
       
       const mockProfessional = {
         id: `prof_${Date.now()}`,
@@ -87,7 +87,7 @@ export async function GET(request: NextRequest) {
         categories: "Electricidad"
       }
 
-      console.log('Mock professional data:', mockProfessional)
+
       
       return NextResponse.json(mockProfessional)
     }
@@ -159,7 +159,7 @@ export async function PUT(request: NextRequest) {
         categories: "Albañilería"
       }
 
-      console.log(`✅ Perfil actualizado para usuario: ${result.user.name}`)
+
 
       return NextResponse.json(formattedResponse)
       
@@ -184,7 +184,7 @@ export async function PUT(request: NextRequest) {
         categories: "Configuración actualizada"
       }
 
-      console.log(`✅ Perfil actualizado (modo fallback) para usuario: ${name}`)
+
 
       return NextResponse.json(mockUpdatedProfessional)
     }
