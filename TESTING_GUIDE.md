@@ -12,7 +12,7 @@
 ### ✅ 2. AUTENTICACIÓN
 #### Login (/login)
 - [x] Login con usuario demo: `maria.gonzalez@email.com` / `123456`
-- [ ] Login con profesional demo: `juan.electricista@email.com` / `123456`
+- [x] Login con profesional demo: `juan.electricista@email.com` / `123456`
 - [x] Mensaje de error con credenciales incorrectas (NOTIFICACIÓN TOAST)
 - [x] Redirección correcta post-login
 
@@ -24,19 +24,14 @@
 
 #### Registro Profesional (/registro-profesional)
 - [x] Formulario multi-paso funcional
-- [ ] Carga de categorías desde API 
-este punto no sabria como chequearlo, chequealo vos si podes
+- [x] Carga de categorías desde API
 - [x] Notificación de éxito (TOAST VERDE)
 - [x] Validaciones funcionando
-El unico error en esta parte, es que al completar todos los campos del registro, elegir un plan y dar a finalizar, si hay
-algún error, clickeas en el boton para terminar el registro y no pasa nada, cuando debería marcarte por medio de una alerta que hay
-un campo mal, y si se puede especificar cual, como el nro de telefono, mail, algo asi. Porque sino no te das cuenta que tenes que ir para 
-atras a cambiar algo.
+En esta parte hay un error, al crear una cuenta de profesional, selecciono por ejemplo que soy gasista y pongo Gas, pero al crear la cuenta me pone como albañil siempre, arregla eso.
 
 ### ✅ 3. PROFESIONALES
 #### Listado (/profesionales)
-- [] Carga de profesionales desde base de datos
-este punto no sabria como chequearlo, chequealo vos si podes
+- [x] Carga de profesionales desde base de datos
 - [x] Filtros por categoría funcionan
 - [x] Búsqueda por nombre/descripción
 - [x] Cards clickeables van al perfil
@@ -59,67 +54,76 @@ recibir y mostrar datos reales. Nose si habra que actualizar alguna referencia o
 ### ✅ 4. DASHBOARD (requiere login)
 #### Dashboard Principal (/dashboard)
 - [x] Login como profesional: `juan.electricista@email.com` / `123456`
-con esta cuenta no, porque no me anduvo, pero tenia otra y anda
-- [] Datos del profesional se cargan
-- [] Estadísticas básicas
-- [] Solicitudes recibidas
-- [] Navegación a editar perfil
-En esta parte me frene, porque me tiro error la pagina al querer ir a "editar perfil" desde el panel de profesional, me salió esto:
-./src/app/dashboard/editar-perfil/page.tsx
-Error: 
-  × Expression expected
-     ╭─[C:\Users\Usuario\Desktop\paginaFreelancers\src\app\dashboard\editar-perfil\page.tsx:222:1]
- 222 │ 
- 223 │   const handleSavePortfolio = async () => {
- 224 │ 
- 225 │     )
-     ·     ─
- 226 │     
- 227 │     if (!professionalId) {
- 227 │       showError('Error: No se encontró el ID del profesional. Por favor recarga la página.')
-     ╰────
-
-Caused by:
-    Syntax Error
+- [x] Datos del profesional se cargan
+- [x] Estadísticas básicas
+- [x] Solicitudes recibidas
+- [x] Navegación a editar perfil
 
 #### Editar Perfil (/dashboard/editar-perfil)
-- [] Formulario pre-poblado con datos
+- [x] Formulario pre-poblado con datos
 - [] Pestaña "Información Básica" - guardar cambios
-- [] Pestaña "Portfolio" - agregar/eliminar trabajos
+me sale el cartel de que los cambios se guardaron, pero no cambia nada, asi que no, no anda bien eso, por ejemplo, probe a cambiar el nombre y profesion, y nada.
+- [x] Pestaña "Portfolio" - agregar/eliminar trabajos
 - [] Pestaña "Configuraciones" - opciones funcionan
-- [] Notificaciones de éxito/error (TOASTS)
+tampoco, pasa lo mismo que al querer cambiar algo de info basica, aparece que todo salio con exito, pero dps no cambia nada realmente.
+- [x] Notificaciones de éxito/error (TOASTS)
 
 ### ✅ 5. SERVICIOS
 #### Solicitar Servicio (/servicios)
-- [] Formulario de solicitud completo
-- [] Carga de categorías dinámicas
-- [] Validaciones de campos
+- [x] Formulario de solicitud completo
+- [x] Carga de categorías dinámicas
+- [x] Validaciones de campos
 - [] Envío exitoso con notificación
+No se envia exitosamente, me aparece Error Interno del Servidor, te paso el traceback:
+Error in service request: ReferenceError: localStorage is not defined
+    at POST (webpack-internal:///(rsc)/./src/app/api/services/route.ts:36:37)
+    at process.processTicksAndRejections (node:internal/process/task_queues:105:5)
+    at async C:\Users\Usuario\Desktop\paginaFreelancers\node_modules\next\dist\compiled\next-server\app-route.runtime.dev.js:6:57228
+    at async eT.execute (C:\Users\Usuario\Desktop\paginaFreelancers\node_modules\next\dist\compiled\next-server\app-route.runtime.dev.js:6:46851)
+    at async eT.handle (C:\Users\Usuario\Desktop\paginaFreelancers\node_modules\next\dist\compiled\next-server\app-route.runtime.dev.js:6:58760)
+    at async doRender (C:\Users\Usuario\Desktop\paginaFreelancers\node_modules\next\dist\server\base-server.js:1366:42)
+    at async cacheEntry.responseCache.get.routeKind (C:\Users\Usuario\Desktop\paginaFreelancers\node_modules\next\dist\server\base-server.js:1588:28)
+    at async DevServer.renderToResponseWithComponentsImpl (C:\Users\Usuario\Desktop\paginaFreelancers\node_modules\next\dist\server\base-server.js:1496:28)
+    at async DevServer.renderPageComponent (C:\Users\Usuario\Desktop\paginaFreelancers\node_modules\next\dist\server\base-server.js:1924:24)
+    at async DevServer.renderToResponseImpl (C:\Users\Usuario\Desktop\paginaFreelancers\node_modules\next\dist\server\base-server.js:1962:32)
+    at async DevServer.pipeImpl (C:\Users\Usuario\Desktop\paginaFreelancers\node_modules\next\dist\server\base-server.js:922:25)
+    at async NextNodeServer.handleCatchallRenderRequest (C:\Users\Usuario\Desktop\paginaFreelancers\node_modules\next\dist\server\next-server.js:272:17)
+    at async DevServer.handleRequestImpl (C:\Users\Usuario\Desktop\paginaFreelancers\node_modules\next\dist\server\base-server.js:818:17)
+    at async C:\Users\Usuario\Desktop\paginaFreelancers\node_modules\next\dist\server\dev\next-dev-server.js:339:20
+    at async Span.traceAsyncFn (C:\Users\Usuario\Desktop\paginaFreelancers\node_modules\next\dist\trace\trace.js:154:20)
+    at async DevServer.handleRequest (C:\Users\Usuario\Desktop\paginaFreelancers\node_modules\next\dist\server\dev\next-dev-server.js:336:24)
+    at async invokeRender (C:\Users\Usuario\Desktop\paginaFreelancers\node_modules\next\dist\server\lib\router-server.js:179:21)
+    at async handleRequest (C:\Users\Usuario\Desktop\paginaFreelancers\node_modules\next\dist\server\lib\router-server.js:359:24)
+    at async requestHandlerImpl (C:\Users\Usuario\Desktop\paginaFreelancers\node_modules\next\dist\server\lib\router-server.js:383:13)
+    at async Server.requestListener (C:\Users\Usuario\Desktop\paginaFreelancers\node_modules\next\dist\server\lib\start-server.js:141:13)
+ POST /api/services 500 in 23ms
 
 ### ✅ 6. PÁGINAS INSTITUCIONALES
 #### Cómo Funciona (/como-funciona)
-- [] Contenido informativo completo
-- [] Enlaces funcionales
-- [] Design responsive
+- [x] Contenido informativo completo
+- [x] Enlaces funcionales
+- [x] Design responsive
 
 #### Planes Premium (/planes)
-- [] Tabla de precios visible
-- [] Información de planes clara
-- [] Calls-to-action funcionales
+- [x] Tabla de precios visible
+- [x] Información de planes clara
+- [x] Calls-to-action funcionales
+saca el boton de "Contactar Ventas", no va a servir para nada
 
 #### Centro de Ayuda (/ayuda)
-- [] FAQ expandible
-- [] Información de contacto
-- [] Enlaces útiles
+- [x] FAQ expandible
+- [x] Información de contacto
+- [x] Enlaces útiles
+saca lo de "nuestra ubicacion", ya que no voy a tener una especie de negocio o consultorio fisico.
 
 ### ✅ 7. SISTEMA DE NOTIFICACIONES
 #### Verificar en TODAS las páginas:
-- [] **NO HAY alerts()** - solo notificaciones Toast
-- [] Notificaciones de éxito = VERDE
-- [] Notificaciones de error = ROJO  
-- [] Notificaciones de info = AZUL
-- [] Auto-dismiss en 5 segundos
-- [] Botón X para cerrar manual
+- [x] **NO HAY alerts()** - solo notificaciones Toast
+- [x] Notificaciones de éxito = VERDE
+- [x] Notificaciones de error = ROJO  
+- [x] Notificaciones de info = AZUL
+- [x] Auto-dismiss en 5 segundos
+- [x] Botón X para cerrar manual
 
 ## 🔧 COMANDOS DE TESTING
 

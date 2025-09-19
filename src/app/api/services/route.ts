@@ -18,7 +18,8 @@ export async function POST(request: NextRequest) {
     
     // Obtener userId del header o body (simulando autenticación)
     const authHeader = request.headers.get('authorization')
-    let userId = body.userId || localStorage?.getItem?.('userId') // Fallback para desarrollo
+    // El userId debe venir del body, no de localStorage (que no existe en servidor)
+    const userId = body.userId
     
     // En producción, extraer userId del JWT token
     // const token = authHeader?.replace('Bearer ', '')

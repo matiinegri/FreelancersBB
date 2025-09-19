@@ -18,6 +18,21 @@ export default function ProfessionalRegistrationPage() {
   const [errors, setErrors] = useState<Record<string, string>>({})
   const [categories, setCategories] = useState<Category[]>([])
   
+  const setDefaultCategories = () => {
+    console.log('⚠️ Fallback: Usando categorías por defecto')
+    const defaultCategories = [
+      { id: 'cm5fzfngi00004d3nqeeg8i3c', name: 'Electricidad', icon: '⚡' },
+      { id: 'cm5fzfngi00014d3n8yf2h1kr', name: 'Plomería', icon: '🔧' },
+      { id: 'cm5fzfngi00024d3nqhjm9x8v', name: 'Albañilería', icon: '🧱' },
+      { id: 'cm5fzfngi00034d3n3r5k7w2p', name: 'Carpintería', icon: '🪚' },
+      { id: 'cm5fzfngi00044d3nxm8l6q9t', name: 'Pintura', icon: '🎨' },
+      { id: 'cm5fzfngi00054d3ny9n4k2c8', name: 'Gas', icon: '🔥' },
+      { id: 'cm5fzfngi00064d3nz3x7j8f1', name: 'Jardinería', icon: '🌱' },
+      { id: 'cm5fzfngi00074d3nm7q9p5h4', name: 'Limpieza', icon: '🧽' }
+    ]
+    setCategories(defaultCategories)
+  }
+  
   // Cargar categorías desde la API
   useEffect(() => {
     const loadCategories = async () => {
@@ -38,20 +53,9 @@ export default function ProfessionalRegistrationPage() {
       }
     }
     
-    const setDefaultCategories = () => {
-      const defaultCategories = [
-        { id: 'electricidad', name: 'Electricidad', icon: '⚡' },
-        { id: 'plomeria', name: 'Plomería', icon: '🔧' },
-        { id: 'albanileria', name: 'Albañilería', icon: '🧱' },
-        { id: 'carpinteria', name: 'Carpintería', icon: '🪚' },
-        { id: 'pintura', name: 'Pintura', icon: '🎨' },
-        { id: 'gas', name: 'Gas', icon: '🔥' }
-      ]
-      setCategories(defaultCategories)
-    }
-    
     loadCategories()
   }, [])
+  
   const [formData, setFormData] = useState({
     // Información personal
     name: '',

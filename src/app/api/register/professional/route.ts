@@ -85,7 +85,21 @@ export async function POST(request: NextRequest) {
         })
 
         // Conectar categorías
+        console.log('🔍 Categorías seleccionadas:', validatedData.categories)
+        
         for (const categoryId of validatedData.categories) {
+          console.log('🔗 Conectando categoría ID:', categoryId)
+          
+          // Verificar que la categoría existe
+          const categoryExists = await tx.category.findUnique({
+            where: { id: categoryId }
+          })
+          
+          if (!categoryExists) {
+            console.error('❌ Categoría no encontrada:', categoryId)
+            throw new Error(`Categoría no encontrada: ${categoryId}`)
+          }
+          
           await tx.category.update({
             where: { id: categoryId },
             data: {
@@ -94,6 +108,8 @@ export async function POST(request: NextRequest) {
               }
             }
           })
+          
+          console.log('✅ Categoría conectada:', categoryExists.name)
         }
 
         return { user, professional }

@@ -222,16 +222,13 @@ export default function PlanesPage() {
               <p className="text-blue-100 mb-6 max-w-2xl mx-auto">
                 Nuestro equipo está aquí para ayudarte a encontrar el plan perfecto para tu negocio
               </p>
-              <div className="flex flex-col sm:flex-row gap-4 justify-center">
+              <div className="flex justify-center">
                 <Link 
                   href="/registro-profesional"
                   className="bg-white text-blue-600 px-8 py-3 rounded-lg font-semibold hover:bg-gray-50 transition-colors"
                 >
                   Comenzar Ahora
                 </Link>
-                <button className="bg-transparent border-2 border-white text-white px-8 py-3 rounded-lg font-semibold hover:bg-white hover:text-blue-600 transition-colors">
-                  Contactar Ventas
-                </button>
               </div>
             </div>
           </div>

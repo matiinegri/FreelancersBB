@@ -162,24 +162,17 @@ export default function AyudaPage() {
                   </p>
                 </div>
               </section>
-
-              {/* Ubicación */}
+              
+              {/* Información adicional */}
               <section>
-                <h2 className="text-2xl font-bold text-gray-900 mb-6">
-                  Nuestra Ubicación
-                </h2>
-                
-                <div className="bg-gray-50 p-6 rounded-lg">
-                  <div className="flex items-center mb-4">
-                    <MapPin className="w-6 h-6 text-red-600 mr-3" />
-                    <h3 className="font-semibold text-gray-900">FreelancersBB</h3>
-                  </div>
-                  <p className="text-gray-600 mb-4">
-                    Bahía Blanca, Buenos Aires<br />
-                    Argentina
-                  </p>
-                  <p className="text-gray-500 text-sm">
-                    Somos una empresa local comprometida con el crecimiento de nuestra ciudad.
+                <div className="bg-blue-50 p-6 rounded-lg">
+                  <h3 className="font-semibold text-blue-900 mb-2">
+                    Empresa 100% Digital
+                  </h3>
+                  <p className="text-blue-700">
+                    FreelancersBB es una plataforma completamente digital que conecta profesionales 
+                    y clientes en Bahía Blanca sin necesidad de oficinas físicas. 
+                    Todo nuestro servicio se brinda de forma online para mayor comodidad.
                   </p>
                 </div>
               </section>
