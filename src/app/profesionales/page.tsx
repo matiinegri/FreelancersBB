@@ -14,7 +14,7 @@ interface Professional {
   description: string
   experience: number
   location: string
-  hourlyRate: number
+
   isPremium: boolean
   verified: boolean
   rating: number
@@ -160,9 +160,7 @@ export default function ProfessionalsPage() {
                     <span className="text-gray-500 ml-1">({professional.reviewCount} reseñas)</span>
                   </div>
                   <div className="text-right">
-                    {professional.hourlyRate && (
-                      <p className="text-lg font-bold text-gray-900">${professional.hourlyRate}/hora</p>
-                    )}
+
                     <p className="text-sm text-gray-500">{professional.experience} años exp.</p>
                   </div>
                 </div>

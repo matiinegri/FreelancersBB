@@ -69,12 +69,19 @@ export default function ServicesPage() {
     }
 
     try {
+      // Obtener userId si está logueado
+      const userId = localStorage.getItem('userId')
+      
       const response = await fetch('/api/services', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json'
         },
-        body: JSON.stringify(formData)
+        body: JSON.stringify({
+          ...formData,
+          category: formData.categoryId, // Mapear categoryId a category
+          userId: userId // Puede ser null si no está logueado
+        })
       })
 
       const data = await response.json()

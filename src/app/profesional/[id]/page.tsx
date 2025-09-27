@@ -16,7 +16,7 @@ interface Professional {
   description: string
   experience: number
   location: string
-  hourlyRate: number
+
   isPremium: boolean
   verified: boolean
   rating: number
@@ -280,12 +280,7 @@ export default function ProfessionalProfilePage() {
                   <Clock size={16} className="mr-3 text-gray-400" />
                   <span>{professional.experience} años de experiencia</span>
                 </div>
-                {professional.hourlyRate && (
-                  <div className="flex items-center text-gray-600">
-                    <span className="text-2xl font-bold text-blue-600">${professional.hourlyRate}</span>
-                    <span className="text-gray-500 ml-1">/hora</span>
-                  </div>
-                )}
+
                 <div className="flex items-center text-gray-600">
                   <Calendar size={16} className="mr-3 text-gray-400" />
                   <span>En FreelancersBB desde {new Date(professional.joinedDate || '2025-01-01').getFullYear()}</span>
@@ -410,8 +405,7 @@ export default function ProfessionalProfilePage() {
                           <h4 className="font-medium text-gray-900 mb-2">{professional.categories}</h4>
                           <p className="text-sm text-gray-600">Instalaciones, reparaciones y mantenimiento</p>
                           <div className="mt-2">
-                            <span className="text-lg font-bold text-blue-600">${professional.hourlyRate}</span>
-                            <span className="text-gray-500 text-sm">/hora</span>
+                            <span className="text-lg font-bold text-blue-600">Presupuesto a medida</span>
                           </div>
                         </div>
                         

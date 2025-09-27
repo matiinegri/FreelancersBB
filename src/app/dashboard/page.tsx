@@ -15,7 +15,7 @@ interface Professional {
   description: string
   experience: number
   location: string
-  hourlyRate: number
+
   isPremium: boolean
   verified: boolean
   categories: string
@@ -465,19 +465,7 @@ export default function DashboardPage() {
                   )}
                 </div>
 
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">Tarifa por hora</label>
-                  {editing ? (
-                    <input
-                      type="number"
-                      value={editForm.hourlyRate || ''}
-                      onChange={(e) => handleInputChange('hourlyRate', parseInt(e.target.value))}
-                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
-                    />
-                  ) : (
-                    <p className="text-gray-900">${professional.hourlyRate}/hora</p>
-                  )}
-                </div>
+
 
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-2">Años de experiencia</label>

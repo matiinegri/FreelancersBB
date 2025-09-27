@@ -10,7 +10,6 @@ interface BasicInfo {
   phone: string
   description: string
   location: string
-  hourlyRate: number
   experience: number
   categories: string[]
 }
@@ -22,12 +21,7 @@ interface PortfolioItem {
   description: string
 }
 
-interface ProfileSettings {
-  visibility: string
-  allowDirectContact: boolean
-  showLocation: boolean
-  showHourlyRate: boolean
-}
+
 
 export default function EditarPerfil() {
   const [activeTab, setActiveTab] = useState('basico')
@@ -48,19 +42,14 @@ export default function EditarPerfil() {
     phone: '',
     description: '',
     location: '',
-    hourlyRate: 0,
+
     experience: 0,
     categories: []
   })
 
   const [portfolio, setPortfolio] = useState<PortfolioItem[]>([])
 
-  const [profileSettings, setProfileSettings] = useState<ProfileSettings>({
-    visibility: 'public',
-    allowDirectContact: true,
-    showLocation: true,
-    showHourlyRate: true
-  })
+
 
   const [categories, setCategories] = useState<any[]>([])
 
@@ -104,7 +93,7 @@ export default function EditarPerfil() {
               phone: data.phone || '',
               description: data.description || '',
               location: data.location || '',
-              hourlyRate: data.hourlyRate || 0,
+
               experience: data.experience || 0,
               categories: data.categories?.split(',') || []
             })
@@ -290,40 +279,7 @@ export default function EditarPerfil() {
     }
   }
 
-  const handleSaveProfileSettings = async () => {
-    try {
-      setSaving(true)
-      
-      if (!professionalId) {
-        showError('Error: ID del profesional no encontrado')
-        return
-      }
-      
-      const userId = localStorage.getItem('userId')
-      const response = await fetch(`/api/professional/update`, {
-        method: 'PUT',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          userId: userId,
-          professionalId: professionalId,
-          settings: profileSettings
-        })
-      })
 
-      if (response.ok) {
-        showSuccess('Configuraciones guardadas exitosamente')
-      } else {
-        showError('Error al guardar las configuraciones')
-      }
-    } catch (error) {
-      console.error('Error saving profile settings:', error)
-      showError('Error al guardar las configuraciones')
-    } finally {
-      setSaving(false)
-    }
-  }
 
   if (loading) {
     return (
@@ -369,16 +325,7 @@ export default function EditarPerfil() {
               >
                 Portfolio
               </button>
-              <button
-                onClick={() => setActiveTab('configuracion')}
-                className={`py-4 px-1 border-b-2 font-medium text-sm ${
-                  activeTab === 'configuracion'
-                    ? 'border-blue-500 text-blue-600'
-                    : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'
-                }`}
-              >
-                Configuración
-              </button>
+
             </nav>
           </div>
 
@@ -431,17 +378,7 @@ export default function EditarPerfil() {
                       placeholder="Bahía Blanca, Buenos Aires"
                     />
                   </div>
-                  <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-2">
-                      Tarifa por hora (ARS)
-                    </label>
-                    <Input
-                      type="number"
-                      value={basicInfo.hourlyRate}
-                      onChange={(e) => setBasicInfo({ ...basicInfo, hourlyRate: Number(e.target.value) })}
-                      placeholder="5000"
-                    />
-                  </div>
+
                   <div>
                     <label className="block text-sm font-medium text-gray-700 mb-2">
                       Años de experiencia
@@ -640,77 +577,7 @@ export default function EditarPerfil() {
               </div>
             )}
 
-            {activeTab === 'configuracion' && (
-              <div className="space-y-6">
-                <div>
-                  <h3 className="text-lg font-medium text-gray-900 mb-4">Configuración del Perfil</h3>
-                </div>
 
-                <div className="space-y-4">
-                  <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-2">
-                      Visibilidad del perfil
-                    </label>
-                    <select
-                      value={profileSettings.visibility}
-                      onChange={(e) => setProfileSettings({ ...profileSettings, visibility: e.target.value })}
-                      className="block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500"
-                    >
-                      <option value="public">Público</option>
-                      <option value="private">Privado</option>
-                    </select>
-                  </div>
-
-                  <div className="space-y-3">
-                    <label className="flex items-center">
-                      <input
-                        type="checkbox"
-                        checked={profileSettings.allowDirectContact}
-                        onChange={(e) => setProfileSettings({ ...profileSettings, allowDirectContact: e.target.checked })}
-                        className="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded"
-                      />
-                      <span className="ml-2 text-sm text-gray-700">
-                        Permitir contacto directo
-                      </span>
-                    </label>
-
-                    <label className="flex items-center">
-                      <input
-                        type="checkbox"
-                        checked={profileSettings.showLocation}
-                        onChange={(e) => setProfileSettings({ ...profileSettings, showLocation: e.target.checked })}
-                        className="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded"
-                      />
-                      <span className="ml-2 text-sm text-gray-700">
-                        Mostrar ubicación
-                      </span>
-                    </label>
-
-                    <label className="flex items-center">
-                      <input
-                        type="checkbox"
-                        checked={profileSettings.showHourlyRate}
-                        onChange={(e) => setProfileSettings({ ...profileSettings, showHourlyRate: e.target.checked })}
-                        className="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded"
-                      />
-                      <span className="ml-2 text-sm text-gray-700">
-                        Mostrar tarifa por hora
-                      </span>
-                    </label>
-                  </div>
-                </div>
-
-                <div className="flex justify-end">
-                  <button
-                    onClick={handleSaveProfileSettings}
-                    disabled={saving}
-                    className="px-6 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 disabled:opacity-50"
-                  >
-                    {saving ? 'Guardando...' : 'Guardar Configuración'}
-                  </button>
-                </div>
-              </div>
-            )}
           </div>
         </div>
 

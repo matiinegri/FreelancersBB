@@ -69,7 +69,6 @@ export default function ProfessionalRegistrationPage() {
     description: '',
     experience: 0,
     location: '',
-    hourlyRate: 0,
     
     // Documentos y verificación
     documents: [] as File[],
@@ -121,7 +120,7 @@ export default function ProfessionalRegistrationPage() {
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
     const { name, value } = e.target
     
-    if (name === 'experience' || name === 'hourlyRate') {
+    if (name === 'experience') {
       setFormData({
         ...formData,
         [name]: value ? parseInt(value) : 0
@@ -246,7 +245,7 @@ export default function ProfessionalRegistrationPage() {
             description: formData.description,
             experience: formData.experience,
             location: formData.location,
-            hourlyRate: formData.hourlyRate || undefined,
+
             plan: formData.plan
           })
         })
@@ -453,18 +452,7 @@ export default function ProfessionalRegistrationPage() {
                 </select>
                 {errors.location && <p className="text-red-500 text-sm mt-1">{errors.location}</p>}
               </div>
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">Tarifa por hora (ARS)</label>
-                <input
-                  type="number"
-                  name="hourlyRate"
-                  min="0"
-                  placeholder="2500"
-                  className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
-                  value={formData.hourlyRate.toString()}
-                  onChange={handleInputChange}
-                />
-              </div>
+
             </div>
           </div>
         )

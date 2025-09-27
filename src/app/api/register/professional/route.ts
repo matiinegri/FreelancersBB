@@ -15,7 +15,7 @@ const professionalRegistrationSchema = z.object({
   description: z.string().min(50, 'Descripción debe tener al menos 50 caracteres'),
   experience: z.number().min(0, 'Experiencia no puede ser negativa'),
   location: z.string().min(1, 'Ubicación es requerida'),
-  hourlyRate: z.number().min(0, 'Tarifa no puede ser negativa').optional(),
+
   
   // Plan seleccionado
   plan: z.enum(['basic', 'premium', 'pro'])
@@ -79,38 +79,26 @@ export async function POST(request: NextRequest) {
             description: validatedData.description,
             experience: validatedData.experience,
             location: validatedData.location,
-            hourlyRate: validatedData.hourlyRate,
+
             isPremium: validatedData.plan !== 'basic'
           }
         })
 
         // Conectar categorías
+        console.log('🔍 Datos completos recibidos:', validatedData)
         console.log('🔍 Categorías seleccionadas:', validatedData.categories)
         
-        for (const categoryId of validatedData.categories) {
-          console.log('🔗 Conectando categoría ID:', categoryId)
-          
-          // Verificar que la categoría existe
-          const categoryExists = await tx.category.findUnique({
-            where: { id: categoryId }
-          })
-          
-          if (!categoryExists) {
-            console.error('❌ Categoría no encontrada:', categoryId)
-            throw new Error(`Categoría no encontrada: ${categoryId}`)
-          }
-          
-          await tx.category.update({
-            where: { id: categoryId },
-            data: {
-              professionals: {
-                connect: { id: professional.id }
-              }
+        // Conectar categorías al profesional usando la relación many-to-many
+        await tx.professional.update({
+          where: { id: professional.id },
+          data: {
+            categories: {
+              connect: validatedData.categories.map(categoryId => ({ id: categoryId }))
             }
-          })
-          
-          console.log('✅ Categoría conectada:', categoryExists.name)
-        }
+          }
+        })
+        
+        console.log('✅ Todas las categorías conectadas correctamente')
 
         return { user, professional }
       })
