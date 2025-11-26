@@ -57,7 +57,24 @@ export async function POST(request: Request) {
 
     // Devolver respuesta exitosa (sin incluir la contraseña)
     const { password: _, ...userWithoutPassword } = user
-    
+
+    // Enviar email de bienvenida
+    try {
+      const { sendEmail } = await import('@/lib/email')
+      await sendEmail({
+        to: email,
+        subject: '¡Bienvenido a FreelancersBB!',
+        html: `
+          <h1>¡Hola ${name}!</h1>
+          <p>Gracias por registrarte en FreelancersBB. Estamos emocionados de tenerte con nosotros.</p>
+          <p>Ahora puedes buscar profesionales y solicitar servicios.</p>
+        `
+      })
+    } catch (emailError) {
+      console.error('Error sending welcome email:', emailError)
+      // No fallar el registro si falla el email
+    }
+
     return NextResponse.json({
       message: 'Cliente registrado exitosamente',
       user: userWithoutPassword
@@ -71,7 +88,7 @@ export async function POST(request: Request) {
       type: typeof error
     })
     return NextResponse.json(
-      { 
+      {
         error: 'Error interno del servidor',
         details: process.env.NODE_ENV === 'development' ? (error instanceof Error ? error.message : 'Unknown error') : undefined
       },

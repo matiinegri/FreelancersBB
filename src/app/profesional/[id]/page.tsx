@@ -6,6 +6,7 @@ import { ArrowLeft, Star, MapPin, Clock, Phone, MessageCircle, Share2, Camera, C
 import Link from 'next/link'
 import Image from 'next/image'
 import { useNotification } from '@/components/NotificationProvider'
+import { ChatWindow } from '@/components/chat/ChatWindow'
 
 interface Professional {
   id: string
@@ -56,13 +57,18 @@ interface PortfolioItem {
 export default function ProfessionalProfilePage() {
   const params = useParams()
   const professionalId = params.id as string
-  
+
   const [professional, setProfessional] = useState<Professional | null>(null)
   const [portfolio, setPortfolio] = useState<PortfolioItem[]>([])
   const [reviews, setReviews] = useState<Review[]>([])
   const [loading, setLoading] = useState(true)
   const [activeTab, setActiveTab] = useState('overview')
-  const [showContactForm, setShowContactForm] = useState(false)
+
+  // Chat state
+  const [showChat, setShowChat] = useState(false)
+  const [chatId, setChatId] = useState<string | null>(null)
+  const [currentUserId, setCurrentUserId] = useState<string | null>(null)
+
   const [showReviewForm, setShowReviewForm] = useState(false)
   const { showSuccess, showError, showInfo } = useNotification()
   const [submittingReview, setSubmittingReview] = useState(false)
@@ -74,16 +80,21 @@ export default function ProfessionalProfilePage() {
     serviceDescription: ''
   })
 
+  useEffect(() => {
+    const userId = localStorage.getItem('userId')
+    setCurrentUserId(userId)
+  }, [])
+
   const loadProfessionalData = useCallback(async () => {
     try {
       setLoading(true)
-      
+
       // Cargar datos del profesional
       const response = await fetch(`/api/professional/${professionalId}`)
       if (response.ok) {
         const data = await response.json()
         setProfessional(data)
-        
+
         // Cargar portfolio desde los datos del profesional
         if (data.portfolio) {
           try {
@@ -118,6 +129,37 @@ export default function ProfessionalProfilePage() {
     }
   }, [professionalId, loadProfessionalData])
 
+  const handleStartChat = async () => {
+    if (!currentUserId) {
+      showInfo('Debes iniciar sesión para enviar mensajes')
+      return
+    }
+
+    try {
+      const response = await fetch('/api/chat', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'x-user-id': currentUserId
+        },
+        body: JSON.stringify({
+          professionalId: professional?.id
+        })
+      })
+
+      if (response.ok) {
+        const chat = await response.json()
+        setChatId(chat.id)
+        setShowChat(true)
+      } else {
+        showError('Error al iniciar el chat')
+      }
+    } catch (error) {
+      console.error('Error starting chat:', error)
+      showError('Error al iniciar el chat')
+    }
+  }
+
   const handleShare = async () => {
     if (navigator.share && professional) {
       try {
@@ -140,7 +182,7 @@ export default function ProfessionalProfilePage() {
 
   const handleSubmitReview = async (e: React.FormEvent) => {
     e.preventDefault()
-    
+
     if (!reviewForm.clientName.trim() || reviewForm.rating < 1 || reviewForm.rating > 5) {
       showError('Por favor completa todos los campos requeridos')
       return
@@ -148,7 +190,7 @@ export default function ProfessionalProfilePage() {
 
     try {
       setSubmittingReview(true)
-      
+
       const response = await fetch(`/api/professional/${professionalId}/reviews`, {
         method: 'POST',
         headers: {
@@ -159,10 +201,10 @@ export default function ProfessionalProfilePage() {
 
       if (response.ok) {
         const data = await response.json()
-        
+
         // Agregar nueva reseña a la lista
         setReviews(prevReviews => [data.review, ...prevReviews])
-        
+
         // Limpiar formulario
         setReviewForm({
           rating: 5,
@@ -171,10 +213,10 @@ export default function ProfessionalProfilePage() {
           clientEmail: '',
           serviceDescription: ''
         })
-        
+
         setShowReviewForm(false)
         showSuccess('¡Reseña enviada exitosamente!')
-        
+
         // Recargar datos del profesional para actualizar estadísticas
         loadProfessionalData()
       } else {
@@ -233,11 +275,11 @@ export default function ProfessionalProfilePage() {
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-          
+
           {/* Main Profile Card */}
           <div className="lg:col-span-1">
             <div className="bg-white rounded-lg shadow-sm p-6 sticky top-8">
-              
+
               {/* Profile Header */}
               <div className="text-center mb-6">
                 <div className="w-24 h-24 rounded-full bg-blue-100 flex items-center justify-center text-blue-600 font-bold text-3xl mx-auto mb-4">
@@ -245,7 +287,7 @@ export default function ProfessionalProfilePage() {
                 </div>
                 <h1 className="text-2xl font-bold text-gray-900">{professional.name}</h1>
                 <p className="text-blue-600 font-medium">{professional.categories}</p>
-                
+
                 <div className="flex items-center justify-center mt-2 space-x-2">
                   {professional.verified && (
                     <span className="bg-green-100 text-green-800 text-xs font-medium px-2.5 py-0.5 rounded-full flex items-center">
@@ -289,7 +331,7 @@ export default function ProfessionalProfilePage() {
 
               {/* Contact Buttons */}
               <div className="space-y-3">
-                <a 
+                <a
                   href={`https://wa.me/54${professional.phone}?text=Hola ${professional.name}, vi tu perfil en FreelancersBB y me interesa contactarte`}
                   target="_blank"
                   rel="noopener noreferrer"
@@ -298,8 +340,8 @@ export default function ProfessionalProfilePage() {
                   <MessageCircle size={20} className="mr-2" />
                   Contactar por WhatsApp
                 </a>
-                
-                <a 
+
+                <a
                   href={`tel:${professional.phone}`}
                   className="w-full bg-blue-600 text-white px-4 py-3 rounded-lg hover:bg-blue-700 transition-colors flex items-center justify-center font-medium"
                 >
@@ -307,14 +349,15 @@ export default function ProfessionalProfilePage() {
                   Llamar ahora
                 </a>
 
-                <button 
-                  onClick={() => setShowContactForm(true)}
+                <button
+                  onClick={handleStartChat}
                   className="w-full border border-gray-300 text-gray-700 px-4 py-3 rounded-lg hover:bg-gray-50 transition-colors flex items-center justify-center font-medium"
                 >
+                  <MessageCircle size={20} className="mr-2" />
                   Enviar mensaje
                 </button>
 
-                <button 
+                <button
                   onClick={() => setShowReviewForm(true)}
                   className="w-full bg-yellow-500 text-white px-4 py-3 rounded-lg hover:bg-yellow-600 transition-colors flex items-center justify-center font-medium"
                 >
@@ -322,7 +365,7 @@ export default function ProfessionalProfilePage() {
                   Escribir reseña
                 </button>
 
-                <button 
+                <button
                   onClick={handleShare}
                   className="w-full border border-gray-300 text-gray-700 px-4 py-3 rounded-lg hover:bg-gray-50 transition-colors flex items-center justify-center font-medium"
                 >
@@ -335,38 +378,35 @@ export default function ProfessionalProfilePage() {
 
           {/* Content Area */}
           <div className="lg:col-span-2">
-            
+
             {/* Tabs */}
             <div className="bg-white rounded-lg shadow-sm mb-6">
               <div className="border-b border-gray-200">
                 <nav className="flex space-x-8 px-6">
                   <button
                     onClick={() => setActiveTab('overview')}
-                    className={`py-4 px-1 border-b-2 font-medium text-sm ${
-                      activeTab === 'overview'
-                        ? 'border-blue-500 text-blue-600'
-                        : 'border-transparent text-gray-500 hover:text-gray-700'
-                    }`}
+                    className={`py-4 px-1 border-b-2 font-medium text-sm ${activeTab === 'overview'
+                      ? 'border-blue-500 text-blue-600'
+                      : 'border-transparent text-gray-500 hover:text-gray-700'
+                      }`}
                   >
                     Información General
                   </button>
                   <button
                     onClick={() => setActiveTab('reviews')}
-                    className={`py-4 px-1 border-b-2 font-medium text-sm ${
-                      activeTab === 'reviews'
-                        ? 'border-blue-500 text-blue-600'
-                        : 'border-transparent text-gray-500 hover:text-gray-700'
-                    }`}
+                    className={`py-4 px-1 border-b-2 font-medium text-sm ${activeTab === 'reviews'
+                      ? 'border-blue-500 text-blue-600'
+                      : 'border-transparent text-gray-500 hover:text-gray-700'
+                      }`}
                   >
                     Reseñas ({professional.reviewCount})
                   </button>
                   <button
                     onClick={() => setActiveTab('portfolio')}
-                    className={`py-4 px-1 border-b-2 font-medium text-sm ${
-                      activeTab === 'portfolio'
-                        ? 'border-blue-500 text-blue-600'
-                        : 'border-transparent text-gray-500 hover:text-gray-700'
-                    }`}
+                    className={`py-4 px-1 border-b-2 font-medium text-sm ${activeTab === 'portfolio'
+                      ? 'border-blue-500 text-blue-600'
+                      : 'border-transparent text-gray-500 hover:text-gray-700'
+                      }`}
                   >
                     Portfolio
                   </button>
@@ -408,7 +448,7 @@ export default function ProfessionalProfilePage() {
                             <span className="text-lg font-bold text-blue-600">Presupuesto a medida</span>
                           </div>
                         </div>
-                        
+
                         {/* Servicio de urgencias - Solo mostrar si el profesional lo habilitó */}
                         {professional.settings?.showEmergencyService && (
                           <div className="border border-gray-200 rounded-lg p-4 hover:border-green-300 transition-colors">
@@ -560,8 +600,8 @@ export default function ProfessionalProfilePage() {
                           <div key={index} className="bg-gray-100 rounded-lg overflow-hidden hover:shadow-md transition-shadow">
                             <div className="aspect-square bg-gradient-to-br from-gray-100 to-gray-200 flex items-center justify-center overflow-hidden">
                               {item.image ? (
-                                <img 
-                                  src={item.image} 
+                                <img
+                                  src={item.image}
                                   alt={item.title}
                                   className="w-full h-full object-cover"
                                 />
@@ -592,7 +632,7 @@ export default function ProfessionalProfilePage() {
                   <div className="space-y-6">
                     <div>
                       <h3 className="text-lg font-semibold text-gray-900 mb-4">Habilidades y especialidades</h3>
-                      
+
                       {/* Habilidades principales */}
                       <div className="mb-6">
                         <h4 className="font-medium text-gray-700 mb-3">Especialidades principales</h4>
@@ -674,22 +714,22 @@ export default function ProfessionalProfilePage() {
             <form onSubmit={handleSubmitReview} className="space-y-4">
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">Tu nombre *</label>
-                <input 
-                  type="text" 
+                <input
+                  type="text"
                   required
                   value={reviewForm.clientName}
                   onChange={(e) => setReviewForm(prev => ({ ...prev, clientName: e.target.value }))}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500" 
+                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
                 />
               </div>
-              
+
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">Tu email (opcional)</label>
-                <input 
-                  type="email" 
+                <input
+                  type="email"
                   value={reviewForm.clientEmail}
                   onChange={(e) => setReviewForm(prev => ({ ...prev, clientEmail: e.target.value }))}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500" 
+                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
                 />
               </div>
 
@@ -712,36 +752,36 @@ export default function ProfessionalProfilePage() {
 
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">Servicio realizado</label>
-                <input 
-                  type="text" 
+                <input
+                  type="text"
                   value={reviewForm.serviceDescription}
                   onChange={(e) => setReviewForm(prev => ({ ...prev, serviceDescription: e.target.value }))}
                   placeholder="Ej: Instalación eléctrica, reparación de plomería..."
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500" 
+                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
                 />
               </div>
-              
+
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">Tu comentario</label>
-                <textarea 
-                  rows={4} 
+                <textarea
+                  rows={4}
                   value={reviewForm.comment}
                   onChange={(e) => setReviewForm(prev => ({ ...prev, comment: e.target.value }))}
                   placeholder="Describe tu experiencia con este profesional..."
                   className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
                 ></textarea>
               </div>
-              
+
               <div className="flex space-x-3 pt-4">
-                <button 
-                  type="button" 
+                <button
+                  type="button"
                   onClick={() => setShowReviewForm(false)}
                   disabled={submittingReview}
                   className="flex-1 px-4 py-2 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50 disabled:opacity-50"
                 >
                   Cancelar
                 </button>
-                <button 
+                <button
                   type="submit"
                   disabled={submittingReview}
                   className="flex-1 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50"
@@ -754,35 +794,12 @@ export default function ProfessionalProfilePage() {
         </div>
       )}
 
-      {/* Contact Form Modal */}
-      {showContactForm && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50">
-          <div className="bg-white rounded-lg p-6 w-full max-w-md">
-            <h3 className="text-lg font-semibold text-gray-900 mb-4">Enviar mensaje a {professional.name}</h3>
-            <form className="space-y-4">
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">Tu nombre</label>
-                <input type="text" className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500" />
-              </div>
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">Tu teléfono</label>
-                <input type="tel" className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500" />
-              </div>
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">Mensaje</label>
-                <textarea rows={4} className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500" placeholder="Describe el trabajo que necesitas..."></textarea>
-              </div>
-              <div className="flex space-x-3">
-                <button type="button" onClick={() => setShowContactForm(false)} className="flex-1 px-4 py-2 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50">
-                  Cancelar
-                </button>
-                <button type="submit" className="flex-1 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700">
-                  Enviar mensaje
-                </button>
-              </div>
-            </form>
-          </div>
-        </div>
+      {showChat && chatId && currentUserId && (
+        <ChatWindow
+          chatId={chatId}
+          currentUserId={currentUserId}
+          onClose={() => setShowChat(false)}
+        />
       )}
     </div>
   )

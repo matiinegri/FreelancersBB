@@ -22,6 +22,9 @@ model User {
   profile   Professional?
   reviews   Review[]
   requests  ServiceRequest[]
+  chats     Chat[]
+  messages  Message[]
+  payments  Payment[]
 
   @@map("users")
 }
@@ -54,6 +57,7 @@ model Professional {
   skills       Skill[]
   certifications Certification[]
   settings     ProfessionalSettings?
+  chats        Chat[]
 
   @@map("professionals")
 }
@@ -211,4 +215,45 @@ model ProfessionalSettings {
   professional         Professional @relation(fields: [professionalId], references: [id], onDelete: Cascade)
 
   @@map("professional_settings")
+}
+
+model Chat {
+  id             String       @id @default(cuid())
+  clientId       String
+  professionalId String
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+  client         User         @relation(fields: [clientId], references: [id])
+  professional   Professional @relation(fields: [professionalId], references: [id])
+  messages       Message[]
+
+  @@unique([clientId, professionalId])
+  @@map("chats")
+}
+
+model Message {
+  id        String   @id @default(cuid())
+  chatId    String
+  senderId  String
+  content   String
+  read      Boolean  @default(false)
+  createdAt DateTime @default(now())
+  chat      Chat     @relation(fields: [chatId], references: [id], onDelete: Cascade)
+  sender    User     @relation(fields: [senderId], references: [id])
+
+  @@map("messages")
+}
+
+model Payment {
+  id             String   @id @default(cuid())
+  amount         Float
+  status         String   @default("PENDING") // PENDING, APPROVED, REJECTED
+  externalId     String?  // MercadoPago ID
+  userId         String
+  description    String?
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+  user           User     @relation(fields: [userId], references: [id])
+
+  @@map("payments")
 }

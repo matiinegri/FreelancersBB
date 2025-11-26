@@ -9,14 +9,14 @@ const professionalRegistrationSchema = z.object({
   email: z.string().email('Email inválido'),
   phone: z.string().min(10, 'Teléfono debe tener al menos 10 dígitos'),
   password: z.string().min(6, 'Contraseña debe tener al menos 6 caracteres'),
-  
+
   // Información profesional
   categories: z.array(z.string()).min(1, 'Debe seleccionar al menos una categoría'),
   description: z.string().min(50, 'Descripción debe tener al menos 50 caracteres'),
   experience: z.number().min(0, 'Experiencia no puede ser negativa'),
   location: z.string().min(1, 'Ubicación es requerida'),
 
-  
+
   // Plan seleccionado
   plan: z.enum(['basic', 'premium', 'pro'])
 })
@@ -24,17 +24,17 @@ const professionalRegistrationSchema = z.object({
 export async function POST(request: NextRequest) {
   try {
     const body = await request.json()
-    
+
     // Validar datos
     const validatedData = professionalRegistrationSchema.parse(body)
-    
+
     // Intentar conectar a la base de datos
     try {
       // Verificar si el email ya existe
       const existingUser = await prisma.user.findUnique({
         where: { email: validatedData.email }
       })
-      
+
       if (existingUser) {
         return NextResponse.json(
           { error: 'Este email ya está registrado' },
@@ -87,7 +87,7 @@ export async function POST(request: NextRequest) {
         // Conectar categorías
         console.log('🔍 Datos completos recibidos:', validatedData)
         console.log('🔍 Categorías seleccionadas:', validatedData.categories)
-        
+
         // Conectar categorías al profesional usando la relación many-to-many
         await tx.professional.update({
           where: { id: professional.id },
@@ -97,7 +97,7 @@ export async function POST(request: NextRequest) {
             }
           }
         })
-        
+
         console.log('✅ Todas las categorías conectadas correctamente')
 
         return { user, professional }
@@ -105,6 +105,23 @@ export async function POST(request: NextRequest) {
 
       // Log para seguimiento
 
+
+      // Enviar email de bienvenida
+      try {
+        const { sendEmail } = await import('@/lib/email')
+        await sendEmail({
+          to: validatedData.email,
+          subject: '¡Bienvenido a FreelancersBB - Profesional!',
+          html: `
+            <h1>¡Hola ${validatedData.name}!</h1>
+            <p>Gracias por registrarte como profesional en FreelancersBB.</p>
+            <p>Tu perfil está siendo revisado. Te notificaremos cuando esté activo.</p>
+          `
+        })
+      } catch (emailError) {
+        console.error('Error sending welcome email:', emailError)
+        // No fallar el registro si falla el email
+      }
 
       return NextResponse.json({
         success: true,
@@ -119,10 +136,10 @@ export async function POST(request: NextRequest) {
     } catch (dbError) {
       // Si falla la base de datos, simular registro exitoso
 
-      
+
       const mockUserId = `user_${Date.now()}`
       const mockProfessionalId = `prof_${Date.now()}`
-      
+
       return NextResponse.json({
         success: true,
         message: '¡Registro exitoso! Te contactaremos pronto para verificar tu cuenta.',
@@ -136,10 +153,10 @@ export async function POST(request: NextRequest) {
 
   } catch (error) {
     console.error('❌ Error en registro de profesional:', error)
-    
+
     if (error instanceof z.ZodError) {
       return NextResponse.json(
-        { 
+        {
           error: 'Datos inválidos',
           details: error.errors.map(err => ({
             field: err.path.join('.'),
