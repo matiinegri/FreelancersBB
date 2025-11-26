@@ -21,16 +21,15 @@ interface PortfolioItem {
   description: string
 }
 
-
-
 export default function EditarPerfil() {
   const [activeTab, setActiveTab] = useState('basico')
   const [loading, setLoading] = useState(true)
   const [saving, setSaving] = useState(false)
   const [savingPortfolio, setSavingPortfolio] = useState(false)
   const [professionalId, setProfessionalId] = useState('')
+  const [isPremium, setIsPremium] = useState(false)
   const { showSuccess, showError, showInfo } = useNotification()
-  
+
   // Estados para el portfolio
   const [showAddWorkModal, setShowAddWorkModal] = useState(false)
   const [newWork, setNewWork] = useState({ title: '', image: '', description: '' })
@@ -42,21 +41,17 @@ export default function EditarPerfil() {
     phone: '',
     description: '',
     location: '',
-
     experience: 0,
     categories: []
   })
 
   const [portfolio, setPortfolio] = useState<PortfolioItem[]>([])
-
-
-
   const [categories, setCategories] = useState<any[]>([])
 
   useEffect(() => {
     const userId = localStorage.getItem('userId')
     const userRole = localStorage.getItem('userRole')
-    
+
     if (!userId || userRole !== 'PROFESSIONAL') {
       window.location.href = '/login'
       return
@@ -79,6 +74,7 @@ export default function EditarPerfil() {
 
         // El endpoint devuelve directamente el professional, no anidado
         const profId = profileData.id
+        setIsPremium(profileData.isPremium)
 
         if (profId) {
           setProfessionalId(profId)
@@ -93,7 +89,6 @@ export default function EditarPerfil() {
               phone: data.phone || '',
               description: data.description || '',
               location: data.location || '',
-
               experience: data.experience || 0,
               categories: data.categories?.split(',') || []
             })
@@ -117,7 +112,6 @@ export default function EditarPerfil() {
             }
           }
         } else {
-          
           throw new Error('No se encontró información del profesional. ¿Eres un usuario profesional?')
         }
       } else {
@@ -149,12 +143,12 @@ export default function EditarPerfil() {
   const handleSaveBasicInfo = async () => {
     try {
       setSaving(true)
-      
+
       if (!professionalId) {
         showError('Error: ID del profesional no encontrado')
         return
       }
-      
+
       const userId = localStorage.getItem('userId')
       const response = await fetch(`/api/professional/update`, {
         method: 'PUT',
@@ -194,7 +188,7 @@ export default function EditarPerfil() {
       setNewWork({ title: '', image: '', description: '' })
       setShowAddWorkModal(false)
       setPortfolioChanged(true)
-      
+
       showInfo('Trabajo agregado. Recuerda guardar los cambios.')
     } else {
       showError('Por favor completa todos los campos')
@@ -205,7 +199,7 @@ export default function EditarPerfil() {
     const updatedPortfolio = portfolio.filter(item => item.id !== id)
     setPortfolio(updatedPortfolio)
     setPortfolioChanged(true)
-    
+
     showInfo('Trabajo eliminado. Recuerda guardar los cambios.')
   }
 
@@ -214,7 +208,7 @@ export default function EditarPerfil() {
       showError('Error: No se encontró el ID del profesional. Por favor recarga la página.')
       return
     }
-    
+
     setSavingPortfolio(true)
     try {
       await savePortfolioToDatabase(portfolio)
@@ -231,11 +225,11 @@ export default function EditarPerfil() {
   const savePortfolioToDatabase = async (portfolioData: PortfolioItem[]) => {
     try {
       const userId = localStorage.getItem('userId')
-      
+
       if (!userId) {
         throw new Error('Usuario ID no encontrado en localStorage')
       }
-      
+
       if (!professionalId) {
         throw new Error('Professional ID no encontrado. Verifica que el perfil se haya cargado correctamente.')
       }
@@ -260,7 +254,7 @@ export default function EditarPerfil() {
       }
 
       const result = await response.json()
-      
+
       return result
     } catch (error) {
       console.error('Error saving portfolio:', error)
@@ -278,8 +272,6 @@ export default function EditarPerfil() {
       reader.readAsDataURL(file)
     }
   }
-
-
 
   if (loading) {
     return (
@@ -307,25 +299,22 @@ export default function EditarPerfil() {
             <nav className="flex space-x-8 px-6">
               <button
                 onClick={() => setActiveTab('basico')}
-                className={`py-4 px-1 border-b-2 font-medium text-sm ${
-                  activeTab === 'basico'
+                className={`py-4 px-1 border-b-2 font-medium text-sm ${activeTab === 'basico'
                     ? 'border-blue-500 text-blue-600'
                     : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'
-                }`}
+                  }`}
               >
                 Información Básica
               </button>
               <button
                 onClick={() => setActiveTab('portfolio')}
-                className={`py-4 px-1 border-b-2 font-medium text-sm ${
-                  activeTab === 'portfolio'
+                className={`py-4 px-1 border-b-2 font-medium text-sm ${activeTab === 'portfolio'
                     ? 'border-blue-500 text-blue-600'
                     : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'
-                }`}
+                  }`}
               >
                 Portfolio
               </button>
-
             </nav>
           </div>
 
@@ -478,13 +467,24 @@ export default function EditarPerfil() {
                 </div>
 
                 <div className="flex flex-col sm:flex-row gap-4 justify-center items-center">
-                  <button 
-                    onClick={() => setShowAddWorkModal(true)}
-                    className="px-6 py-2 border border-gray-300 rounded-md hover:bg-gray-50"
-                  >
-                    Agregar Trabajo
-                  </button>
-                  
+                  <div className="flex flex-col items-center">
+                    <button
+                      onClick={() => setShowAddWorkModal(true)}
+                      disabled={!isPremium && portfolio.length >= 3}
+                      className={`px-6 py-2 border rounded-md ${!isPremium && portfolio.length >= 3
+                          ? 'bg-gray-100 text-gray-400 cursor-not-allowed border-gray-200'
+                          : 'border-gray-300 hover:bg-gray-50 text-gray-700'
+                        }`}
+                    >
+                      Agregar Trabajo
+                    </button>
+                    {!isPremium && portfolio.length >= 3 && (
+                      <p className="text-xs text-amber-600 mt-2">
+                        Límite de 3 trabajos alcanzado. <a href="/dashboard" className="underline font-medium">Mejora a Premium</a>
+                      </p>
+                    )}
+                  </div>
+
                   {portfolioChanged && (
                     <div className="flex items-center gap-3">
                       <span className="text-sm text-amber-600">Hay cambios sin guardar</span>
@@ -504,7 +504,7 @@ export default function EditarPerfil() {
                   <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
                     <div className="bg-white rounded-lg p-6 w-full max-w-md mx-4">
                       <h3 className="text-lg font-semibold mb-4">Agregar Nuevo Trabajo</h3>
-                      
+
                       <div className="space-y-4">
                         <div>
                           <label className="block text-sm font-medium text-gray-700 mb-2">
@@ -539,7 +539,7 @@ export default function EditarPerfil() {
                             </div>
                           )}
                         </div>
-                        
+
                         <div>
                           <label className="block text-sm font-medium text-gray-700 mb-2">
                             Descripción del trabajo
@@ -576,8 +576,6 @@ export default function EditarPerfil() {
                 )}
               </div>
             )}
-
-
           </div>
         </div>
 

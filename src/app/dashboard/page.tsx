@@ -1,7 +1,7 @@
 'use client'
 
 import { useState, useEffect } from 'react'
-import { User, Settings, BarChart3, Eye, Phone, MessageCircle, Edit, Save, X, Briefcase, Clock, MapPin, DollarSign } from 'lucide-react'
+import { User, Settings, BarChart3, Eye, Phone, MessageCircle, Edit, Save, X, Briefcase, Clock, MapPin, DollarSign, Check, Crown } from 'lucide-react'
 import Link from 'next/link'
 import { Header } from '@/components/Header'
 import { useNotification } from '@/components/NotificationProvider'
@@ -49,18 +49,19 @@ export default function DashboardPage() {
   const [editForm, setEditForm] = useState<Partial<Professional>>({})
   const [currentUserId, setCurrentUserId] = useState<string | null>(null)
   const { showSuccess, showError } = useNotification()
+  const [activeTab, setActiveTab] = useState('overview')
 
   useEffect(() => {
     // Verificar autenticación
     const userId = localStorage.getItem('userId')
     const userRole = localStorage.getItem('userRole')
-    
+
     if (!userId || userRole !== 'PROFESSIONAL') {
       // Redirigir al login si no está autenticado
       window.location.href = '/login'
       return
     }
-    
+
     setCurrentUserId(userId)
     loadProfessionalData(userId)
     loadServiceRequests(userId)
@@ -111,7 +112,7 @@ export default function DashboardPage() {
 
   const handleSave = async () => {
     if (!currentUserId) return
-    
+
     try {
       const response = await fetch('/api/dashboard', {
         method: 'PUT',
@@ -166,6 +167,35 @@ export default function DashboardPage() {
     window.open(whatsappUrl, '_blank')
   }
 
+  const handleUpgrade = async () => {
+    try {
+      const response = await fetch('/api/payments/preference', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'x-user-id': currentUserId || ''
+        },
+        body: JSON.stringify({
+          title: 'Plan Premium - FreelancersBB',
+          price: 2999, // Precio ejemplo
+          quantity: 1
+        })
+      })
+
+      if (response.ok) {
+        const data = await response.json()
+        if (data.init_point) {
+          window.location.href = data.init_point
+        }
+      } else {
+        showError('Error al iniciar el pago')
+      }
+    } catch (error) {
+      console.error('Error upgrading:', error)
+      showError('Error al iniciar el pago')
+    }
+  }
+
   if (loading) {
     return (
       <div className="min-h-screen bg-gray-50 flex items-center justify-center">
@@ -197,7 +227,7 @@ export default function DashboardPage() {
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-          
+
           {/* Sidebar */}
           <div className="lg:col-span-1">
             <div className="bg-white rounded-lg shadow-sm p-6">
@@ -222,9 +252,19 @@ export default function DashboardPage() {
               </div>
 
               <nav className="space-y-2">
-                <button className="w-full flex items-center px-4 py-2 text-blue-600 bg-blue-50 rounded-lg">
+                <button
+                  onClick={() => setActiveTab('overview')}
+                  className={`w-full flex items-center px-4 py-2 rounded-lg ${activeTab === 'overview' ? 'text-blue-600 bg-blue-50' : 'text-gray-700 hover:bg-gray-50'}`}
+                >
                   <User size={20} className="mr-3" />
                   Mi Perfil
+                </button>
+                <button
+                  onClick={() => setActiveTab('plans')}
+                  className={`w-full flex items-center px-4 py-2 rounded-lg ${activeTab === 'plans' ? 'text-blue-600 bg-blue-50' : 'text-gray-700 hover:bg-gray-50'}`}
+                >
+                  <Crown size={20} className="mr-3" />
+                  Planes y Membresía
                 </button>
                 <Link href="/estadisticas" className="w-full flex items-center px-4 py-2 text-gray-700 hover:bg-gray-50 rounded-lg">
                   <BarChart3 size={20} className="mr-3" />
@@ -239,7 +279,7 @@ export default function DashboardPage() {
                   Configuración
                 </Link>
                 <hr className="my-2" />
-                <button 
+                <button
                   onClick={handleLogout}
                   className="w-full flex items-center px-4 py-2 text-red-600 hover:bg-red-50 rounded-lg"
                 >
@@ -254,282 +294,377 @@ export default function DashboardPage() {
 
           {/* Main Content */}
           <div className="lg:col-span-2 space-y-6">
-            
-            {/* Stats Cards */}
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-              <div className="bg-white rounded-lg shadow-sm p-6">
-                <div className="flex items-center">
-                  <Eye className="text-blue-600 mr-3" size={24} />
-                  <div>
-                    <p className="text-sm font-medium text-gray-600">Visualizaciones</p>
-                    <p className="text-2xl font-bold text-gray-900">127</p>
-                  </div>
-                </div>
-              </div>
-              <div className="bg-white rounded-lg shadow-sm p-6">
-                <div className="flex items-center">
-                  <Phone className="text-green-600 mr-3" size={24} />
-                  <div>
-                    <p className="text-sm font-medium text-gray-600">Contactos</p>
-                    <p className="text-2xl font-bold text-gray-900">23</p>
-                  </div>
-                </div>
-              </div>
-              <div className="bg-white rounded-lg shadow-sm p-6">
-                <div className="flex items-center">
-                  <MessageCircle className="text-orange-600 mr-3" size={24} />
-                  <div>
-                    <p className="text-sm font-medium text-gray-600">Mensajes</p>
-                    <p className="text-2xl font-bold text-gray-900">12</p>
-                  </div>
-                </div>
-              </div>
-            </div>
 
-            {/* Nuevas Oportunidades */}
-            <div className="bg-white rounded-lg shadow-sm p-6">
-              <div className="flex justify-between items-center mb-6">
-                <h3 className="text-lg font-semibold text-gray-900 flex items-center">
-                  <Briefcase className="mr-2" size={20} />
-                  Nuevas Oportunidades
-                </h3>
-                <Link 
-                  href="/oportunidades" 
-                  className="text-blue-600 hover:text-blue-700 text-sm font-medium"
-                >
-                  Ver todas
-                </Link>
-              </div>
-
-              {loadingRequests ? (
-                <div className="text-center py-8">
-                  <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600 mx-auto mb-2"></div>
-                  <p className="text-gray-600 text-sm">Cargando oportunidades...</p>
-                </div>
-              ) : serviceRequests.length === 0 ? (
-                <div className="text-center py-8">
-                  <Briefcase className="mx-auto text-gray-400 mb-3" size={48} />
-                  <p className="text-gray-600 mb-2">No hay nuevas oportunidades</p>
-                  <p className="text-sm text-gray-500">Las solicitudes de trabajo aparecerán aquí</p>
-                </div>
-              ) : (
-                <div className="space-y-4">
-                  {serviceRequests.map((request) => (
-                    <div key={request.id} className="border border-gray-200 rounded-lg p-4 hover:border-blue-300 transition-colors">
-                      <div className="flex justify-between items-start mb-3">
-                        <div className="flex-1">
-                          <div className="flex items-center mb-2">
-                            <span className="text-2xl mr-2">{request.category.icon}</span>
-                            <span className="text-sm font-medium text-blue-600 bg-blue-50 px-2 py-1 rounded">
-                              {request.category.name}
-                            </span>
-                            {request.urgency === 'URGENT' && (
-                              <span className="ml-2 text-xs font-medium text-red-600 bg-red-50 px-2 py-1 rounded">
-                                URGENTE
-                              </span>
-                            )}
-                            {request.urgency === 'HIGH' && (
-                              <span className="ml-2 text-xs font-medium text-orange-600 bg-orange-50 px-2 py-1 rounded">
-                                ALTA
-                              </span>
-                            )}
-                          </div>
-                          <h4 className="font-semibold text-gray-900 mb-2">{request.title}</h4>
-                          <p className="text-gray-600 text-sm mb-3 line-clamp-2">{request.description}</p>
-                          
-                          <div className="flex items-center text-sm text-gray-500 space-x-4">
-                            <div className="flex items-center">
-                              <MapPin size={14} className="mr-1" />
-                              {request.location}
-                            </div>
-                            <div className="flex items-center">
-                              <Clock size={14} className="mr-1" />
-                              {new Date(request.createdAt).toLocaleDateString()}
-                            </div>
-                            {request.budget && (
-                              <div className="flex items-center">
-                                <DollarSign size={14} className="mr-1" />
-                                ${request.budget.toLocaleString()}
-                              </div>
-                            )}
-                          </div>
-                        </div>
-                        
-                        <div className="flex justify-end ml-4">
-                          <button 
-                            onClick={() => handleContactClient(request)}
-                            className="bg-green-600 text-white px-4 py-2 rounded-lg text-sm hover:bg-green-700 transition-colors"
-                          >
-                            Contactar
-                          </button>
-                        </div>
-                      </div>
-                      
-                      <div className="border-t pt-3">
-                        <p className="text-xs text-gray-500">
-                          Solicitado por <span className="font-medium">{request.client.name}</span>
-                        </p>
+            {activeTab === 'overview' && (
+              <>
+                {/* Stats Cards */}
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                  <div className="bg-white rounded-lg shadow-sm p-6">
+                    <div className="flex items-center">
+                      <Eye className="text-blue-600 mr-3" size={24} />
+                      <div>
+                        <p className="text-sm font-medium text-gray-600">Visualizaciones</p>
+                        <p className="text-2xl font-bold text-gray-900">127</p>
                       </div>
                     </div>
-                  ))}
+                  </div>
+                  <div className="bg-white rounded-lg shadow-sm p-6">
+                    <div className="flex items-center">
+                      <Phone className="text-green-600 mr-3" size={24} />
+                      <div>
+                        <p className="text-sm font-medium text-gray-600">Contactos</p>
+                        <p className="text-2xl font-bold text-gray-900">23</p>
+                      </div>
+                    </div>
+                  </div>
+                  <div className="bg-white rounded-lg shadow-sm p-6">
+                    <div className="flex items-center">
+                      <MessageCircle className="text-orange-600 mr-3" size={24} />
+                      <div>
+                        <p className="text-sm font-medium text-gray-600">Mensajes</p>
+                        <p className="text-2xl font-bold text-gray-900">12</p>
+                      </div>
+                    </div>
+                  </div>
                 </div>
-              )}
 
-              {serviceRequests.length > 0 && (
-                <div className="text-center mt-4">
-                  <Link 
-                    href="/oportunidades" 
-                    className="inline-flex items-center text-blue-600 hover:text-blue-700 font-medium"
-                  >
-                    Ver todas las oportunidades
-                    <svg className="ml-1 w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
-                    </svg>
-                  </Link>
+                {/* Nuevas Oportunidades */}
+                <div className="bg-white rounded-lg shadow-sm p-6">
+                  <div className="flex justify-between items-center mb-6">
+                    <h3 className="text-lg font-semibold text-gray-900 flex items-center">
+                      <Briefcase className="mr-2" size={20} />
+                      Nuevas Oportunidades
+                    </h3>
+                    <Link
+                      href="/oportunidades"
+                      className="text-blue-600 hover:text-blue-700 text-sm font-medium"
+                    >
+                      Ver todas
+                    </Link>
+                  </div>
+
+                  {loadingRequests ? (
+                    <div className="text-center py-8">
+                      <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600 mx-auto mb-2"></div>
+                      <p className="text-gray-600 text-sm">Cargando oportunidades...</p>
+                    </div>
+                  ) : serviceRequests.length === 0 ? (
+                    <div className="text-center py-8">
+                      <Briefcase className="mx-auto text-gray-400 mb-3" size={48} />
+                      <p className="text-gray-600 mb-2">No hay nuevas oportunidades</p>
+                      <p className="text-sm text-gray-500">Las solicitudes de trabajo aparecerán aquí</p>
+                    </div>
+                  ) : (
+                    <div className="space-y-4">
+                      {serviceRequests.map((request) => (
+                        <div key={request.id} className="border border-gray-200 rounded-lg p-4 hover:border-blue-300 transition-colors">
+                          <div className="flex justify-between items-start mb-3">
+                            <div className="flex-1">
+                              <div className="flex items-center mb-2">
+                                <span className="text-2xl mr-2">{request.category.icon}</span>
+                                <span className="text-sm font-medium text-blue-600 bg-blue-50 px-2 py-1 rounded">
+                                  {request.category.name}
+                                </span>
+                                {request.urgency === 'URGENT' && (
+                                  <span className="ml-2 text-xs font-medium text-red-600 bg-red-50 px-2 py-1 rounded">
+                                    URGENTE
+                                  </span>
+                                )}
+                                {request.urgency === 'HIGH' && (
+                                  <span className="ml-2 text-xs font-medium text-orange-600 bg-orange-50 px-2 py-1 rounded">
+                                    ALTA
+                                  </span>
+                                )}
+                              </div>
+                              <h4 className="font-semibold text-gray-900 mb-2">{request.title}</h4>
+                              <p className="text-gray-600 text-sm mb-3 line-clamp-2">{request.description}</p>
+
+                              <div className="flex items-center text-sm text-gray-500 space-x-4">
+                                <div className="flex items-center">
+                                  <MapPin size={14} className="mr-1" />
+                                  {request.location}
+                                </div>
+                                <div className="flex items-center">
+                                  <Clock size={14} className="mr-1" />
+                                  {new Date(request.createdAt).toLocaleDateString()}
+                                </div>
+                                {request.budget && (
+                                  <div className="flex items-center">
+                                    <DollarSign size={14} className="mr-1" />
+                                    ${request.budget.toLocaleString()}
+                                  </div>
+                                )}
+                              </div>
+                            </div>
+
+                            <div className="flex justify-end ml-4">
+                              <button
+                                onClick={() => handleContactClient(request)}
+                                className="bg-green-600 text-white px-4 py-2 rounded-lg text-sm hover:bg-green-700 transition-colors"
+                              >
+                                Contactar
+                              </button>
+                            </div>
+                          </div>
+
+                          <div className="border-t pt-3">
+                            <p className="text-xs text-gray-500">
+                              Solicitado por <span className="font-medium">{request.client.name}</span>
+                            </p>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+
+                  {serviceRequests.length > 0 && (
+                    <div className="text-center mt-4">
+                      <Link
+                        href="/oportunidades"
+                        className="inline-flex items-center text-blue-600 hover:text-blue-700 font-medium"
+                      >
+                        Ver todas las oportunidades
+                        <svg className="ml-1 w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
+                        </svg>
+                      </Link>
+                    </div>
+                  )}
                 </div>
-              )}
-            </div>
 
-            {/* Profile Information */}
-            <div className="bg-white rounded-lg shadow-sm p-6">
-              <div className="flex justify-between items-center mb-6">
-                <h3 className="text-lg font-semibold text-gray-900">Información del Perfil</h3>
-                {!editing ? (
-                  <button 
-                    onClick={handleEdit}
-                    className="flex items-center text-blue-600 hover:text-blue-700"
-                  >
-                    <Edit size={16} className="mr-1" />
-                    Editar
-                  </button>
-                ) : (
-                  <div className="flex space-x-2">
-                    <button 
-                      onClick={handleSave}
-                      className="flex items-center text-green-600 hover:text-green-700"
+                {/* Profile Information */}
+                <div className="bg-white rounded-lg shadow-sm p-6">
+                  <div className="flex justify-between items-center mb-6">
+                    <h3 className="text-lg font-semibold text-gray-900">Información del Perfil</h3>
+                    {!editing ? (
+                      <button
+                        onClick={handleEdit}
+                        className="flex items-center text-blue-600 hover:text-blue-700"
+                      >
+                        <Edit size={16} className="mr-1" />
+                        Editar
+                      </button>
+                    ) : (
+                      <div className="flex space-x-2">
+                        <button
+                          onClick={handleSave}
+                          className="flex items-center text-green-600 hover:text-green-700"
+                        >
+                          <Save size={16} className="mr-1" />
+                          Guardar
+                        </button>
+                        <button
+                          onClick={handleCancel}
+                          className="flex items-center text-gray-600 hover:text-gray-700"
+                        >
+                          <X size={16} className="mr-1" />
+                          Cancelar
+                        </button>
+                      </div>
+                    )}
+                  </div>
+
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div>
+                      <label className="block text-sm font-medium text-gray-700 mb-2">Nombre</label>
+                      {editing ? (
+                        <input
+                          type="text"
+                          value={editForm.name || ''}
+                          onChange={(e) => handleInputChange('name', e.target.value)}
+                          className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                        />
+                      ) : (
+                        <p className="text-gray-900">{professional.name}</p>
+                      )}
+                    </div>
+
+                    <div>
+                      <label className="block text-sm font-medium text-gray-700 mb-2">Email</label>
+                      {editing ? (
+                        <input
+                          type="email"
+                          value={editForm.email || ''}
+                          onChange={(e) => handleInputChange('email', e.target.value)}
+                          className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                        />
+                      ) : (
+                        <p className="text-gray-900">{professional.email}</p>
+                      )}
+                    </div>
+
+                    <div>
+                      <label className="block text-sm font-medium text-gray-700 mb-2">Teléfono</label>
+                      {editing ? (
+                        <input
+                          type="tel"
+                          value={editForm.phone || ''}
+                          onChange={(e) => handleInputChange('phone', e.target.value)}
+                          className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                        />
+                      ) : (
+                        <p className="text-gray-900">{professional.phone}</p>
+                      )}
+                    </div>
+
+                    <div>
+                      <label className="block text-sm font-medium text-gray-700 mb-2">Años de experiencia</label>
+                      {editing ? (
+                        <input
+                          type="number"
+                          value={editForm.experience || ''}
+                          onChange={(e) => handleInputChange('experience', parseInt(e.target.value))}
+                          className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                        />
+                      ) : (
+                        <p className="text-gray-900">{professional.experience} años</p>
+                      )}
+                    </div>
+
+                    <div>
+                      <label className="block text-sm font-medium text-gray-700 mb-2">Ubicación</label>
+                      {editing ? (
+                        <select
+                          value={editForm.location || ''}
+                          onChange={(e) => handleInputChange('location', e.target.value)}
+                          className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                        >
+                          <option value="centro">Centro</option>
+                          <option value="villa-mitre">Villa Mitre</option>
+                          <option value="palihue">Palihue</option>
+                          <option value="spurr">Spurr</option>
+                          <option value="universitario">Universitario</option>
+                          <option value="barrio-norte">Barrio Norte</option>
+                          <option value="toda-la-ciudad">Toda la ciudad</option>
+                        </select>
+                      ) : (
+                        <p className="text-gray-900 capitalize">{professional.location.replace('-', ' ')}</p>
+                      )}
+                    </div>
+                  </div>
+
+                  <div className="mt-6">
+                    <label className="block text-sm font-medium text-gray-700 mb-2">Descripción</label>
+                    {editing ? (
+                      <textarea
+                        value={editForm.description || ''}
+                        onChange={(e) => handleInputChange('description', e.target.value)}
+                        rows={4}
+                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                      />
+                    ) : (
+                      <p className="text-gray-900">{professional.description}</p>
+                    )}
+                  </div>
+                </div>
+              </>
+            )}
+
+            {activeTab === 'plans' && (
+              <div className="bg-white rounded-lg shadow-sm p-6">
+                <h3 className="text-xl font-bold text-gray-900 mb-6">Planes y Membresía</h3>
+
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+                  {/* Plan Gratuito */}
+                  <div className="border border-gray-200 rounded-xl p-6 flex flex-col">
+                    <div className="mb-4">
+                      <h4 className="text-lg font-semibold text-gray-900">Plan Básico</h4>
+                      <p className="text-3xl font-bold text-gray-900 mt-2">$0<span className="text-sm text-gray-500 font-normal">/mes</span></p>
+                    </div>
+                    <ul className="space-y-3 mb-8 flex-1">
+                      <li className="flex items-center text-gray-600">
+                        <Check size={18} className="text-green-500 mr-2" />
+                        Perfil profesional básico
+                      </li>
+                      <li className="flex items-center text-gray-600">
+                        <Check size={18} className="text-green-500 mr-2" />
+                        Hasta 3 fotos en portfolio
+                      </li>
+                      <li className="flex items-center text-gray-600">
+                        <Check size={18} className="text-green-500 mr-2" />
+                        Recepción de mensajes
+                      </li>
+                      <li className="flex items-center text-gray-400">
+                        <X size={18} className="mr-2" />
+                        Sin distintivo de verificado
+                      </li>
+                      <li className="flex items-center text-gray-400">
+                        <X size={18} className="mr-2" />
+                        Posicionamiento estándar
+                      </li>
+                    </ul>
+                    <button
+                      disabled={true}
+                      className="w-full py-2 px-4 bg-gray-100 text-gray-500 rounded-lg font-medium cursor-not-allowed"
                     >
-                      <Save size={16} className="mr-1" />
-                      Guardar
-                    </button>
-                    <button 
-                      onClick={handleCancel}
-                      className="flex items-center text-gray-600 hover:text-gray-700"
-                    >
-                      <X size={16} className="mr-1" />
-                      Cancelar
+                      Plan Actual
                     </button>
                   </div>
-                )}
-              </div>
 
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">Nombre</label>
-                  {editing ? (
-                    <input
-                      type="text"
-                      value={editForm.name || ''}
-                      onChange={(e) => handleInputChange('name', e.target.value)}
-                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
-                    />
-                  ) : (
-                    <p className="text-gray-900">{professional.name}</p>
-                  )}
-                </div>
-
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">Email</label>
-                  {editing ? (
-                    <input
-                      type="email"
-                      value={editForm.email || ''}
-                      onChange={(e) => handleInputChange('email', e.target.value)}
-                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
-                    />
-                  ) : (
-                    <p className="text-gray-900">{professional.email}</p>
-                  )}
-                </div>
-
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">Teléfono</label>
-                  {editing ? (
-                    <input
-                      type="tel"
-                      value={editForm.phone || ''}
-                      onChange={(e) => handleInputChange('phone', e.target.value)}
-                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
-                    />
-                  ) : (
-                    <p className="text-gray-900">{professional.phone}</p>
-                  )}
-                </div>
-
-
-
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">Años de experiencia</label>
-                  {editing ? (
-                    <input
-                      type="number"
-                      value={editForm.experience || ''}
-                      onChange={(e) => handleInputChange('experience', parseInt(e.target.value))}
-                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
-                    />
-                  ) : (
-                    <p className="text-gray-900">{professional.experience} años</p>
-                  )}
-                </div>
-
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">Ubicación</label>
-                  {editing ? (
-                    <select
-                      value={editForm.location || ''}
-                      onChange={(e) => handleInputChange('location', e.target.value)}
-                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
-                    >
-                      <option value="centro">Centro</option>
-                      <option value="villa-mitre">Villa Mitre</option>
-                      <option value="palihue">Palihue</option>
-                      <option value="spurr">Spurr</option>
-                      <option value="universitario">Universitario</option>
-                      <option value="barrio-norte">Barrio Norte</option>
-                      <option value="toda-la-ciudad">Toda la ciudad</option>
-                    </select>
-                  ) : (
-                    <p className="text-gray-900 capitalize">{professional.location.replace('-', ' ')}</p>
-                  )}
+                  {/* Plan Premium */}
+                  <div className="border-2 border-blue-500 rounded-xl p-6 flex flex-col relative overflow-hidden">
+                    <div className="absolute top-0 right-0 bg-blue-500 text-white text-xs font-bold px-3 py-1 rounded-bl-lg">
+                      RECOMENDADO
+                    </div>
+                    <div className="mb-4">
+                      <h4 className="text-lg font-semibold text-gray-900">Plan Premium</h4>
+                      <p className="text-3xl font-bold text-gray-900 mt-2">$2,999<span className="text-sm text-gray-500 font-normal">/mes</span></p>
+                    </div>
+                    <ul className="space-y-3 mb-8 flex-1">
+                      <li className="flex items-center text-gray-600">
+                        <Check size={18} className="text-green-500 mr-2" />
+                        Todo lo del Plan Básico
+                      </li>
+                      <li className="flex items-center text-gray-600">
+                        <Check size={18} className="text-green-500 mr-2" />
+                        <strong>Badge de Verificado y Premium</strong>
+                      </li>
+                      <li className="flex items-center text-gray-600">
+                        <Check size={18} className="text-green-500 mr-2" />
+                        Portfolio ilimitado
+                      </li>
+                      <li className="flex items-center text-gray-600">
+                        <Check size={18} className="text-green-500 mr-2" />
+                        Posicionamiento prioritario en búsquedas
+                      </li>
+                      <li className="flex items-center text-gray-600">
+                        <Check size={18} className="text-green-500 mr-2" />
+                        Soporte prioritario 24/7
+                      </li>
+                    </ul>
+                    {professional.isPremium ? (
+                      <button
+                        disabled={true}
+                        className="w-full py-2 px-4 bg-green-100 text-green-700 rounded-lg font-medium flex items-center justify-center"
+                      >
+                        <Check size={20} className="mr-2" />
+                        Activo
+                      </button>
+                    ) : (
+                      <button
+                        onClick={handleUpgrade}
+                        className="w-full py-2 px-4 bg-blue-600 text-white rounded-lg font-medium hover:bg-blue-700 transition-colors shadow-md hover:shadow-lg"
+                      >
+                        Mejorar a Premium
+                      </button>
+                    )}
+                  </div>
                 </div>
               </div>
-
-              <div className="mt-6">
-                <label className="block text-sm font-medium text-gray-700 mb-2">Descripción</label>
-                {editing ? (
-                  <textarea
-                    value={editForm.description || ''}
-                    onChange={(e) => handleInputChange('description', e.target.value)}
-                    rows={4}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
-                  />
-                ) : (
-                  <p className="text-gray-900">{professional.description}</p>
-                )}
-              </div>
-            </div>
+            )}
 
             {/* Quick Actions */}
             <div className="bg-white rounded-lg shadow-sm p-6">
               <h3 className="text-lg font-semibold text-gray-900 mb-4">Acciones Rápidas</h3>
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                <Link 
+                <Link
                   href="/profesionales"
                   className="flex items-center justify-center px-4 py-3 bg-blue-50 text-blue-600 rounded-lg hover:bg-blue-100 transition-colors"
                 >
                   <Eye size={20} className="mr-2" />
                   Ver mi perfil público
                 </Link>
-                <Link 
+                <Link
                   href="/dashboard/editar-perfil"
                   className="flex items-center justify-center px-4 py-3 bg-purple-50 text-purple-600 rounded-lg hover:bg-purple-100 transition-colors"
                 >
