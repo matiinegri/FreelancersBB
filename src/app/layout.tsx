@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 import { Inter } from 'next/font/google'
 import './globals.css'
 import { NotificationProvider } from '@/components/NotificationProvider'
+import { ChatFloatingButton } from '@/components/chat/ChatFloatingButton'
 
 const inter = Inter({ subsets: ['latin'] })
 
@@ -21,6 +22,7 @@ export default function RootLayout({
       <body className={inter.className}>
         <NotificationProvider>
           {children}
+          <ChatFloatingButton />
         </NotificationProvider>
       </body>
     </html>

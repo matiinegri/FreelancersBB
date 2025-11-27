@@ -49,7 +49,7 @@ export function CategoriesSection() {
         <div className="max-w-7xl mx-auto px-4">
           <h3 className="text-3xl font-bold text-center text-gray-900 mb-12">Servicios Disponibles</h3>
           <div className="flex justify-center">
-            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-6 max-w-6xl">
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-6 max-w-6xl w-full">
               {[1, 2, 3, 4, 5, 6, 7, 8].map((i) => (
                 <div key={i} className="text-center p-6 bg-gray-50 rounded-lg animate-pulse">
                   <div className="w-12 h-12 bg-gray-300 rounded mx-auto mb-3"></div>
@@ -81,10 +81,10 @@ export function CategoriesSection() {
       <div className="max-w-7xl mx-auto px-4">
         <h3 className="text-3xl font-bold text-center text-gray-900 mb-12">Servicios Disponibles</h3>
         <div className="flex justify-center">
-          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-6 max-w-6xl">
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-6 max-w-6xl w-full">
             {categories.map((category) => (
-              <div 
-                key={category.id} 
+              <div
+                key={category.id}
                 className="text-center p-6 bg-gray-50 rounded-lg hover:bg-blue-50 transition-colors cursor-pointer group"
                 title={category.description || category.name}
               >
@@ -98,7 +98,7 @@ export function CategoriesSection() {
         </div>
         <div className="text-center mt-8">
           <p className="text-gray-600">
-            ¿No encuentras tu especialidad? 
+            ¿No encuentras tu especialidad?
             <a href="/registro-profesional" className="text-blue-600 hover:underline ml-1">
               Contáctanos
             </a>

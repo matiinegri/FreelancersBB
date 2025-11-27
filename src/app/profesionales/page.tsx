@@ -4,6 +4,7 @@ import { useState, useEffect } from 'react'
 import { Search, MapPin, Star, Phone, MessageCircle, Loader2 } from 'lucide-react'
 import Link from 'next/link'
 import { Header } from '@/components/Header'
+import { VerificationBadge } from '@/components/VerificationBadge'
 
 interface Professional {
   id: string
@@ -40,7 +41,7 @@ export default function ProfessionalsPage() {
         const params = new URLSearchParams()
         if (selectedLocation) params.append('location', selectedLocation)
         if (searchTerm) params.append('search', searchTerm)
-        
+
         const response = await fetch(`/api/professionals?${params}`)
         if (response.ok) {
           const data = await response.json()
@@ -60,10 +61,10 @@ export default function ProfessionalsPage() {
 
   const filteredProfessionals = professionals.filter(prof => {
     const matchesSearch = prof.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                         prof.description.toLowerCase().includes(searchTerm.toLowerCase())
+      prof.description.toLowerCase().includes(searchTerm.toLowerCase())
     const matchesCategory = !selectedCategory || prof.categories === selectedCategory
     const matchesLocation = !selectedLocation || prof.location === selectedLocation
-    
+
     return matchesSearch && matchesCategory && matchesLocation
   })
 
@@ -75,7 +76,7 @@ export default function ProfessionalsPage() {
         {/* Search and Filters */}
         <div className="bg-white rounded-lg shadow-sm p-6 mb-8">
           <h1 className="text-3xl font-bold text-gray-900 mb-6">Encuentra el profesional que necesitas</h1>
-          
+
           <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
             <div className="relative">
               <Search className="absolute left-3 top-3 text-gray-400" size={20} />
@@ -87,7 +88,7 @@ export default function ProfessionalsPage() {
                 onChange={(e) => setSearchTerm(e.target.value)}
               />
             </div>
-            
+
             <select
               className="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
               value={selectedCategory}
@@ -98,7 +99,7 @@ export default function ProfessionalsPage() {
                 <option key={category} value={category}>{category}</option>
               ))}
             </select>
-            
+
             <select
               className="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
               value={selectedLocation}
@@ -113,7 +114,7 @@ export default function ProfessionalsPage() {
               <option value="barrio-norte">Barrio Norte</option>
               <option value="toda-la-ciudad">Toda la ciudad</option>
             </select>
-            
+
             <button className="bg-blue-600 text-white px-6 py-2 rounded-lg hover:bg-blue-700 transition-colors">
               Buscar
             </button>
@@ -140,7 +141,9 @@ export default function ProfessionalsPage() {
                         {professional.name}
                       </Link>
                       {professional.verified && (
-                        <span className="ml-2 text-green-500">✓</span>
+                        <div className="ml-2">
+                          <VerificationBadge size={18} />
+                        </div>
                       )}
                     </div>
                     <p className="text-blue-600 font-medium">{professional.categories}</p>
@@ -150,9 +153,9 @@ export default function ProfessionalsPage() {
                     </div>
                   </div>
                 </div>
-                
+
                 <p className="text-gray-600 mb-4 line-clamp-3">{professional.description}</p>
-                
+
                 <div className="flex items-center justify-between mb-4">
                   <div className="flex items-center">
                     <Star className="text-yellow-500 mr-1" size={16} />
@@ -164,15 +167,15 @@ export default function ProfessionalsPage() {
                     <p className="text-sm text-gray-500">{professional.experience} años exp.</p>
                   </div>
                 </div>
-                
+
                 <div className="flex space-x-2">
-                  <Link 
+                  <Link
                     href={`/profesional/${professional.id}`}
                     className="flex-1 bg-gray-100 text-gray-700 px-4 py-2 rounded-lg hover:bg-gray-200 transition-colors flex items-center justify-center text-sm font-medium"
                   >
                     Ver perfil
                   </Link>
-                  <a 
+                  <a
                     href={`https://wa.me/54${professional.phone}?text=Hola, vi tu perfil en FreelancersBB y me interesa contactarte`}
                     target="_blank"
                     rel="noopener noreferrer"

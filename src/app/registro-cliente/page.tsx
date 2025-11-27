@@ -16,11 +16,33 @@ export default function ClientRegisterPage() {
   const [loading, setLoading] = useState(false)
   const [showPassword, setShowPassword] = useState(false)
   const [showConfirmPassword, setShowConfirmPassword] = useState(false)
-  const [errors, setErrors] = useState<{[key: string]: string}>({})
+  const [errors, setErrors] = useState<{ [key: string]: string }>({})
   const { showSuccess, showError } = useNotification()
 
+  // Regex para celular argentino:
+  // Acepta: 1112345678, 2911234567, 5491112345678, +54 9 11 1234 5678 (luego de limpiar)
+  // Se asume que se guardará limpio (solo números)
+  const validateArgentinePhone = (phone: string) => {
+    const cleanPhone = phone.replace(/\D/g, '')
+    // Debe tener al menos 10 dígitos (cod area + numero)
+    // Si empieza con 549, debe tener 13 dígitos.
+    // Si empieza con 15 (sin area), es inválido para guardar, necesitamos area.
+
+    // Validación simple: 10 a 13 dígitos numéricos
+    return /^(?:(?:00)?549?)?(?:11|[2368]\d)\d{8}$/.test(cleanPhone)
+  }
+
+  const getPasswordStrength = (pass: string) => {
+    let strength = 0
+    if (pass.length >= 6) strength += 1
+    if (pass.length >= 10) strength += 1
+    if (/[A-Z]/.test(pass)) strength += 1
+    if (/[0-9]/.test(pass)) strength += 1
+    return strength
+  }
+
   const validateForm = () => {
-    const newErrors: {[key: string]: string} = {}
+    const newErrors: { [key: string]: string } = {}
 
     if (!formData.name.trim()) {
       newErrors.name = 'El nombre es requerido'
@@ -34,12 +56,20 @@ export default function ClientRegisterPage() {
 
     if (!formData.phone.trim()) {
       newErrors.phone = 'El teléfono es requerido'
+    } else if (!validateArgentinePhone(formData.phone)) {
+      newErrors.phone = 'Ingresa un número de celular argentino válido (ej: 1112345678)'
     }
 
     if (!formData.password) {
       newErrors.password = 'La contraseña es requerida'
     } else if (formData.password.length < 6) {
       newErrors.password = 'La contraseña debe tener al menos 6 caracteres'
+    } else {
+      const strength = getPasswordStrength(formData.password)
+      if (strength < 2) {
+        // Opcional: forzar contraseña más fuerte o solo avisar
+        // Por ahora solo validamos longitud mínima, el indicador visual ayudará
+      }
     }
 
     if (formData.password !== formData.confirmPassword) {
@@ -52,14 +82,14 @@ export default function ClientRegisterPage() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
-    
+
     if (!validateForm()) {
       return
     }
 
     try {
       setLoading(true)
-      
+
       const response = await fetch('/api/register/client', {
         method: 'POST',
         headers: {
@@ -92,18 +122,18 @@ export default function ClientRegisterPage() {
   return (
     <div className="min-h-screen bg-gray-50">
       <Header />
-      
+
       <div className="max-w-md mx-auto px-4 py-8">
         {/* Header */}
         <div className="mb-8">
-          <button 
+          <button
             onClick={() => window.history.back()}
             className="inline-flex items-center text-blue-600 hover:text-blue-700 mb-4"
           >
             <ArrowLeft className="mr-2" size={20} />
             Volver
           </button>
-          
+
           <h1 className="text-3xl font-bold text-gray-900 mb-2">Registro de Cliente</h1>
           <p className="text-gray-600">Crea tu cuenta para solicitar servicios</p>
         </div>
@@ -122,10 +152,9 @@ export default function ClientRegisterPage() {
                   type="text"
                   id="name"
                   value={formData.name}
-                  onChange={(e) => setFormData({...formData, name: e.target.value})}
-                  className={`w-full pl-10 pr-4 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 ${
-                    errors.name ? 'border-red-300' : 'border-gray-300'
-                  }`}
+                  onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+                  className={`w-full pl-10 pr-4 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 ${errors.name ? 'border-red-300' : 'border-gray-300'
+                    }`}
                   placeholder="Tu nombre completo"
                 />
               </div>
@@ -143,10 +172,9 @@ export default function ClientRegisterPage() {
                   type="email"
                   id="email"
                   value={formData.email}
-                  onChange={(e) => setFormData({...formData, email: e.target.value})}
-                  className={`w-full pl-10 pr-4 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 ${
-                    errors.email ? 'border-red-300' : 'border-gray-300'
-                  }`}
+                  onChange={(e) => setFormData({ ...formData, email: e.target.value })}
+                  className={`w-full pl-10 pr-4 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 ${errors.email ? 'border-red-300' : 'border-gray-300'
+                    }`}
                   placeholder="tu@email.com"
                 />
               </div>
@@ -164,14 +192,14 @@ export default function ClientRegisterPage() {
                   type="tel"
                   id="phone"
                   value={formData.phone}
-                  onChange={(e) => setFormData({...formData, phone: e.target.value})}
-                  className={`w-full pl-10 pr-4 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 ${
-                    errors.phone ? 'border-red-300' : 'border-gray-300'
-                  }`}
-                  placeholder="2281234567"
+                  onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
+                  className={`w-full pl-10 pr-4 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 ${errors.phone ? 'border-red-300' : 'border-gray-300'
+                    }`}
+                  placeholder="Ej: 11 1234 5678"
                 />
               </div>
               {errors.phone && <p className="mt-1 text-sm text-red-600">{errors.phone}</p>}
+              <p className="mt-1 text-xs text-gray-500">Ingresa tu celular con código de área, sin 0 ni 15.</p>
             </div>
 
             {/* Contraseña */}
@@ -185,10 +213,9 @@ export default function ClientRegisterPage() {
                   type={showPassword ? 'text' : 'password'}
                   id="password"
                   value={formData.password}
-                  onChange={(e) => setFormData({...formData, password: e.target.value})}
-                  className={`w-full pl-10 pr-12 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 ${
-                    errors.password ? 'border-red-300' : 'border-gray-300'
-                  }`}
+                  onChange={(e) => setFormData({ ...formData, password: e.target.value })}
+                  className={`w-full pl-10 pr-12 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 ${errors.password ? 'border-red-300' : 'border-gray-300'
+                    }`}
                   placeholder="Mínimo 6 caracteres"
                 />
                 <button
@@ -199,6 +226,27 @@ export default function ClientRegisterPage() {
                   {showPassword ? <EyeOff size={20} /> : <Eye size={20} />}
                 </button>
               </div>
+
+
+              {/* Indicador de fuerza de contraseña */}
+              {formData.password && (
+                <div className="mt-1">
+                  <div className="flex gap-1 h-1">
+                    {[1, 2, 3, 4].map((level) => (
+                      <div
+                        key={level}
+                        className={`flex-1 rounded-full transition-colors ${getPasswordStrength(formData.password) >= level
+                          ? (getPasswordStrength(formData.password) <= 2 ? 'bg-yellow-400' : 'bg-green-500')
+                          : 'bg-gray-200'
+                          }`}
+                      />
+                    ))}
+                  </div>
+                  <p className="text-xs text-gray-500 mt-1">
+                    {getPasswordStrength(formData.password) < 2 ? 'Débil' : getPasswordStrength(formData.password) < 4 ? 'Buena' : 'Fuerte'}
+                  </p>
+                </div>
+              )}
               {errors.password && <p className="mt-1 text-sm text-red-600">{errors.password}</p>}
             </div>
 
@@ -213,10 +261,9 @@ export default function ClientRegisterPage() {
                   type={showConfirmPassword ? 'text' : 'password'}
                   id="confirmPassword"
                   value={formData.confirmPassword}
-                  onChange={(e) => setFormData({...formData, confirmPassword: e.target.value})}
-                  className={`w-full pl-10 pr-12 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 ${
-                    errors.confirmPassword ? 'border-red-300' : 'border-gray-300'
-                  }`}
+                  onChange={(e) => setFormData({ ...formData, confirmPassword: e.target.value })}
+                  className={`w-full pl-10 pr-12 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 ${errors.confirmPassword ? 'border-red-300' : 'border-gray-300'
+                    }`}
                   placeholder="Repite tu contraseña"
                 />
                 <button
@@ -264,7 +311,7 @@ export default function ClientRegisterPage() {
             <li>• Deja reseñas y calificaciones</li>
           </ul>
         </div>
-      </div>
-    </div>
+      </div >
+    </div >
   )
 }

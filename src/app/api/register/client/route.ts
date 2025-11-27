@@ -1,30 +1,27 @@
 import { NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
 import bcrypt from 'bcryptjs'
+import { z } from 'zod'
+
+// Schema de validación para cliente
+const clientRegistrationSchema = z.object({
+  name: z.string().min(1, 'El nombre es requerido'),
+  email: z.string().email('Email inválido'),
+  phone: z.string().refine((val) => {
+    const cleanPhone = val.replace(/\D/g, '')
+    return /^(?:(?:00)?549?)?(?:11|[2368]\d)\d{8}$/.test(cleanPhone)
+  }, 'Debe ser un celular argentino válido'),
+  password: z.string().min(6, 'La contraseña debe tener al menos 6 caracteres')
+})
 
 export async function POST(request: Request) {
   try {
 
     const body = await request.json()
-    const { name, email, phone, password } = body
 
-
-    // Validación básica
-    if (!name || !email || !phone || !password) {
-
-      return NextResponse.json(
-        { error: 'Todos los campos son requeridos' },
-        { status: 400 }
-      )
-    }
-
-    if (password.length < 6) {
-
-      return NextResponse.json(
-        { error: 'La contraseña debe tener al menos 6 caracteres' },
-        { status: 400 }
-      )
-    }
+    // Validar con Zod
+    const validatedData = clientRegistrationSchema.parse(body)
+    const { name, email, phone, password } = validatedData
 
 
     // Verificar si el email ya existe
@@ -82,11 +79,14 @@ export async function POST(request: Request) {
 
   } catch (error) {
     console.error('Error registering client:', error)
-    console.error('Error details:', {
-      message: error instanceof Error ? error.message : 'Unknown error',
-      stack: error instanceof Error ? error.stack : undefined,
-      type: typeof error
-    })
+
+    if (error instanceof z.ZodError) {
+      return NextResponse.json(
+        { error: error.errors[0].message },
+        { status: 400 }
+      )
+    }
+
     return NextResponse.json(
       {
         error: 'Error interno del servidor',

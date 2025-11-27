@@ -17,7 +17,22 @@ export default function ProfessionalRegistrationPage() {
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [errors, setErrors] = useState<Record<string, string>>({})
   const [categories, setCategories] = useState<Category[]>([])
-  
+
+  // Regex para celular argentino
+  const validateArgentinePhone = (phone: string) => {
+    const cleanPhone = phone.replace(/\D/g, '')
+    return /^(?:(?:00)?549?)?(?:11|[2368]\d)\d{8}$/.test(cleanPhone)
+  }
+
+  const getPasswordStrength = (pass: string) => {
+    let strength = 0
+    if (pass.length >= 6) strength += 1
+    if (pass.length >= 10) strength += 1
+    if (/[A-Z]/.test(pass)) strength += 1
+    if (/[0-9]/.test(pass)) strength += 1
+    return strength
+  }
+
   const setDefaultCategories = () => {
     console.log('⚠️ Fallback: Usando categorías por defecto')
     const defaultCategories = [
@@ -32,7 +47,7 @@ export default function ProfessionalRegistrationPage() {
     ]
     setCategories(defaultCategories)
   }
-  
+
   // Cargar categorías desde la API
   useEffect(() => {
     const loadCategories = async () => {
@@ -52,10 +67,10 @@ export default function ProfessionalRegistrationPage() {
         setDefaultCategories()
       }
     }
-    
+
     loadCategories()
   }, [])
-  
+
   const [formData, setFormData] = useState({
     // Información personal
     name: '',
@@ -63,16 +78,16 @@ export default function ProfessionalRegistrationPage() {
     phone: '',
     password: '',
     confirmPassword: '',
-    
+
     // Información profesional
     categories: [] as string[],
     description: '',
     experience: 0,
     location: '',
-    
+
     // Documentos y verificación
     documents: [] as File[],
-    
+
     // Plan
     plan: 'basic'
   })
@@ -92,7 +107,7 @@ export default function ProfessionalRegistrationPage() {
     {
       id: 'premium',
       name: 'Plan Premium',
-      price: 1500,
+      price: 2999,
       features: [
         'Perfil destacado',
         'Categorías ilimitadas',
@@ -102,24 +117,12 @@ export default function ProfessionalRegistrationPage() {
         'Soporte prioritario'
       ],
       badge: 'Más Popular'
-    },
-    {
-      id: 'pro',
-      name: 'Plan Profesional',
-      price: 2500,
-      features: [
-        'Todo lo del Plan Premium',
-        'Verificación express',
-        'Promoción en redes sociales',
-        'Manager personal',
-        'Certificaciones online'
-      ]
     }
   ]
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
     const { name, value } = e.target
-    
+
     if (name === 'experience') {
       setFormData({
         ...formData,
@@ -137,7 +140,7 @@ export default function ProfessionalRegistrationPage() {
     const updatedCategories = formData.categories.includes(categoryId)
       ? formData.categories.filter(id => id !== categoryId)
       : [...formData.categories, categoryId]
-    
+
     setFormData({
       ...formData,
       categories: updatedCategories
@@ -163,7 +166,11 @@ export default function ProfessionalRegistrationPage() {
         const newErrors: Record<string, string> = {}
         if (!formData.name) newErrors.name = 'Nombre es requerido'
         if (!formData.email) newErrors.email = 'Email es requerido'
-        if (!formData.phone) newErrors.phone = 'Teléfono es requerido'
+        if (!formData.phone) {
+          newErrors.phone = 'Teléfono es requerido'
+        } else if (!validateArgentinePhone(formData.phone)) {
+          newErrors.phone = 'Ingresa un número de celular argentino válido'
+        }
         if (!formData.password) newErrors.password = 'Contraseña es requerida'
         if (formData.password !== formData.confirmPassword) {
           newErrors.confirmPassword = 'Las contraseñas no coinciden'
@@ -174,7 +181,7 @@ export default function ProfessionalRegistrationPage() {
           return
         }
       }
-      
+
       if (step === 2) {
         const newErrors: Record<string, string> = {}
         if (formData.categories.length === 0) {
@@ -190,46 +197,45 @@ export default function ProfessionalRegistrationPage() {
           return
         }
       }
-      
+
       setStep(step + 1)
     } else {
       // Validaciones finales antes del envío
       const finalErrors: Record<string, string> = {}
-      
+
       // Validar email
       const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
       if (!emailRegex.test(formData.email)) {
         finalErrors.email = 'Por favor ingresa un email válido'
       }
-      
+
       // Validar teléfono
-      const phoneRegex = /^\d{10,}$/
-      if (!phoneRegex.test(formData.phone.replace(/\D/g, ''))) {
-        finalErrors.phone = 'El teléfono debe tener al menos 10 dígitos'
+      if (!validateArgentinePhone(formData.phone)) {
+        finalErrors.phone = 'El teléfono debe ser un celular argentino válido'
       }
-      
+
       // Validar contraseña
       if (formData.password.length < 6) {
         finalErrors.password = 'La contraseña debe tener al menos 6 caracteres'
       }
-      
+
       // Validar campos requeridos
       if (!formData.name.trim()) finalErrors.name = 'Nombre es requerido'
       if (formData.categories.length === 0) finalErrors.categories = 'Debe seleccionar al menos una categoría'
       if (!formData.description.trim()) finalErrors.description = 'Descripción es requerida'
       if (!formData.location.trim()) finalErrors.location = 'Ubicación es requerida'
       if (!formData.plan) finalErrors.plan = 'Debe seleccionar un plan'
-      
+
       if (Object.keys(finalErrors).length > 0) {
         setErrors(finalErrors)
         showError('Por favor completa todos los campos correctamente. Revisa los errores marcados.')
         setIsSubmitting(false)
         return
       }
-      
+
       // Enviar registro completo
       setIsSubmitting(true)
-      
+
       try {
         const response = await fetch('/api/register/professional', {
           method: 'POST',
@@ -253,9 +259,13 @@ export default function ProfessionalRegistrationPage() {
         const data = await response.json()
 
         if (response.ok) {
-          showSuccess('¡Registro exitoso! Te contactaremos pronto para verificar tu cuenta.')
-          // Redireccionar a página de éxito o login
-          window.location.href = '/'
+          if (formData.plan === 'premium') {
+            window.location.href = 'https://mpago.la/24wLJ4v'
+          } else {
+            showSuccess('¡Registro exitoso! Te contactaremos pronto para verificar tu cuenta.')
+            // Redireccionar a página de éxito o login
+            window.location.href = '/'
+          }
         } else {
           if (data.details) {
             const newErrors: Record<string, string> = {}
@@ -293,9 +303,8 @@ export default function ProfessionalRegistrationPage() {
                   type="text"
                   name="name"
                   required
-                  className={`w-full px-4 py-3 border rounded-lg focus:ring-2 focus:ring-blue-500 bg-white text-gray-900 ${
-                    errors.name ? 'border-red-500' : 'border-gray-300'
-                  }`}
+                  className={`w-full px-4 py-3 border rounded-lg focus:ring-2 focus:ring-blue-500 bg-white text-gray-900 ${errors.name ? 'border-red-500' : 'border-gray-300'
+                    }`}
                   value={formData.name}
                   onChange={handleInputChange}
                 />
@@ -307,9 +316,8 @@ export default function ProfessionalRegistrationPage() {
                   type="email"
                   name="email"
                   required
-                  className={`w-full px-4 py-3 border rounded-lg focus:ring-2 focus:ring-blue-500 bg-white text-gray-900 ${
-                    errors.email ? 'border-red-500' : 'border-gray-300'
-                  }`}
+                  className={`w-full px-4 py-3 border rounded-lg focus:ring-2 focus:ring-blue-500 bg-white text-gray-900 ${errors.email ? 'border-red-500' : 'border-gray-300'
+                    }`}
                   value={formData.email}
                   onChange={handleInputChange}
                 />
@@ -321,13 +329,13 @@ export default function ProfessionalRegistrationPage() {
                   type="tel"
                   name="phone"
                   required
-                  className={`w-full px-4 py-3 border rounded-lg focus:ring-2 focus:ring-blue-500 bg-white text-gray-900 ${
-                    errors.phone ? 'border-red-500' : 'border-gray-300'
-                  }`}
+                  className={`w-full px-4 py-3 border rounded-lg focus:ring-2 focus:ring-blue-500 bg-white text-gray-900 ${errors.phone ? 'border-red-500' : 'border-gray-300'
+                    }`}
                   value={formData.phone}
                   onChange={handleInputChange}
                 />
                 {errors.phone && <p className="text-red-500 text-sm mt-1">{errors.phone}</p>}
+                <p className="mt-1 text-xs text-gray-500">Ej: 11 1234 5678 (sin 0 ni 15)</p>
               </div>
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-2">Contraseña *</label>
@@ -335,13 +343,32 @@ export default function ProfessionalRegistrationPage() {
                   type="password"
                   name="password"
                   required
-                  className={`w-full px-4 py-3 border rounded-lg focus:ring-2 focus:ring-blue-500 bg-white text-gray-900 ${
-                    errors.password ? 'border-red-500' : 'border-gray-300'
-                  }`}
+                  className={`w-full px-4 py-3 border rounded-lg focus:ring-2 focus:ring-blue-500 bg-white text-gray-900 ${errors.password ? 'border-red-500' : 'border-gray-300'
+                    }`}
                   value={formData.password}
                   onChange={handleInputChange}
                 />
                 {errors.password && <p className="text-red-500 text-sm mt-1">{errors.password}</p>}
+
+                {/* Indicador de fuerza de contraseña */}
+                {formData.password && (
+                  <div className="mt-2">
+                    <div className="flex gap-1 h-1">
+                      {[1, 2, 3, 4].map((level) => (
+                        <div
+                          key={level}
+                          className={`flex-1 rounded-full transition-colors ${getPasswordStrength(formData.password) >= level
+                            ? (getPasswordStrength(formData.password) <= 2 ? 'bg-yellow-400' : 'bg-green-500')
+                            : 'bg-gray-200'
+                            }`}
+                        />
+                      ))}
+                    </div>
+                    <p className="text-xs text-gray-500 mt-1">
+                      {getPasswordStrength(formData.password) < 2 ? 'Débil' : getPasswordStrength(formData.password) < 4 ? 'Buena' : 'Fuerte'}
+                    </p>
+                  </div>
+                )}
               </div>
               <div className="md:col-span-2">
                 <label className="block text-sm font-medium text-gray-700 mb-2">Confirmar contraseña *</label>
@@ -349,9 +376,8 @@ export default function ProfessionalRegistrationPage() {
                   type="password"
                   name="confirmPassword"
                   required
-                  className={`w-full px-4 py-3 border rounded-lg focus:ring-2 focus:ring-blue-500 bg-white text-gray-900 ${
-                    errors.confirmPassword ? 'border-red-500' : 'border-gray-300'
-                  }`}
+                  className={`w-full px-4 py-3 border rounded-lg focus:ring-2 focus:ring-blue-500 bg-white text-gray-900 ${errors.confirmPassword ? 'border-red-500' : 'border-gray-300'
+                    }`}
                   value={formData.confirmPassword}
                   onChange={handleInputChange}
                 />
@@ -375,11 +401,10 @@ export default function ProfessionalRegistrationPage() {
                 {categories.map((category) => (
                   <label
                     key={category.id}
-                    className={`relative flex flex-col items-center p-4 border-2 rounded-lg cursor-pointer transition-colors bg-white ${
-                      formData.categories.includes(category.id)
-                        ? 'border-blue-500 bg-blue-50'
-                        : 'border-gray-200 hover:border-gray-300'
-                    }`}
+                    className={`relative flex flex-col items-center p-4 border-2 rounded-lg cursor-pointer transition-colors bg-white ${formData.categories.includes(category.id)
+                      ? 'border-blue-500 bg-blue-50'
+                      : 'border-gray-200 hover:border-gray-300'
+                      }`}
                   >
                     <input
                       type="checkbox"
@@ -405,9 +430,8 @@ export default function ProfessionalRegistrationPage() {
                 required
                 rows={4}
                 placeholder="Describe tu experiencia, especialidades y qué servicios ofreces..."
-                className={`w-full px-4 py-3 border rounded-lg focus:ring-2 focus:ring-blue-500 bg-white text-gray-900 ${
-                  errors.description ? 'border-red-500' : 'border-gray-300'
-                }`}
+                className={`w-full px-4 py-3 border rounded-lg focus:ring-2 focus:ring-blue-500 bg-white text-gray-900 ${errors.description ? 'border-red-500' : 'border-gray-300'
+                  }`}
                 value={formData.description}
                 onChange={handleInputChange}
               />
@@ -435,9 +459,8 @@ export default function ProfessionalRegistrationPage() {
                 <select
                   name="location"
                   required
-                  className={`w-full px-4 py-3 border rounded-lg focus:ring-2 focus:ring-blue-500 bg-white text-gray-900 ${
-                    errors.location ? 'border-red-500' : 'border-gray-300'
-                  }`}
+                  className={`w-full px-4 py-3 border rounded-lg focus:ring-2 focus:ring-blue-500 bg-white text-gray-900 ${errors.location ? 'border-red-500' : 'border-gray-300'
+                    }`}
                   value={formData.location}
                   onChange={handleInputChange}
                 >
@@ -520,11 +543,10 @@ export default function ProfessionalRegistrationPage() {
               {plans.map((plan) => (
                 <div
                   key={plan.id}
-                  className={`relative border-2 rounded-lg p-6 cursor-pointer transition-colors bg-white ${
-                    formData.plan === plan.id
-                      ? 'border-blue-500 bg-blue-50'
-                      : 'border-gray-200 hover:border-gray-300'
-                  }`}
+                  className={`relative border-2 rounded-lg p-6 cursor-pointer transition-colors bg-white ${formData.plan === plan.id
+                    ? 'border-blue-500 bg-blue-50'
+                    : 'border-gray-200 hover:border-gray-300'
+                    }`}
                   onClick={() => setFormData({ ...formData, plan: plan.id })}
                 >
                   {plan.badge && (
@@ -532,7 +554,7 @@ export default function ProfessionalRegistrationPage() {
                       {plan.badge}
                     </span>
                   )}
-                  
+
                   <div className="text-center">
                     <h3 className="text-lg font-bold text-gray-900">{plan.name}</h3>
                     <div className="mt-2 mb-4">
@@ -584,9 +606,8 @@ export default function ProfessionalRegistrationPage() {
               {[1, 2, 3, 4].map((i) => (
                 <div
                   key={i}
-                  className={`flex items-center justify-center w-10 h-10 rounded-full ${
-                    i <= step ? 'bg-blue-600 text-white' : 'bg-gray-200 text-gray-600'
-                  }`}
+                  className={`flex items-center justify-center w-10 h-10 rounded-full ${i <= step ? 'bg-blue-600 text-white' : 'bg-gray-200 text-gray-600'
+                    }`}
                 >
                   {i < step ? <CheckCircle size={20} /> : i}
                 </div>

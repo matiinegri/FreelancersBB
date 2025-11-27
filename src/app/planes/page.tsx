@@ -29,7 +29,7 @@ export default function PlanesPage() {
     },
     {
       name: 'Plan Premium',
-      price: '$2,500',
+      price: '$2,900',
       period: '/mes',
       color: 'blue',
       icon: <Zap className="w-8 h-8" />,
@@ -45,25 +45,7 @@ export default function PlanesPage() {
       ],
       limitations: []
     },
-    {
-      name: 'Plan Pro',
-      price: '$4,000',
-      period: '/mes',
-      color: 'purple',
-      icon: <Crown className="w-8 h-8" />,
-      popular: false,
-      features: [
-        'Todo lo del Plan Premium',
-        'Perfil destacado en la página principal',
-        'Insignia "Pro Verificado"',
-        'Promoción en redes sociales',
-        'Acceso a trabajos exclusivos',
-        'Gestor de cuenta dedicado',
-        'Analytics avanzados',
-        'Prioridad máxima en búsquedas'
-      ],
-      limitations: []
-    }
+
   ]
 
   const getColorClasses = (color: string, variant: 'bg' | 'text' | 'border') => {
@@ -78,10 +60,10 @@ export default function PlanesPage() {
   return (
     <div className="min-h-screen bg-gray-50">
       <Header />
-      
+
       <div className="py-12">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <Link 
+          <Link
             href="/"
             className="inline-flex items-center text-blue-600 hover:text-blue-700 mb-8"
           >
@@ -100,20 +82,19 @@ export default function PlanesPage() {
           </div>
 
           {/* Plans Grid */}
-          <div className="grid lg:grid-cols-3 gap-8 mb-16">
+          <div className="flex flex-col lg:flex-row justify-center gap-8 mb-16">
             {plans.map((plan, index) => (
-              <div 
+              <div
                 key={plan.name}
-                className={`relative bg-white rounded-2xl shadow-lg overflow-hidden ${
-                  plan.popular ? 'ring-2 ring-blue-500 scale-105' : ''
-                }`}
+                className={`relative bg-white rounded-2xl shadow-lg overflow-hidden w-full max-w-md ${plan.popular ? 'ring-2 ring-blue-500 scale-105' : ''
+                  }`}
               >
                 {plan.popular && (
                   <div className="absolute top-0 left-0 right-0 bg-blue-500 text-white text-center py-2 text-sm font-semibold">
                     MÁS POPULAR
                   </div>
                 )}
-                
+
                 <div className={`p-8 ${plan.popular ? 'pt-12' : ''}`}>
                   {/* Header */}
                   <div className="text-center mb-8">
@@ -154,17 +135,28 @@ export default function PlanesPage() {
                   )}
 
                   {/* CTA Button */}
-                  <button
-                    className={`w-full py-3 px-6 rounded-lg font-semibold transition-colors ${
-                      plan.color === 'gray'
+                  {plan.name === 'Plan Premium' ? (
+                    <a
+                      href="https://mpago.la/24wLJ4v"
+                      className={`block w-full py-3 px-6 rounded-lg font-semibold transition-colors text-center ${plan.color === 'blue'
+                        ? 'bg-blue-600 text-white hover:bg-blue-700'
+                        : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+                        }`}
+                    >
+                      Elegir Plan
+                    </a>
+                  ) : (
+                    <button
+                      className={`w-full py-3 px-6 rounded-lg font-semibold transition-colors ${plan.color === 'gray'
                         ? 'bg-gray-100 text-gray-700 hover:bg-gray-200'
                         : plan.color === 'blue'
-                        ? 'bg-blue-600 text-white hover:bg-blue-700'
-                        : 'bg-purple-600 text-white hover:bg-purple-700'
-                    }`}
-                  >
-                    {plan.price === 'Gratis' ? 'Comenzar Gratis' : 'Elegir Plan'}
-                  </button>
+                          ? 'bg-blue-600 text-white hover:bg-blue-700'
+                          : 'bg-purple-600 text-white hover:bg-purple-700'
+                        }`}
+                    >
+                      {plan.price === 'Gratis' ? 'Comenzar Gratis' : 'Elegir Plan'}
+                    </button>
+                  )}
                 </div>
               </div>
             ))}
@@ -175,36 +167,36 @@ export default function PlanesPage() {
             <h2 className="text-3xl font-bold text-center text-gray-900 mb-12">
               Preguntas Frecuentes
             </h2>
-            
+
             <div className="grid md:grid-cols-2 gap-8">
               <div>
                 <h3 className="font-semibold text-gray-900 mb-3">¿Puedo cambiar de plan en cualquier momento?</h3>
                 <p className="text-gray-600 text-sm mb-6">
                   Sí, puedes cambiar tu plan cuando quieras. Los cambios se reflejan inmediatamente y se prorratea el costo.
                 </p>
-                
+
                 <h3 className="font-semibold text-gray-900 mb-3">¿Qué métodos de pago aceptan?</h3>
                 <p className="text-gray-600 text-sm mb-6">
                   Aceptamos transferencias bancarias, MercadoPago y tarjetas de crédito/débito.
                 </p>
-                
+
                 <h3 className="font-semibold text-gray-900 mb-3">¿Hay contrato de permanencia?</h3>
                 <p className="text-gray-600 text-sm">
                   No, todos nuestros planes son sin permanencia. Puedes cancelar cuando quieras.
                 </p>
               </div>
-              
+
               <div>
                 <h3 className="font-semibold text-gray-900 mb-3">¿Cómo funciona la verificación?</h3>
                 <p className="text-gray-600 text-sm mb-6">
                   Verificamos tu identidad, experiencia y referencias para darte la insignia de verificación.
                 </p>
-                
+
                 <h3 className="font-semibold text-gray-900 mb-3">¿Puedo probar el plan premium?</h3>
                 <p className="text-gray-600 text-sm mb-6">
                   Sí, ofrecemos 7 días gratis del plan premium para nuevos profesionales.
                 </p>
-                
+
                 <h3 className="font-semibold text-gray-900 mb-3">¿Hay descuentos por pago anual?</h3>
                 <p className="text-gray-600 text-sm">
                   Sí, pagando anualmente obtienes 2 meses gratis en planes premium y pro.
@@ -223,7 +215,7 @@ export default function PlanesPage() {
                 Nuestro equipo está aquí para ayudarte a encontrar el plan perfecto para tu negocio
               </p>
               <div className="flex justify-center">
-                <Link 
+                <Link
                   href="/registro-profesional"
                   className="bg-white text-blue-600 px-8 py-3 rounded-lg font-semibold hover:bg-gray-50 transition-colors"
                 >

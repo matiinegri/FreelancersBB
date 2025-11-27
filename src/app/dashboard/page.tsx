@@ -167,33 +167,8 @@ export default function DashboardPage() {
     window.open(whatsappUrl, '_blank')
   }
 
-  const handleUpgrade = async () => {
-    try {
-      const response = await fetch('/api/payments/preference', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'x-user-id': currentUserId || ''
-        },
-        body: JSON.stringify({
-          title: 'Plan Premium - FreelancersBB',
-          price: 2999, // Precio ejemplo
-          quantity: 1
-        })
-      })
-
-      if (response.ok) {
-        const data = await response.json()
-        if (data.init_point) {
-          window.location.href = data.init_point
-        }
-      } else {
-        showError('Error al iniciar el pago')
-      }
-    } catch (error) {
-      console.error('Error upgrading:', error)
-      showError('Error al iniciar el pago')
-    }
+  const handleUpgrade = () => {
+    window.location.href = 'https://mpago.la/24wLJ4v'
   }
 
   if (loading) {

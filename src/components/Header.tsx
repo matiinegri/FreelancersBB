@@ -13,7 +13,7 @@ export function Header() {
     // Verificar si el usuario está autenticado
     const userId = localStorage.getItem('userId')
     const role = localStorage.getItem('userRole')
-    
+
     if (userId && role) {
       setIsAuthenticated(true)
       setUserRole(role)
@@ -63,10 +63,17 @@ export function Header() {
                 Solicitar Servicio
               </Link>
             )}
-            
+
             {/* Opciones según estado de autenticación */}
             {isAuthenticated ? (
               <>
+                {userRole === 'ADMIN' && (
+                  <Link href="/admin" className="text-gray-700 hover:text-blue-600 transition-colors flex items-center font-medium">
+                    <User className="mr-1" size={16} />
+                    Panel Admin
+                  </Link>
+                )}
+
                 {userRole === 'PROFESSIONAL' && (
                   <>
                     <Link href="/oportunidades" className="text-gray-700 hover:text-blue-600 transition-colors">
@@ -81,8 +88,8 @@ export function Header() {
                     </Link>
                   </>
                 )}
-                
-                <button 
+
+                <button
                   onClick={handleLogout}
                   className="text-gray-700 hover:text-red-600 transition-colors flex items-center"
                 >
@@ -152,10 +159,21 @@ export function Header() {
                 Solicitar Servicio
               </Link>
             )}
-            
+
             {/* Opciones móviles según estado de autenticación */}
             {isAuthenticated ? (
               <>
+                {userRole === 'ADMIN' && (
+                  <Link
+                    href="/admin"
+                    className="block px-3 py-2 rounded-md text-base font-medium text-gray-700 hover:text-blue-600 hover:bg-gray-50 flex items-center"
+                    onClick={() => setIsMenuOpen(false)}
+                  >
+                    <User className="mr-2" size={16} />
+                    Panel Admin
+                  </Link>
+                )}
+
                 {userRole === 'PROFESSIONAL' && (
                   <>
                     <Link
@@ -182,13 +200,7 @@ export function Header() {
                     </Link>
                   </>
                 )}
-                
-                {userRole === 'CLIENT' && (
-                  <>
-                    {/* Client-specific options removed as per user request */}
-                  </>
-                )}
-                
+
                 <button
                   onClick={() => {
                     setIsMenuOpen(false)

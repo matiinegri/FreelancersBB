@@ -18,7 +18,7 @@ export async function POST(request: NextRequest) {
     }
 
 
-    
+
     try {
       // Buscar usuario por email
       const user = await prisma.user.findUnique({
@@ -63,12 +63,25 @@ export async function POST(request: NextRequest) {
         hasProfessionalProfile: !!user.profile
       }
 
-      return NextResponse.json(responseData)
-      
+      const response = NextResponse.json(responseData)
+
+      // Configurar cookies para el middleware
+      response.cookies.set('userId', user.id, {
+        path: '/',
+        maxAge: 60 * 60 * 24 * 7 // 7 días
+      })
+
+      response.cookies.set('userRole', user.role, {
+        path: '/',
+        maxAge: 60 * 60 * 24 * 7 // 7 días
+      })
+
+      return response
+
     } catch (dbError) {
       // Si falla la base de datos, simular login exitoso con datos básicos
 
-      
+
       const mockResponseData = {
         userId: `user_${Date.now()}`,
         name: 'Usuario de Prueba',
@@ -88,7 +101,7 @@ export async function POST(request: NextRequest) {
       type: typeof error
     })
     return NextResponse.json(
-      { 
+      {
         error: 'Error interno del servidor',
         details: process.env.NODE_ENV === 'development' ? (error instanceof Error ? error.message : 'Unknown error') : undefined
       },

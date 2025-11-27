@@ -7,6 +7,7 @@ import Link from 'next/link'
 import Image from 'next/image'
 import { useNotification } from '@/components/NotificationProvider'
 import { ChatWindow } from '@/components/chat/ChatWindow'
+import { VerificationBadge } from '@/components/VerificationBadge'
 
 interface Professional {
   id: string
@@ -290,10 +291,7 @@ export default function ProfessionalProfilePage() {
 
                 <div className="flex items-center justify-center mt-2 space-x-2">
                   {professional.verified && (
-                    <span className="bg-green-100 text-green-800 text-xs font-medium px-2.5 py-0.5 rounded-full flex items-center">
-                      <CheckCircle size={12} className="mr-1" />
-                      Verificado
-                    </span>
+                    <VerificationBadge showText={true} className="bg-blue-50 px-3 py-1 rounded-full" />
                   )}
                   {professional.isPremium && (
                     <span className="bg-yellow-100 text-yellow-800 text-xs font-medium px-2.5 py-0.5 rounded-full">

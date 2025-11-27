@@ -76,13 +76,15 @@ export async function PATCH(request: NextRequest) {
         }
 
         if (action === 'approve') {
-            await prisma.professional.update({
+            console.log(`Approving professional ${professionalId}`)
+            const updatedPro = await prisma.professional.update({
                 where: { id: professionalId },
                 data: {
                     verified: true,
                     verifiedAt: new Date()
                 }
             })
+            console.log('Professional updated:', updatedPro)
 
             // Here we could send an email notification
         } else if (action === 'reject') {

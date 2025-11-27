@@ -7,7 +7,10 @@ const professionalRegistrationSchema = z.object({
   // Información personal
   name: z.string().min(1, 'Nombre es requerido'),
   email: z.string().email('Email inválido'),
-  phone: z.string().min(10, 'Teléfono debe tener al menos 10 dígitos'),
+  phone: z.string().refine((val) => {
+    const cleanPhone = val.replace(/\D/g, '')
+    return /^(?:(?:00)?549?)?(?:11|[2368]\d)\d{8}$/.test(cleanPhone)
+  }, 'Debe ser un celular argentino válido'),
   password: z.string().min(6, 'Contraseña debe tener al menos 6 caracteres'),
 
   // Información profesional
