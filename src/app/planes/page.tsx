@@ -192,15 +192,7 @@ export default function PlanesPage() {
                   Verificamos tu identidad, experiencia y referencias para darte la insignia de verificación.
                 </p>
 
-                <h3 className="font-semibold text-gray-900 mb-3">¿Puedo probar el plan premium?</h3>
-                <p className="text-gray-600 text-sm mb-6">
-                  Sí, ofrecemos 7 días gratis del plan premium para nuevos profesionales.
-                </p>
 
-                <h3 className="font-semibold text-gray-900 mb-3">¿Hay descuentos por pago anual?</h3>
-                <p className="text-gray-600 text-sm">
-                  Sí, pagando anualmente obtienes 2 meses gratis en planes premium y pro.
-                </p>
               </div>
             </div>
           </div>

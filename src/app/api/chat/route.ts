@@ -82,7 +82,17 @@ export async function POST(request: NextRequest) {
         // Verify user is part of the chat
         const chat = await prisma.chat.findUnique({
             where: { id: chatId },
-            include: { professional: true }
+            include: {
+                professional: {
+                    include: {
+                        settings: true,
+                        user: true
+                    }
+                },
+                messages: {
+                    take: 1 // Check if there are any messages
+                }
+            }
         })
 
         if (!chat || (chat.clientId !== userId && chat.professional.userId !== userId)) {
@@ -97,6 +107,43 @@ export async function POST(request: NextRequest) {
                 content
             }
         })
+
+        // Logic for notifications and auto-reply
+        // Only if the sender is the client (sending TO the professional)
+        if (chat.clientId === userId) {
+            const settings = chat.professional.settings
+
+            if (settings) {
+                // 1. Email Notification
+                if (settings.emailNotifications) {
+                    const emailToSend = settings.notificationEmail || chat.professional.user.email
+                    console.log(`[MOCK EMAIL] Sending new message notification to ${emailToSend}`)
+                    // Here you would call your email service
+                }
+
+                // 2. Auto Reply
+                // Check if this is the first message in the chat (excluding the one just created, or check if chat.messages was empty before)
+                // Since we fetched take: 1, if length is 0, it was empty.
+                // Wait, if we just created the message, it might affect the count if we query again, but here we use the 'chat' object fetched BEFORE creation.
+                // However, 'chat.messages' might include the new one if we fetched it after? No, we fetched before.
+                // But wait, if the chat was just created via 'professionalId' block, it has no messages.
+                // If the user sends a message, chat.messages.length will be 0.
+
+                const isFirstMessage = chat.messages.length === 0
+
+                if (settings.autoReply && settings.autoReplyMessage && isFirstMessage) {
+                    console.log(`[AUTO REPLY] Sending auto reply from ${chat.professional.userId}`)
+                    await prisma.message.create({
+                        data: {
+                            chatId,
+                            senderId: chat.professional.userId,
+                            content: settings.autoReplyMessage
+                        }
+                    })
+                }
+            }
+        }
+
         return NextResponse.json(message)
     }
 

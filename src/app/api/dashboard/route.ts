@@ -7,7 +7,7 @@ export async function GET(request: NextRequest) {
     // Por ahora usamos un parámetro de query
     const { searchParams } = new URL(request.url)
     const userId = searchParams.get('userId')
-    
+
 
 
 
@@ -32,7 +32,8 @@ export async function GET(request: NextRequest) {
               email: true,
               phone: true
             }
-          }
+          },
+          categories: true
         }
       })
 
@@ -59,19 +60,19 @@ export async function GET(request: NextRequest) {
         hourlyRate: professional.hourlyRate,
         isPremium: professional.isPremium,
         verified: professional.verified,
-        // Por ahora asignamos una categoría fija, después implementaremos la relación
-        categories: "Albañilería"
+        // Obtener categorías reales de la BD
+        categories: professional.categories.map((cat: any) => cat.name).join(', ') || 'Sin categoría'
       }
 
 
-      
+
       return NextResponse.json(formattedProfessional)
-      
+
     } catch (dbError) {
       // Si falla la base de datos, devolver datos de prueba
 
 
-      
+
       const mockProfessional = {
         id: `prof_${Date.now()}`,
         userId: userId,
@@ -88,7 +89,7 @@ export async function GET(request: NextRequest) {
       }
 
 
-      
+
       return NextResponse.json(mockProfessional)
     }
 
@@ -156,19 +157,23 @@ export async function PUT(request: NextRequest) {
         hourlyRate: result.professional.hourlyRate,
         isPremium: result.professional.isPremium,
         verified: result.professional.verified,
-        categories: "Albañilería"
+        // Necesitamos obtener las categorías actualizadas para devolverlas
+        categories: (await tx.professional.findUnique({
+          where: { id: result.professional.id },
+          select: { categories: true }
+        }))?.categories.map((c: any) => c.name).join(', ') || 'Sin categoría'
       }
 
 
 
       return NextResponse.json(formattedResponse)
-      
+
     } catch (dbError) {
       console.error('Error updating professional in database:', dbError)
-      
+
       // Fallback: simular actualización exitosa
       const { name, email, phone, description, experience, location, hourlyRate } = updateData
-      
+
       const mockUpdatedProfessional = {
         id: `prof-${userId}`,
         userId: userId,

@@ -4,6 +4,7 @@ import { useState, useEffect } from 'react'
 import { MapPin, Clock, DollarSign, FileText, User, Phone, Mail } from 'lucide-react'
 import Link from 'next/link'
 import { Header } from '@/components/Header'
+import { ZONES } from '@/lib/constants'
 
 interface Category {
   id: string
@@ -61,8 +62,8 @@ export default function ServicesPage() {
     setError('')
 
     // Validaciones básicas
-    if (!formData.title || !formData.description || !formData.categoryId || 
-        !formData.clientName || !formData.clientEmail || !formData.clientPhone) {
+    if (!formData.title || !formData.description || !formData.categoryId ||
+      !formData.clientName || !formData.clientEmail || !formData.clientPhone) {
       setError('Por favor completa todos los campos obligatorios')
       setLoading(false)
       return
@@ -71,7 +72,7 @@ export default function ServicesPage() {
     try {
       // Obtener userId si está logueado
       const userId = localStorage.getItem('userId')
-      
+
       const response = await fetch('/api/services', {
         method: 'POST',
         headers: {
@@ -101,7 +102,7 @@ export default function ServicesPage() {
           clientEmail: '',
           clientPhone: ''
         })
-        
+
         // Redirect to home after 3 seconds
         setTimeout(() => {
           window.location.href = '/'
@@ -129,7 +130,7 @@ export default function ServicesPage() {
             </div>
             <h2 className="text-3xl font-bold text-gray-900 mb-4">¡Solicitud Enviada!</h2>
             <p className="text-lg text-gray-600 mb-8">
-              Tu solicitud de servicio ha sido enviada exitosamente. Los profesionales disponibles en tu área 
+              Tu solicitud de servicio ha sido enviada exitosamente. Los profesionales disponibles en tu área
               recibirán tu solicitud y te contactarán directamente.
             </p>
             <div className="space-y-4">
@@ -140,7 +141,7 @@ export default function ServicesPage() {
                 <Link href="/profesionales" className="bg-blue-600 text-white px-6 py-3 rounded-lg hover:bg-blue-700 transition-colors">
                   Ver Profesionales
                 </Link>
-                <button 
+                <button
                   onClick={() => setSuccess(false)}
                   className="bg-gray-200 text-gray-700 px-6 py-3 rounded-lg hover:bg-gray-300 transition-colors"
                 >
@@ -157,7 +158,7 @@ export default function ServicesPage() {
   return (
     <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100">
       <Header />
-      
+
       <div className="max-w-4xl mx-auto px-4 py-12">
         {/* Hero Section */}
         <div className="text-center mb-12">
@@ -184,7 +185,7 @@ export default function ServicesPage() {
                 <FileText className="mr-2" size={20} />
                 Información del Servicio
               </h3>
-              
+
               <div className="grid md:grid-cols-2 gap-6">
                 <div>
                   <label htmlFor="title" className="block text-sm font-medium text-gray-700 mb-2">
@@ -247,7 +248,7 @@ export default function ServicesPage() {
                 <MapPin className="mr-2" size={20} />
                 Ubicación y Presupuesto
               </h3>
-              
+
               <div className="grid md:grid-cols-3 gap-6">
                 <div>
                   <label htmlFor="location" className="block text-sm font-medium text-gray-700 mb-2">
@@ -262,13 +263,11 @@ export default function ServicesPage() {
                     required
                   >
                     <option value="">Selecciona zona</option>
-                    <option value="centro">Centro</option>
-                    <option value="villa-mitre">Villa Mitre</option>
-                    <option value="palihue">Palihue</option>
-                    <option value="spurr">Spurr</option>
-                    <option value="universitario">Universitario</option>
-                    <option value="barrio-norte">Barrio Norte</option>
-                    <option value="otras">Otras zonas</option>
+                    {ZONES.map((zone) => (
+                      <option key={zone} value={zone}>
+                        {zone}
+                      </option>
+                    ))}
                   </select>
                 </div>
 
@@ -314,7 +313,7 @@ export default function ServicesPage() {
                 <User className="mr-2" size={20} />
                 Información de Contacto
               </h3>
-              
+
               <div className="grid md:grid-cols-2 gap-6">
                 <div>
                   <label htmlFor="clientName" className="block text-sm font-medium text-gray-700 mb-2">
@@ -402,7 +401,7 @@ export default function ServicesPage() {
 
             <div className="bg-blue-50 rounded-lg p-4 mt-6">
               <p className="text-sm text-blue-800">
-                <strong>💡 Tip:</strong> Mientras más detalles proporciones, mejores propuestas recibirás. 
+                <strong>💡 Tip:</strong> Mientras más detalles proporciones, mejores propuestas recibirás.
                 Los profesionales te contactarán directamente para coordinar presupuestos y horarios.
               </p>
             </div>

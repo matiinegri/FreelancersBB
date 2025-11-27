@@ -36,6 +36,7 @@ interface Professional {
     writtenGuarantee?: boolean
     materialsIncluded?: boolean
     paymentOnDelivery?: boolean
+    availabilityStatus?: 'available' | 'busy' | 'unavailable'
   }
 }
 
@@ -69,6 +70,7 @@ export default function ProfessionalProfilePage() {
   const [showChat, setShowChat] = useState(false)
   const [chatId, setChatId] = useState<string | null>(null)
   const [currentUserId, setCurrentUserId] = useState<string | null>(null)
+  const [currentUserName, setCurrentUserName] = useState<string>('')
 
   const [showReviewForm, setShowReviewForm] = useState(false)
   const { showSuccess, showError, showInfo } = useNotification()
@@ -77,13 +79,17 @@ export default function ProfessionalProfilePage() {
     rating: 5,
     comment: '',
     clientName: '',
-    clientEmail: '',
     serviceDescription: ''
   })
 
   useEffect(() => {
     const userId = localStorage.getItem('userId')
+    const userName = localStorage.getItem('userName')
     setCurrentUserId(userId)
+    if (userName) {
+      setCurrentUserName(userName)
+      setReviewForm(prev => ({ ...prev, clientName: userName }))
+    }
   }, [])
 
   const loadProfessionalData = useCallback(async () => {
@@ -189,6 +195,11 @@ export default function ProfessionalProfilePage() {
       return
     }
 
+    if (!currentUserId) {
+      showError('Debes iniciar sesión para dejar una reseña')
+      return
+    }
+
     try {
       setSubmittingReview(true)
 
@@ -197,7 +208,10 @@ export default function ProfessionalProfilePage() {
         headers: {
           'Content-Type': 'application/json'
         },
-        body: JSON.stringify(reviewForm)
+        body: JSON.stringify({
+          ...reviewForm,
+          userId: currentUserId
+        })
       })
 
       if (response.ok) {
@@ -210,8 +224,7 @@ export default function ProfessionalProfilePage() {
         setReviewForm({
           rating: 5,
           comment: '',
-          clientName: '',
-          clientEmail: '',
+          clientName: currentUserName,
           serviceDescription: ''
         })
 
@@ -282,12 +295,27 @@ export default function ProfessionalProfilePage() {
             <div className="bg-white rounded-lg shadow-sm p-6 sticky top-8">
 
               {/* Profile Header */}
-              <div className="text-center mb-6">
-                <div className="w-24 h-24 rounded-full bg-blue-100 flex items-center justify-center text-blue-600 font-bold text-3xl mx-auto mb-4">
+              <div className="text-center mb-6 relative">
+                <div className="w-24 h-24 rounded-full bg-blue-100 flex items-center justify-center text-blue-600 font-bold text-3xl mx-auto mb-4 relative">
                   {professional.name.charAt(0).toUpperCase()}
+
+                  {/* Availability Badge */}
+                  <div className={`absolute -top-2 -right-2 px-2 py-1 rounded-full text-xs font-medium border shadow-sm ${professional.settings?.availabilityStatus === 'available' || !professional.settings?.availabilityStatus ? 'bg-green-100 text-green-700 border-green-200' :
+                    professional.settings?.availabilityStatus === 'busy' ? 'bg-orange-100 text-orange-700 border-orange-200' :
+                      'bg-red-100 text-red-700 border-red-200'
+                    }`}>
+                    {professional.settings?.availabilityStatus === 'available' || !professional.settings?.availabilityStatus ? 'Disponible' :
+                      professional.settings?.availabilityStatus === 'busy' ? 'Ocupado' : 'No disponible'}
+                  </div>
                 </div>
                 <h1 className="text-2xl font-bold text-gray-900">{professional.name}</h1>
-                <p className="text-blue-600 font-medium">{professional.categories}</p>
+                <div className="flex flex-wrap justify-center gap-2 mb-2">
+                  {professional.categories.split(', ').map((cat, index) => (
+                    <span key={index} className="bg-blue-50 text-blue-700 px-3 py-1 rounded-full font-medium border border-blue-100">
+                      {cat}
+                    </span>
+                  ))}
+                </div>
 
                 <div className="flex items-center justify-center mt-2 space-x-2">
                   {professional.verified && (
@@ -329,34 +357,51 @@ export default function ProfessionalProfilePage() {
 
               {/* Contact Buttons */}
               <div className="space-y-3">
-                <a
-                  href={`https://wa.me/54${professional.phone}?text=Hola ${professional.name}, vi tu perfil en FreelancersBB y me interesa contactarte`}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="w-full bg-green-600 text-white px-4 py-3 rounded-lg hover:bg-green-700 transition-colors flex items-center justify-center font-medium"
-                >
-                  <MessageCircle size={20} className="mr-2" />
-                  Contactar por WhatsApp
-                </a>
+                {professional.settings?.availabilityStatus !== 'unavailable' ? (
+                  <>
+                    <a
+                      href={`https://wa.me/54${professional.phone}?text=Hola ${professional.name}, vi tu perfil en FreelancersBB y me interesa contactarte`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="w-full bg-green-600 text-white px-4 py-3 rounded-lg hover:bg-green-700 transition-colors flex items-center justify-center font-medium"
+                    >
+                      <MessageCircle size={20} className="mr-2" />
+                      Contactar por WhatsApp
+                    </a>
 
-                <a
-                  href={`tel:${professional.phone}`}
-                  className="w-full bg-blue-600 text-white px-4 py-3 rounded-lg hover:bg-blue-700 transition-colors flex items-center justify-center font-medium"
-                >
-                  <Phone size={20} className="mr-2" />
-                  Llamar ahora
-                </a>
+                    <a
+                      href={`tel:${professional.phone}`}
+                      className="w-full bg-blue-600 text-white px-4 py-3 rounded-lg hover:bg-blue-700 transition-colors flex items-center justify-center font-medium"
+                    >
+                      <Phone size={20} className="mr-2" />
+                      Llamar ahora
+                    </a>
+
+                    <button
+                      onClick={handleStartChat}
+                      className="w-full border border-gray-300 text-gray-700 px-4 py-3 rounded-lg hover:bg-gray-50 transition-colors flex items-center justify-center font-medium"
+                    >
+                      <MessageCircle size={20} className="mr-2" />
+                      Enviar mensaje
+                    </button>
+                  </>
+                ) : (
+                  <div className="w-full bg-gray-100 text-gray-500 px-4 py-4 rounded-lg text-center border border-gray-200">
+                    <p className="font-medium mb-1">Profesional no disponible</p>
+                    <p className="text-sm">En este momento no está aceptando nuevos trabajos.</p>
+                  </div>
+                )}
 
                 <button
-                  onClick={handleStartChat}
-                  className="w-full border border-gray-300 text-gray-700 px-4 py-3 rounded-lg hover:bg-gray-50 transition-colors flex items-center justify-center font-medium"
-                >
-                  <MessageCircle size={20} className="mr-2" />
-                  Enviar mensaje
-                </button>
-
-                <button
-                  onClick={() => setShowReviewForm(true)}
+                  onClick={() => {
+                    if (currentUserId) {
+                      setShowReviewForm(true)
+                    } else {
+                      showInfo('Debes iniciar sesión para escribir una reseña')
+                      // Opcional: redirigir al login
+                      // window.location.href = '/login'
+                    }
+                  }}
                   className="w-full bg-yellow-500 text-white px-4 py-3 rounded-lg hover:bg-yellow-600 transition-colors flex items-center justify-center font-medium"
                 >
                   <Star size={16} className="mr-2" />
@@ -439,13 +484,32 @@ export default function ProfessionalProfilePage() {
                     <div>
                       <h3 className="text-lg font-semibold text-gray-900 mb-3">Servicios que ofrezco</h3>
                       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                        <div className="border border-gray-200 rounded-lg p-4 hover:border-blue-300 transition-colors">
-                          <h4 className="font-medium text-gray-900 mb-2">{professional.categories}</h4>
-                          <p className="text-sm text-gray-600">Instalaciones, reparaciones y mantenimiento</p>
-                          <div className="mt-2">
-                            <span className="text-lg font-bold text-blue-600">Presupuesto a medida</span>
-                          </div>
-                        </div>
+                        {professional.categories.split(', ').map((category, index) => {
+                          const descriptions: Record<string, string> = {
+                            "Electricidad": "Instalaciones, reparaciones y mantenimiento eléctrico. Seguridad garantizada.",
+                            "Plomería": "Soluciones para fugas, instalaciones y destapes. Servicio rápido.",
+                            "Albañilería": "Construcción, reformas y refacciones. Calidad en cada detalle.",
+                            "Carpintería": "Muebles a medida, reparaciones y restauraciones en madera.",
+                            "Pintura": "Pintura interior y exterior. Acabados prolijos y duraderos.",
+                            "Gas": "Instalaciones, reparaciones y trámites. Gasista matriculado.",
+                            "Jardinería": "Diseño de jardines, poda y mantenimiento de espacios verdes.",
+                            "Limpieza": "Limpieza profunda de hogares y oficinas. Confianza y pulcritud."
+                          }
+
+                          const description = descriptions[category] || "Servicio profesional y garantizado a su medida."
+
+                          return (
+                            <div key={index} className="border border-gray-200 rounded-lg p-4 hover:border-blue-300 transition-colors bg-white shadow-sm">
+                              <h4 className="font-medium text-gray-900 mb-2 text-lg">{category}</h4>
+                              <p className="text-sm text-gray-600 mb-3">{description}</p>
+                              <div className="mt-auto">
+                                <span className="text-sm font-semibold text-blue-600 bg-blue-50 px-3 py-1 rounded-full">
+                                  Presupuesto a medida
+                                </span>
+                              </div>
+                            </div>
+                          )
+                        })}
 
                         {/* Servicio de urgencias - Solo mostrar si el profesional lo habilitó */}
                         {professional.settings?.showEmergencyService && (
@@ -711,23 +775,13 @@ export default function ProfessionalProfilePage() {
             <h3 className="text-lg font-semibold text-gray-900 mb-4">Escribir reseña para {professional.name}</h3>
             <form onSubmit={handleSubmitReview} className="space-y-4">
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">Tu nombre *</label>
+                <label className="block text-sm font-medium text-gray-700 mb-1">Tu nombre</label>
                 <input
                   type="text"
                   required
+                  readOnly
                   value={reviewForm.clientName}
-                  onChange={(e) => setReviewForm(prev => ({ ...prev, clientName: e.target.value }))}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
-                />
-              </div>
-
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">Tu email (opcional)</label>
-                <input
-                  type="email"
-                  value={reviewForm.clientEmail}
-                  onChange={(e) => setReviewForm(prev => ({ ...prev, clientEmail: e.target.value }))}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                  className="w-full px-3 py-2 border border-gray-300 rounded-lg bg-gray-100 text-gray-600 cursor-not-allowed"
                 />
               </div>
 

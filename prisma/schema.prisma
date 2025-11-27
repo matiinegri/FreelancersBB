@@ -25,6 +25,7 @@ model User {
   chats     Chat[]
   messages  Message[]
   payments  Payment[]
+  lastPasswordChange DateTime?
 
   @@map("users")
 }
@@ -45,6 +46,7 @@ model Professional {
   isPremium    Boolean                @default(false)
   premiumUntil DateTime?
   portfolioData String?               // JSON string para portfolio
+  dniPassportUrl String?              // URL del documento de identidad
   createdAt    DateTime               @default(now())
   updatedAt    DateTime               @updatedAt
   contracts    Contract[]
@@ -209,6 +211,14 @@ model ProfessionalSettings {
   writtenGuarantee      Boolean      @default(false)
   materialsIncluded     Boolean      @default(false)
   paymentOnDelivery     Boolean      @default(false)
+
+  // Nuevas configuraciones
+  emailNotifications    Boolean      @default(true)
+  notificationEmail     String?
+  autoReply             Boolean      @default(false)
+  autoReplyMessage      String?
+  profileVisibility     String       @default("public") // public, limited, private
+  availabilityStatus    String       @default("available") // available, busy, unavailable
   
   createdAt            DateTime     @default(now())
   updatedAt            DateTime     @updatedAt

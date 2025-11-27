@@ -5,6 +5,8 @@ import { Search, MapPin, Star, Phone, MessageCircle, Loader2 } from 'lucide-reac
 import Link from 'next/link'
 import { Header } from '@/components/Header'
 import { VerificationBadge } from '@/components/VerificationBadge'
+import { PremiumBadge } from '@/components/PremiumBadge'
+import { ZONES } from '@/lib/constants'
 
 interface Professional {
   id: string
@@ -21,6 +23,7 @@ interface Professional {
   rating: number
   reviewCount: number
   categories: string
+  availabilityStatus?: 'available' | 'busy' | 'unavailable'
 }
 
 export default function ProfessionalsPage() {
@@ -31,7 +34,6 @@ export default function ProfessionalsPage() {
   const [selectedLocation, setSelectedLocation] = useState('')
 
   const categories = ["Albañilería", "Plomería", "Electricidad", "Gas", "Pintura", "Carpintería", "Jardinería", "Limpieza"]
-  const locations = ["centro", "villa-mitre", "palihue", "spurr", "universitario", "barrio-norte", "toda-la-ciudad"]
 
   // Cargar profesionales desde la API
   useEffect(() => {
@@ -41,6 +43,7 @@ export default function ProfessionalsPage() {
         const params = new URLSearchParams()
         if (selectedLocation) params.append('location', selectedLocation)
         if (searchTerm) params.append('search', searchTerm)
+        if (selectedCategory) params.append('category', selectedCategory)
 
         const response = await fetch(`/api/professionals?${params}`)
         if (response.ok) {
@@ -57,12 +60,12 @@ export default function ProfessionalsPage() {
     }
 
     loadProfessionals()
-  }, [selectedLocation, searchTerm])
+  }, [selectedLocation, searchTerm, selectedCategory])
 
   const filteredProfessionals = professionals.filter(prof => {
     const matchesSearch = prof.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
       prof.description.toLowerCase().includes(searchTerm.toLowerCase())
-    const matchesCategory = !selectedCategory || prof.categories === selectedCategory
+    const matchesCategory = !selectedCategory || prof.categories.includes(selectedCategory)
     const matchesLocation = !selectedLocation || prof.location === selectedLocation
 
     return matchesSearch && matchesCategory && matchesLocation
@@ -106,13 +109,9 @@ export default function ProfessionalsPage() {
               onChange={(e) => setSelectedLocation(e.target.value)}
             >
               <option value="">Todas las zonas</option>
-              <option value="centro">Centro</option>
-              <option value="villa-mitre">Villa Mitre</option>
-              <option value="palihue">Palihue</option>
-              <option value="spurr">Spurr</option>
-              <option value="universitario">Universitario</option>
-              <option value="barrio-norte">Barrio Norte</option>
-              <option value="toda-la-ciudad">Toda la ciudad</option>
+              {ZONES.map((zone) => (
+                <option key={zone} value={zone}>{zone}</option>
+              ))}
             </select>
 
             <button className="bg-blue-600 text-white px-6 py-2 rounded-lg hover:bg-blue-700 transition-colors">
@@ -131,22 +130,45 @@ export default function ProfessionalsPage() {
           <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-6">
             {filteredProfessionals.map(professional => (
               <div key={professional.id} className="bg-white rounded-lg shadow-sm hover:shadow-md transition-shadow p-6">
-                <div className="flex items-center mb-4">
-                  <div className="w-16 h-16 rounded-full bg-blue-100 flex items-center justify-center text-blue-600 font-bold text-xl mr-4">
+                <div className="flex items-center mb-4 relative">
+                  <div className={`w-16 h-16 rounded-full flex items-center justify-center font-bold text-xl mr-4 ${professional.isPremium
+                    ? 'bg-yellow-50 text-yellow-600 border-2 border-yellow-400'
+                    : 'bg-blue-100 text-blue-600'
+                    }`}>
                     {professional.name.charAt(0).toUpperCase()}
                   </div>
+
+                  {/* Availability Badge */}
+                  <div className={`absolute top-0 right-0 px-2 py-1 rounded-full text-xs font-medium border ${professional.availabilityStatus === 'available' ? 'bg-green-100 text-green-700 border-green-200' :
+                    professional.availabilityStatus === 'busy' ? 'bg-orange-100 text-orange-700 border-orange-200' :
+                      'bg-red-100 text-red-700 border-red-200'
+                    }`}>
+                    {professional.availabilityStatus === 'available' ? 'Disponible' :
+                      professional.availabilityStatus === 'busy' ? 'Ocupado' : 'No disponible'}
+                  </div>
+
                   <div>
                     <div className="flex items-center">
                       <Link href={`/profesional/${professional.id}`} className="text-lg font-semibold text-gray-900 hover:text-blue-600 transition-colors">
                         {professional.name}
                       </Link>
-                      {professional.verified && (
+                      {professional.isPremium ? (
+                        <div className="ml-2">
+                          <PremiumBadge size={18} />
+                        </div>
+                      ) : professional.verified && (
                         <div className="ml-2">
                           <VerificationBadge size={18} />
                         </div>
                       )}
                     </div>
-                    <p className="text-blue-600 font-medium">{professional.categories}</p>
+                    <div className="flex flex-wrap gap-1 mb-1">
+                      {professional.categories.split(', ').map((cat, index) => (
+                        <span key={index} className="bg-blue-50 text-blue-700 text-xs px-2 py-0.5 rounded-full font-medium border border-blue-100">
+                          {cat}
+                        </span>
+                      ))}
+                    </div>
                     <div className="flex items-center text-sm text-gray-500">
                       <MapPin size={14} className="mr-1" />
                       {professional.location}
@@ -175,15 +197,25 @@ export default function ProfessionalsPage() {
                   >
                     Ver perfil
                   </Link>
-                  <a
-                    href={`https://wa.me/54${professional.phone}?text=Hola, vi tu perfil en FreelancersBB y me interesa contactarte`}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="flex-1 bg-green-600 text-white px-4 py-2 rounded-lg hover:bg-green-700 transition-colors flex items-center justify-center"
-                  >
-                    <MessageCircle size={16} className="mr-2" />
-                    WhatsApp
-                  </a>
+                  {professional.availabilityStatus !== 'unavailable' ? (
+                    <a
+                      href={`https://wa.me/54${professional.phone}?text=Hola, vi tu perfil en FreelancersBB y me interesa contactarte`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="flex-1 bg-green-600 text-white px-4 py-2 rounded-lg hover:bg-green-700 transition-colors flex items-center justify-center"
+                    >
+                      <MessageCircle size={16} className="mr-2" />
+                      WhatsApp
+                    </a>
+                  ) : (
+                    <button
+                      disabled
+                      className="flex-1 bg-gray-300 text-gray-500 px-4 py-2 rounded-lg cursor-not-allowed flex items-center justify-center"
+                    >
+                      <MessageCircle size={16} className="mr-2" />
+                      No disponible
+                    </button>
+                  )}
                 </div>
               </div>
             ))}

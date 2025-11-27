@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useState } from 'react'
+import { HelpPanel } from './HelpPanel'
 
 interface Category {
   id: string
@@ -15,6 +16,7 @@ export function CategoriesSection() {
   const [categories, setCategories] = useState<Category[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState(false)
+  const [isHelpPanelOpen, setIsHelpPanelOpen] = useState(false)
 
   useEffect(() => {
     fetch('/api/categories')
@@ -99,12 +101,17 @@ export function CategoriesSection() {
         <div className="text-center mt-8">
           <p className="text-gray-600">
             ¿No encuentras tu especialidad?
-            <a href="/registro-profesional" className="text-blue-600 hover:underline ml-1">
+
+            <button
+              onClick={() => setIsHelpPanelOpen(true)}
+              className="text-blue-600 hover:underline ml-1 font-medium bg-transparent border-none cursor-pointer inline"
+            >
               Contáctanos
-            </a>
+            </button>
           </p>
         </div>
       </div>
+      <HelpPanel isOpen={isHelpPanelOpen} onClose={() => setIsHelpPanelOpen(false)} />
     </section>
   )
 }

@@ -71,7 +71,8 @@ export async function GET(
         freeEstimate: (professional as any).settings.freeEstimate || false,
         writtenGuarantee: (professional as any).settings.writtenGuarantee || false,
         materialsIncluded: (professional as any).settings.materialsIncluded || false,
-        paymentOnDelivery: (professional as any).settings.paymentOnDelivery || false
+        paymentOnDelivery: (professional as any).settings.paymentOnDelivery || false,
+        availabilityStatus: (professional as any).settings.availabilityStatus || 'available'
       } : null
     }
 
@@ -135,7 +136,7 @@ export async function PUT(
       }
     })
 
-    return NextResponse.json({ 
+    return NextResponse.json({
       message: 'Perfil actualizado exitosamente',
       professional: updatedProfessional
     })

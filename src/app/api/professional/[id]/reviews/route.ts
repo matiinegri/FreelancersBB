@@ -37,8 +37,8 @@ export async function GET(
 
     // Calcular estadísticas
     const totalReviews = reviews.length
-    const averageRating = totalReviews > 0 
-      ? reviews.reduce((sum: number, review: any) => sum + review.rating, 0) / totalReviews 
+    const averageRating = totalReviews > 0
+      ? reviews.reduce((sum: number, review: any) => sum + review.rating, 0) / totalReviews
       : 0
 
     const ratingDistribution = {
@@ -76,8 +76,8 @@ export async function POST(
   try {
     const professionalId = params.id
     const body = await request.json()
-    
-    const { rating, comment, clientName, clientEmail, serviceDescription } = body
+
+    const { rating, comment, clientName, serviceDescription, userId } = body
 
     // Validar datos
     if (!rating || rating < 1 || rating > 5) {
@@ -87,10 +87,10 @@ export async function POST(
       )
     }
 
-    if (!clientName || clientName.trim().length < 2) {
+    if (!userId) {
       return NextResponse.json(
-        { error: 'El nombre debe tener al menos 2 caracteres' },
-        { status: 400 }
+        { error: 'Debes iniciar sesión para dejar una reseña' },
+        { status: 401 }
       )
     }
 
@@ -117,20 +117,16 @@ export async function POST(
       categoryId = defaultCategory?.id || 'default'
     }
 
-    // Por ahora, crear un usuario temporal para la reseña (en producción esto debería ser diferente)
-    // Buscar si ya existe un usuario con ese email
-    let reviewer = await prisma.user.findUnique({
-      where: { email: clientEmail || `temp_${Date.now()}@temp.com` }
+    // Buscar el usuario que deja la reseña
+    const reviewer = await prisma.user.findUnique({
+      where: { id: userId }
     })
 
     if (!reviewer) {
-      reviewer = await prisma.user.create({
-        data: {
-          email: clientEmail || `temp_${Date.now()}@temp.com`,
-          name: clientName,
-          role: 'CLIENT'
-        }
-      })
+      return NextResponse.json(
+        { error: 'Usuario no encontrado' },
+        { status: 404 }
+      )
     }
 
     // Crear un contrato temporal para poder crear la reseña

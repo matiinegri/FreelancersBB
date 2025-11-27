@@ -33,19 +33,29 @@ export async function PUT(request: NextRequest) {
       }
 
       const professionalUpdateData: any = {}
-      
+
       if (updateData.description !== undefined) professionalUpdateData.description = updateData.description
       if (updateData.experience !== undefined) professionalUpdateData.experience = updateData.experience
       if (updateData.location !== undefined) professionalUpdateData.location = updateData.location
 
-      
+      // Update categories if provided
+      if (updateData.categories !== undefined && Array.isArray(updateData.categories)) {
+        await tx.professional.update({
+          where: { id: professionalId },
+          data: {
+            categories: {
+              set: updateData.categories.map((id: string) => ({ id }))
+            }
+          }
+        })
+      }
       if (settings) {
         professionalUpdateData.visibility = settings.visibility
         professionalUpdateData.allowDirectContact = settings.allowDirectContact
         professionalUpdateData.showLocation = settings.showLocation
 
       }
-      
+
       if (portfolio !== undefined) {
         professionalUpdateData.portfolio = JSON.stringify(portfolio)
       }

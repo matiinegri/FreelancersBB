@@ -4,6 +4,7 @@ import { useState, useEffect } from 'react'
 import { Upload, CheckCircle, Star, CreditCard } from 'lucide-react'
 import Link from 'next/link'
 import { useNotification } from '@/components/NotificationProvider'
+import { ZONES } from '@/lib/constants'
 
 interface Category {
   id: string
@@ -137,14 +138,22 @@ export default function ProfessionalRegistrationPage() {
   }
 
   const handleCategoryToggle = (categoryId: string) => {
-    const updatedCategories = formData.categories.includes(categoryId)
-      ? formData.categories.filter(id => id !== categoryId)
-      : [...formData.categories, categoryId]
-
-    setFormData({
-      ...formData,
-      categories: updatedCategories
-    })
+    if (formData.categories.includes(categoryId)) {
+      const updatedCategories = formData.categories.filter(id => id !== categoryId)
+      setFormData({
+        ...formData,
+        categories: updatedCategories
+      })
+    } else {
+      if (formData.categories.length >= 3) {
+        showError('Máximo 3 oficios permitidos')
+        return
+      }
+      setFormData({
+        ...formData,
+        categories: [...formData.categories, categoryId]
+      })
+    }
   }
 
   const handleFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -198,6 +207,19 @@ export default function ProfessionalRegistrationPage() {
         }
       }
 
+      if (step === 3) {
+        const newErrors: Record<string, string> = {}
+        if (formData.documents.length === 0) {
+          newErrors.documents = 'Debes subir una foto de tu DNI (frente)'
+          showError('Debes subir una foto de tu DNI (frente)')
+        }
+
+        if (Object.keys(newErrors).length > 0) {
+          setErrors(newErrors)
+          return
+        }
+      }
+
       setStep(step + 1)
     } else {
       // Validaciones finales antes del envío
@@ -225,6 +247,7 @@ export default function ProfessionalRegistrationPage() {
       if (!formData.description.trim()) finalErrors.description = 'Descripción es requerida'
       if (!formData.location.trim()) finalErrors.location = 'Ubicación es requerida'
       if (!formData.plan) finalErrors.plan = 'Debe seleccionar un plan'
+      if (formData.documents.length === 0) finalErrors.documents = 'Falta el documento'
 
       if (Object.keys(finalErrors).length > 0) {
         setErrors(finalErrors)
@@ -237,26 +260,30 @@ export default function ProfessionalRegistrationPage() {
       setIsSubmitting(true)
 
       try {
+        const data = new FormData()
+        data.append('name', formData.name)
+        data.append('email', formData.email)
+        data.append('phone', formData.phone)
+        data.append('password', formData.password)
+        data.append('description', formData.description)
+        data.append('experience', formData.experience.toString())
+        data.append('location', formData.location)
+        data.append('plan', formData.plan)
+
+        // Agregar categorías
+        formData.categories.forEach(cat => data.append('categories', cat))
+
+        // Agregar documento
+        if (formData.documents.length > 0) {
+          data.append('document', formData.documents[0])
+        }
+
         const response = await fetch('/api/register/professional', {
           method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-          },
-          body: JSON.stringify({
-            name: formData.name,
-            email: formData.email,
-            phone: formData.phone,
-            password: formData.password,
-            categories: formData.categories,
-            description: formData.description,
-            experience: formData.experience,
-            location: formData.location,
-
-            plan: formData.plan
-          })
+          body: data
         })
 
-        const data = await response.json()
+        const responseData = await response.json()
 
         if (response.ok) {
           if (formData.plan === 'premium') {
@@ -267,14 +294,14 @@ export default function ProfessionalRegistrationPage() {
             window.location.href = '/'
           }
         } else {
-          if (data.details) {
+          if (responseData.details) {
             const newErrors: Record<string, string> = {}
-            data.details.forEach((detail: any) => {
+            responseData.details.forEach((detail: any) => {
               newErrors[detail.field] = detail.message
             })
             setErrors(newErrors)
           } else {
-            showError(data.error || 'Error en el registro')
+            showError(responseData.error || 'Error en el registro')
           }
         }
       } catch (error) {
@@ -465,13 +492,11 @@ export default function ProfessionalRegistrationPage() {
                   onChange={handleInputChange}
                 >
                   <option value="">Seleccionar zona</option>
-                  <option value="centro">Centro</option>
-                  <option value="villa-mitre">Villa Mitre</option>
-                  <option value="palihue">Palihue</option>
-                  <option value="spurr">Spurr</option>
-                  <option value="universitario">Universitario</option>
-                  <option value="barrio-norte">Barrio Norte</option>
-                  <option value="toda-la-ciudad">Toda la ciudad</option>
+                  {ZONES.map((zone) => (
+                    <option key={zone} value={zone}>
+                      {zone}
+                    </option>
+                  ))}
                 </select>
                 {errors.location && <p className="text-red-500 text-sm mt-1">{errors.location}</p>}
               </div>
@@ -641,6 +666,17 @@ export default function ProfessionalRegistrationPage() {
                 {step === 4 ? 'Completar Registro' : 'Siguiente'}
               </button>
             </div>
+
+            {step === 1 && (
+              <div className="mt-6 text-center">
+                <p className="text-sm text-gray-600">
+                  ¿Ya tienes cuenta?{' '}
+                  <Link href="/login" className="text-blue-600 hover:text-blue-700 font-medium">
+                    Inicia sesión aquí
+                  </Link>
+                </p>
+              </div>
+            )}
           </form>
         </div>
       </div>

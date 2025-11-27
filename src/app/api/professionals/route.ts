@@ -37,6 +37,16 @@ export async function GET(request: NextRequest) {
       ]
     }
 
+    // Filtro por categoría
+    const category = searchParams.get('category')
+    if (category && category !== 'Todas las categorías') {
+      where.categories = {
+        some: {
+          name: category
+        }
+      }
+    }
+
     // Obtener profesionales con sus datos de usuario
     const professionals = await prisma.professional.findMany({
       where,
@@ -48,31 +58,43 @@ export async function GET(request: NextRequest) {
             email: true,
             phone: true
           }
-        }
+        },
+        categories: true,
+        settings: true // Incluir configuraciones
       },
-      orderBy: {
-        createdAt: 'desc'
-      }
+      orderBy: [
+        { isPremium: 'desc' },
+        { createdAt: 'desc' }
+      ]
     })
 
     // Formatear los datos para el frontend
-    const formattedProfessionals = professionals.map((prof: any) => ({
-      id: prof.id,
-      userId: prof.user.id,
-      name: prof.user.name,
-      email: prof.user.email,
-      phone: prof.user.phone,
-      description: prof.description,
-      experience: prof.experience,
-      location: prof.location,
-      hourlyRate: prof.hourlyRate,
-      isPremium: prof.isPremium,
-      verified: prof.verified,
-      rating: 4.5 + Math.random() * 0.4, // Rating aleatorio entre 4.5 y 4.9
-      reviewCount: Math.floor(Math.random() * 50) + 5, // Entre 5 y 55 reseñas
-      // Por ahora asignamos categorías ficticias, después las obtendremos de la BD
-      categories: ['Albañilería', 'Plomería', 'Electricidad'][Math.floor(Math.random() * 3)]
-    }))
+    const formattedProfessionals = professionals
+      .filter((prof: any) => {
+        // Filtrar perfiles privados
+        if (prof.settings?.profileVisibility === 'private') return false
+        return true
+      })
+      .map((prof: any) => ({
+        id: prof.id,
+        userId: prof.user.id,
+        name: prof.user.name,
+        email: prof.user.email,
+        phone: prof.user.phone,
+        description: prof.description,
+        experience: prof.experience,
+        location: prof.location,
+        hourlyRate: prof.hourlyRate,
+        isPremium: prof.isPremium,
+        verified: prof.verified,
+        rating: 4.5 + Math.random() * 0.4, // Rating aleatorio entre 4.5 y 4.9
+        reviewCount: Math.floor(Math.random() * 50) + 5, // Entre 5 y 55 reseñas
+        // Obtener categorías reales de la BD
+        categories: prof.categories.map((cat: any) => cat.name).join(', ') || 'Sin categoría',
+        // Datos de configuración
+        availabilityStatus: prof.settings?.availabilityStatus || 'available',
+        profileVisibility: prof.settings?.profileVisibility || 'public'
+      }))
 
     return NextResponse.json(formattedProfessionals)
 

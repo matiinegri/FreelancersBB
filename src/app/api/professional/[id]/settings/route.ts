@@ -9,20 +9,82 @@ export async function PUT(
     const professionalId = params.id
     const settings = await request.json()
 
-    console.log('Saving settings for professional:', professionalId)
-    console.log('Settings to save:', settings)
+    // Verificar si existe la configuración
+    const existingSettings = await prisma.professionalSettings.findUnique({
+      where: { professionalId }
+    })
 
-    // Por ahora, devolver éxito sin guardar en la base de datos
-    // porque la tabla settings aún no existe en producción
-    
-    return NextResponse.json({ 
+    let updatedSettings
+
+    if (existingSettings) {
+      updatedSettings = await prisma.professionalSettings.update({
+        where: { professionalId },
+        data: {
+          emailNotifications: settings.emailNotifications,
+          notificationEmail: settings.notificationEmail,
+          autoReply: settings.autoReply,
+          autoReplyMessage: settings.autoReplyMessage,
+          profileVisibility: settings.profileVisibility,
+          availabilityStatus: settings.availabilityStatus,
+          // Mantener otros campos existentes si los hay
+        }
+      })
+    } else {
+      updatedSettings = await prisma.professionalSettings.create({
+        data: {
+          professionalId,
+          emailNotifications: settings.emailNotifications,
+          notificationEmail: settings.notificationEmail,
+          autoReply: settings.autoReply,
+          autoReplyMessage: settings.autoReplyMessage,
+          profileVisibility: settings.profileVisibility,
+          availabilityStatus: settings.availabilityStatus,
+        }
+      })
+    }
+
+    return NextResponse.json({
       success: true,
       message: 'Configuraciones guardadas exitosamente',
-      settings: settings
+      settings: updatedSettings
     })
 
   } catch (error) {
     console.error('Error saving professional settings:', error)
+    return NextResponse.json(
+      { error: 'Error interno del servidor' },
+      { status: 500 }
+    )
+  }
+}
+
+export async function GET(
+  request: Request,
+  { params }: { params: { id: string } }
+) {
+  try {
+    const professionalId = params.id
+
+    const settings = await prisma.professionalSettings.findUnique({
+      where: { professionalId }
+    })
+
+    if (!settings) {
+      // Retornar valores por defecto si no existe configuración
+      return NextResponse.json({
+        emailNotifications: true,
+        notificationEmail: '',
+        autoReply: false,
+        autoReplyMessage: '',
+        profileVisibility: 'public',
+        availabilityStatus: 'available'
+      })
+    }
+
+    return NextResponse.json(settings)
+
+  } catch (error) {
+    console.error('Error fetching professional settings:', error)
     return NextResponse.json(
       { error: 'Error interno del servidor' },
       { status: 500 }

@@ -2,7 +2,9 @@
 
 import { useState, useEffect } from 'react'
 import { Input } from '@/components/ui/Input'
+import { CheckCircle } from 'lucide-react'
 import { useNotification } from '@/components/NotificationProvider'
+import { ZONES } from '@/lib/constants'
 
 interface BasicInfo {
   name: string
@@ -11,7 +13,7 @@ interface BasicInfo {
   description: string
   location: string
   experience: number
-  categories: string[]
+  categories: string[] // Now stores IDs
 }
 
 interface PortfolioItem {
@@ -57,11 +59,17 @@ export default function EditarPerfil() {
       return
     }
 
-    loadProfileData()
-    loadCategories()
+    const initData = async () => {
+      const cats = await loadCategories()
+      if (cats) {
+        await loadProfileData(cats)
+      }
+    }
+
+    initData()
   }, [])
 
-  const loadProfileData = async () => {
+  const loadProfileData = async (availableCategories: any[]) => {
     try {
       setLoading(true)
       const userId = localStorage.getItem('userId')
@@ -83,6 +91,14 @@ export default function EditarPerfil() {
           const response = await fetch(`/api/professional/${profId}`)
           if (response.ok) {
             const data = await response.json()
+
+            // Map category names to IDs
+            const categoryNames = data.categories ? data.categories.split(',').map((s: string) => s.trim()) : []
+            const categoryIds = categoryNames.map((name: string) => {
+              const cat = availableCategories.find(c => c.name === name)
+              return cat ? cat.id : null
+            }).filter((id: string | null) => id !== null)
+
             setBasicInfo({
               name: data.name || '',
               email: data.email || '',
@@ -90,7 +106,7 @@ export default function EditarPerfil() {
               description: data.description || '',
               location: data.location || '',
               experience: data.experience || 0,
-              categories: data.categories?.split(',') || []
+              categories: categoryIds
             })
 
             // Cargar portfolio desde la base de datos
@@ -131,12 +147,14 @@ export default function EditarPerfil() {
       if (response.ok) {
         const data = await response.json()
         setCategories(data)
+        return data
       } else {
         throw new Error('Failed to fetch categories')
       }
     } catch (error) {
       console.error('Error loading categories:', error)
       setCategories([])
+      return []
     }
   }
 
@@ -158,7 +176,9 @@ export default function EditarPerfil() {
         body: JSON.stringify({
           userId: userId,
           professionalId: professionalId,
-          ...basicInfo
+          ...basicInfo,
+          // Send categories as array of IDs
+          categories: basicInfo.categories
         })
       })
 
@@ -300,8 +320,8 @@ export default function EditarPerfil() {
               <button
                 onClick={() => setActiveTab('basico')}
                 className={`py-4 px-1 border-b-2 font-medium text-sm ${activeTab === 'basico'
-                    ? 'border-blue-500 text-blue-600'
-                    : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'
+                  ? 'border-blue-500 text-blue-600'
+                  : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'
                   }`}
               >
                 Información Básica
@@ -309,8 +329,8 @@ export default function EditarPerfil() {
               <button
                 onClick={() => setActiveTab('portfolio')}
                 className={`py-4 px-1 border-b-2 font-medium text-sm ${activeTab === 'portfolio'
-                    ? 'border-blue-500 text-blue-600'
-                    : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'
+                  ? 'border-blue-500 text-blue-600'
+                  : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'
                   }`}
               >
                 Portfolio
@@ -360,12 +380,18 @@ export default function EditarPerfil() {
                     <label className="block text-sm font-medium text-gray-700 mb-2">
                       Ubicación
                     </label>
-                    <Input
-                      type="text"
+                    <select
                       value={basicInfo.location}
                       onChange={(e) => setBasicInfo({ ...basicInfo, location: e.target.value })}
-                      placeholder="Bahía Blanca, Buenos Aires"
-                    />
+                      className="block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500"
+                    >
+                      <option value="">Seleccionar zona</option>
+                      {ZONES.map((zone) => (
+                        <option key={zone} value={zone}>
+                          {zone}
+                        </option>
+                      ))}
+                    </select>
                   </div>
 
                   <div>
@@ -400,29 +426,47 @@ export default function EditarPerfil() {
                   </label>
                   <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
                     {categories.map((category) => (
-                      <label key={category.id} className="flex items-center">
-                        <input
-                          type="checkbox"
-                          checked={basicInfo.categories.includes(category.name)}
-                          onChange={(e) => {
-                            if (e.target.checked) {
-                              setBasicInfo({
-                                ...basicInfo,
-                                categories: [...basicInfo.categories, category.name]
-                              })
-                            } else {
-                              setBasicInfo({
-                                ...basicInfo,
-                                categories: basicInfo.categories.filter(cat => cat !== category.name)
-                              })
+                      <label
+                        key={category.id}
+                        className={`relative flex flex-col items-center p-3 border rounded-lg cursor-pointer transition-colors ${basicInfo.categories.includes(category.id)
+                            ? 'border-blue-500 bg-blue-50'
+                            : 'border-gray-200 hover:border-gray-300'
+                          }`}
+                        onClick={(e) => {
+                          e.preventDefault()
+                          const isSelected = basicInfo.categories.includes(category.id)
+
+                          if (isSelected) {
+                            setBasicInfo({
+                              ...basicInfo,
+                              categories: basicInfo.categories.filter(id => id !== category.id)
+                            })
+                          } else {
+                            if (basicInfo.categories.length >= 3) {
+                              showError('Máximo 3 oficios permitidos')
+                              return
                             }
-                          }}
-                          className="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded"
-                        />
-                        <span className="ml-2 text-sm text-gray-700">{category.name}</span>
+                            setBasicInfo({
+                              ...basicInfo,
+                              categories: [...basicInfo.categories, category.id]
+                            })
+                          }
+                        }}
+                      >
+                        <div className="flex items-center justify-center w-full">
+                          <span className="text-xl mr-2">{category.icon}</span>
+                          <span className="text-sm font-medium text-gray-900">{category.name}</span>
+                        </div>
+                        {basicInfo.categories.includes(category.id) && (
+                          <CheckCircle className="absolute top-1 right-1 text-blue-500" size={14} />
+                        )}
                       </label>
                     ))}
                   </div>
+                  <p className="mt-2 text-sm text-gray-500">
+                    Selecciona hasta 3 oficios. ({basicInfo.categories.length}/3)
+                  </p>
+
                 </div>
 
                 <div className="flex justify-end">
@@ -472,8 +516,8 @@ export default function EditarPerfil() {
                       onClick={() => setShowAddWorkModal(true)}
                       disabled={!isPremium && portfolio.length >= 3}
                       className={`px-6 py-2 border rounded-md ${!isPremium && portfolio.length >= 3
-                          ? 'bg-gray-100 text-gray-400 cursor-not-allowed border-gray-200'
-                          : 'border-gray-300 hover:bg-gray-50 text-gray-700'
+                        ? 'bg-gray-100 text-gray-400 cursor-not-allowed border-gray-200'
+                        : 'border-gray-300 hover:bg-gray-50 text-gray-700'
                         }`}
                     >
                       Agregar Trabajo
@@ -589,6 +633,6 @@ export default function EditarPerfil() {
           </button>
         </div>
       </div>
-    </div>
+    </div >
   )
 }

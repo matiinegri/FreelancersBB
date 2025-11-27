@@ -17,6 +17,7 @@ interface Professional {
     userId: string
     verified: boolean
     createdAt: string
+    dniPassportUrl?: string
     user: {
         name: string
         email: string
@@ -191,6 +192,7 @@ export default function AdminDashboard() {
                                     <tr>
                                         <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Profesional</th>
                                         <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Contacto</th>
+                                        <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Documento</th>
                                         <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Fecha Registro</th>
                                         <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">Acciones</th>
                                     </tr>
@@ -212,6 +214,20 @@ export default function AdminDashboard() {
                                             <td className="px-6 py-4 whitespace-nowrap">
                                                 <div className="text-sm text-gray-900">{pro.user.email}</div>
                                                 <div className="text-sm text-gray-500">{pro.user.phone}</div>
+                                            </td>
+                                            <td className="px-6 py-4 whitespace-nowrap">
+                                                {pro.dniPassportUrl ? (
+                                                    <a
+                                                        href={pro.dniPassportUrl}
+                                                        target="_blank"
+                                                        rel="noopener noreferrer"
+                                                        className="text-blue-600 hover:text-blue-900 underline text-sm"
+                                                    >
+                                                        Ver DNI
+                                                    </a>
+                                                ) : (
+                                                    <span className="text-gray-400 text-sm">No adjunto</span>
+                                                )}
                                             </td>
                                             <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                                                 {new Date(pro.createdAt).toLocaleDateString()}
