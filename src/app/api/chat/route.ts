@@ -36,6 +36,20 @@ export async function GET(request: NextRequest) {
             return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
         }
 
+        if (chat) {
+            // Mark messages as read where the sender is NOT the current user
+            await prisma.message.updateMany({
+                where: {
+                    chatId: chatId,
+                    senderId: { not: userId },
+                    read: false
+                },
+                data: {
+                    read: true
+                }
+            })
+        }
+
         return NextResponse.json(chat)
     }
 

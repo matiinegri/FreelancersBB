@@ -62,7 +62,7 @@ export default function HomePage() {
         <div className="max-w-4xl mx-auto text-center px-4">
           <h3 className="text-3xl font-bold text-white mb-6">¿Eres un profesional de servicios técnicos?</h3>
           <p className="text-xl text-blue-100 mb-8">
-            Únete a nuestra plataforma y aumenta tu visibilidad en Bahía Blanca. 
+            Únete a nuestra plataforma y aumenta tu visibilidad en Bahía Blanca.
             Conecta con clientes que necesitan tus servicios.
           </p>
           <Link href="/registro-profesional" className="bg-white text-blue-600 px-8 py-4 rounded-lg text-lg font-semibold hover:bg-gray-100 transition-colors">
@@ -101,8 +101,12 @@ export default function HomePage() {
               <p className="text-gray-400">info@freelancersbb.com</p>
             </div>
           </div>
-          <div className="border-t border-gray-800 mt-8 pt-8 text-center text-gray-400">
+          <div className="border-t border-gray-800 mt-8 pt-8 text-center text-gray-400 flex flex-col md:flex-row justify-between items-center">
             <p>&copy; 2025 FreelancersBB. Todos los derechos reservados.</p>
+            <div className="flex space-x-6 mt-4 md:mt-0">
+              <Link href="/terminos" className="hover:text-white transition-colors">Términos y Condiciones</Link>
+              <Link href="/privacidad" className="hover:text-white transition-colors">Política de Privacidad</Link>
+            </div>
           </div>
         </div>
       </footer>

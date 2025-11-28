@@ -10,6 +10,21 @@ export const metadata: Metadata = {
   title: 'FreelancersBB - Servicios Técnicos en Bahía Blanca',
   description: 'Plataforma de freelancers para servicios técnicos en Bahía Blanca: albañiles, plomeros, electricistas, gasistas y más.',
   keywords: 'freelancers, bahía blanca, albañiles, plomeros, electricistas, gasistas, servicios técnicos',
+  openGraph: {
+    title: 'FreelancersBB - Encuentra Profesionales en Bahía Blanca',
+    description: 'La mejor plataforma para encontrar servicios técnicos de confianza en tu ciudad.',
+    url: 'https://freelancersbb.com',
+    siteName: 'FreelancersBB',
+    locale: 'es_AR',
+    type: 'website',
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'FreelancersBB - Servicios Técnicos',
+    description: 'Encuentra albañiles, plomeros y más en Bahía Blanca.',
+  },
+  viewport: 'width=device-width, initial-scale=1',
+  robots: 'index, follow',
 }
 
 export default function RootLayout({

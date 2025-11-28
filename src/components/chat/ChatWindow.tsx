@@ -1,7 +1,7 @@
 'use client'
 
 import { useState, useEffect, useRef } from 'react'
-import { Send, X, MessageCircle } from 'lucide-react'
+import { Send, X, MessageCircle, Check, CheckCheck, Loader2 } from 'lucide-react'
 import { formatDateForSeparator, formatTime } from '@/lib/dateUtils'
 
 interface Message {
@@ -9,6 +9,8 @@ interface Message {
     content: string
     senderId: string
     createdAt: string
+    read?: boolean
+    status?: 'sending' | 'sent' | 'error'
 }
 
 interface ChatWindowProps {
@@ -54,7 +56,20 @@ export function ChatWindow({ chatId, professionalId, currentUserId, onClose }: C
         e.preventDefault()
         if (!newMessage.trim()) return
 
-        setIsLoading(true)
+        const tempId = Date.now().toString()
+        const messageToSend: Message = {
+            id: tempId,
+            content: newMessage,
+            senderId: currentUserId,
+            createdAt: new Date().toISOString(),
+            read: false,
+            status: 'sending'
+        }
+
+        // Optimistic update
+        setMessages(prev => [...prev, messageToSend])
+        setNewMessage('')
+
         try {
             const response = await fetch('/api/chat', {
                 method: 'POST',
@@ -64,18 +79,27 @@ export function ChatWindow({ chatId, professionalId, currentUserId, onClose }: C
                 },
                 body: JSON.stringify({
                     chatId,
-                    content: newMessage
+                    content: messageToSend.content
                 })
             })
 
             if (response.ok) {
-                setNewMessage('')
-                fetchMessages()
+                const savedMessage = await response.json()
+                // Replace temp message with real one
+                setMessages(prev => prev.map(msg =>
+                    msg.id === tempId ? { ...savedMessage, status: 'sent' } : msg
+                ))
+            } else {
+                // Mark as error
+                setMessages(prev => prev.map(msg =>
+                    msg.id === tempId ? { ...msg, status: 'error' } : msg
+                ))
             }
         } catch (error) {
             console.error('Error sending message:', error)
-        } finally {
-            setIsLoading(false)
+            setMessages(prev => prev.map(msg =>
+                msg.id === tempId ? { ...msg, status: 'error' } : msg
+            ))
         }
     }
 
@@ -117,15 +141,30 @@ export function ChatWindow({ chatId, professionalId, currentUserId, onClose }: C
                                     className={`flex ${isMe ? 'justify-end' : 'justify-start'}`}
                                 >
                                     <div
-                                        className={`max-w-[85%] p-3 shadow-sm ${isMe
+                                        className={`max-w-[85%] p-3 shadow-sm relative ${isMe
                                             ? 'bg-blue-600 text-white rounded-2xl rounded-br-sm'
                                             : 'bg-white text-gray-800 rounded-2xl rounded-bl-sm border border-gray-100'
                                             }`}
                                     >
                                         <p className="text-sm leading-relaxed">{msg.content}</p>
-                                        <span className={`text-[10px] mt-1 block text-right ${isMe ? 'text-blue-100' : 'text-gray-400'}`}>
-                                            {formatTime(msg.createdAt)}
-                                        </span>
+                                        <div className={`flex items-center justify-end space-x-1 mt-1 ${isMe ? 'text-blue-100' : 'text-gray-400'}`}>
+                                            <span className="text-[10px]">
+                                                {formatTime(msg.createdAt)}
+                                            </span>
+                                            {isMe && (
+                                                <span>
+                                                    {msg.status === 'sending' ? (
+                                                        <Loader2 size={12} className="animate-spin" />
+                                                    ) : msg.status === 'error' ? (
+                                                        <span className="text-red-300 font-bold">!</span>
+                                                    ) : msg.read ? (
+                                                        <CheckCheck size={14} className="text-blue-200" />
+                                                    ) : (
+                                                        <Check size={14} className="text-blue-200" />
+                                                    )}
+                                                </span>
+                                            )}
+                                        </div>
                                     </div>
                                 </div>
                             )

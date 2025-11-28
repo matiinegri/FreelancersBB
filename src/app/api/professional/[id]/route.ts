@@ -35,9 +35,9 @@ export async function GET(
       })
     }
 
-    if (!professional) {
+    if (!professional || !(professional.user as any).active) {
       return NextResponse.json(
-        { error: 'Profesional no encontrado' },
+        { error: 'Profesional no encontrado o suspendido' },
         { status: 404 }
       )
     }

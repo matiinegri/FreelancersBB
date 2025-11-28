@@ -9,7 +9,9 @@ export async function GET(request: NextRequest) {
 
     // Construir el filtro where dinámicamente
     const where: any = {
-      // Por ahora mostramos todos los profesionales, después agregamos verificación
+      user: {
+        active: true
+      }
     }
 
     // Filtro por ubicación
