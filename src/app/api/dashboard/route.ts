@@ -158,7 +158,7 @@ export async function PUT(request: NextRequest) {
         isPremium: result.professional.isPremium,
         verified: result.professional.verified,
         // Necesitamos obtener las categorías actualizadas para devolverlas
-        categories: (await tx.professional.findUnique({
+        categories: (await prisma.professional.findUnique({
           where: { id: result.professional.id },
           select: { categories: true }
         }))?.categories.map((c: any) => c.name).join(', ') || 'Sin categoría'
