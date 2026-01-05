@@ -2,8 +2,8 @@ import { NextRequest, NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
 import bcrypt from 'bcryptjs'
 import { z } from 'zod'
-import { writeFile, mkdir } from 'fs/promises'
-import path from 'path'
+import { saveFile } from '@/lib/storage'
+
 
 const professionalRegistrationSchema = z.object({
   // Información personal
@@ -54,19 +54,8 @@ export async function POST(request: NextRequest) {
     let documentUrl = null
     if (documentFile) {
       try {
-        const buffer = Buffer.from(await documentFile.arrayBuffer())
-        const filename = `${Date.now()}_${documentFile.name.replace(/\s/g, '_')}`
-        const uploadDir = path.join(process.cwd(), 'public/uploads/documents')
+        documentUrl = await saveFile(documentFile, 'documents')
 
-        // Ensure directory exists
-        try {
-          await mkdir(uploadDir, { recursive: true })
-        } catch (e) {
-          // Ignore if exists
-        }
-
-        await writeFile(path.join(uploadDir, filename), buffer)
-        documentUrl = `/uploads/documents/${filename}`
       } catch (error) {
         console.error('Error uploading file:', error)
         // Continue without file? Or fail? Requirement says mandatory.
