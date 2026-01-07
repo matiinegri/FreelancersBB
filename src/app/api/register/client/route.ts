@@ -89,12 +89,18 @@ export async function POST(request: Request) {
 
     return NextResponse.json(
       {
-        error: 'Error interno del servidor',
+        error: 'Error interno del servidor al registrar cliente',
+        // En producción no queremos mostrar detalles técnicos del error al usuario, pero sí loguearlo
         details: process.env.NODE_ENV === 'development' ? (error instanceof Error ? error.message : 'Unknown error') : undefined
       },
       { status: 500 }
     )
   } finally {
-    await prisma.$disconnect()
+    // Asegurar que la conexión se cierra, aunque con Serverless/Edge esto es manejado diferente, es buena práctica
+    try {
+      await prisma.$disconnect()
+    } catch (e) {
+      // Ignorar error al desconectar
+    }
   }
 }
