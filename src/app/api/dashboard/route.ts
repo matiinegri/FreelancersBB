@@ -69,28 +69,11 @@ export async function GET(request: NextRequest) {
       return NextResponse.json(formattedProfessional)
 
     } catch (dbError) {
-      // Si falla la base de datos, devolver datos de prueba
-
-
-
-      const mockProfessional = {
-        id: `prof_${Date.now()}`,
-        userId: userId,
-        name: 'Profesional de Prueba',
-        email: 'test@example.com',
-        phone: '2291234567',
-        description: 'Descripción de prueba',
-        experience: 5,
-        location: 'Bahía Blanca',
-        hourlyRate: 25000,
-        isPremium: false,
-        verified: true,
-        categories: "Electricidad"
-      }
-
-
-
-      return NextResponse.json(mockProfessional)
+      console.error('Database error:', dbError)
+      return NextResponse.json(
+        { error: 'Error al obtener datos del profesional' },
+        { status: 500 }
+      )
     }
 
   } catch (error) {
@@ -170,28 +153,10 @@ export async function PUT(request: NextRequest) {
 
     } catch (dbError) {
       console.error('Error updating professional in database:', dbError)
-
-      // Fallback: simular actualización exitosa
-      const { name, email, phone, description, experience, location, hourlyRate } = updateData
-
-      const mockUpdatedProfessional = {
-        id: `prof-${userId}`,
-        userId: userId,
-        name: name || 'Usuario Test',
-        email: email || 'test@example.com',
-        phone: phone || '2291234567',
-        description: description || 'Descripción actualizada',
-        experience: experience || 5,
-        location: location || 'Bahía Blanca',
-        hourlyRate: hourlyRate || 25000,
-        isPremium: false,
-        verified: true,
-        categories: "Configuración actualizada"
-      }
-
-
-
-      return NextResponse.json(mockUpdatedProfessional)
+      return NextResponse.json(
+        { error: 'Error al actualizar el perfil' },
+        { status: 500 }
+      )
     }
 
   } catch (error) {

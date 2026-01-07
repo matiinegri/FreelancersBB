@@ -89,8 +89,8 @@ export async function GET(request: NextRequest) {
         hourlyRate: prof.hourlyRate,
         isPremium: prof.isPremium,
         verified: prof.verified,
-        rating: 4.5 + Math.random() * 0.4, // Rating aleatorio entre 4.5 y 4.9
-        reviewCount: Math.floor(Math.random() * 50) + 5, // Entre 5 y 55 reseñas
+        rating: prof.rating || 0,
+        reviewCount: prof.reviewCount || 0,
         // Obtener categorías reales de la BD
         categories: prof.categories.map((cat: any) => cat.name).join(', ') || 'Sin categoría',
         // Datos de configuración

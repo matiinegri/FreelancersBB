@@ -1,7 +1,7 @@
 'use client'
 
 import { useState, useEffect } from 'react'
-import { User, Settings, BarChart3, Eye, Phone, MessageCircle, Edit, Save, X, Briefcase, Clock, MapPin, DollarSign, Check, Crown } from 'lucide-react'
+import { User, Settings, BarChart3, Eye, Phone, MessageCircle, Edit, Save, X, Briefcase, Clock, MapPin, DollarSign, Check, Crown, Star } from 'lucide-react'
 import Link from 'next/link'
 import { Header } from '@/components/Header'
 import { useNotification } from '@/components/NotificationProvider'
@@ -19,6 +19,9 @@ interface Professional {
   isPremium: boolean
   verified: boolean
   categories: string
+  totalJobs?: number
+  rating?: number
+  reviewCount?: number
 }
 
 interface ServiceRequest {
@@ -279,7 +282,7 @@ export default function DashboardPage() {
                       <Eye className="text-blue-600 mr-3" size={24} />
                       <div>
                         <p className="text-sm font-medium text-gray-600">Visualizaciones</p>
-                        <p className="text-2xl font-bold text-gray-900">127</p>
+                        <p className="text-2xl font-bold text-gray-900">{professional.totalJobs || 0}</p>
                       </div>
                     </div>
                   </div>
@@ -288,16 +291,16 @@ export default function DashboardPage() {
                       <Phone className="text-green-600 mr-3" size={24} />
                       <div>
                         <p className="text-sm font-medium text-gray-600">Contactos</p>
-                        <p className="text-2xl font-bold text-gray-900">23</p>
+                        <p className="text-2xl font-bold text-gray-900">{professional.reviewCount || 0}</p>
                       </div>
                     </div>
                   </div>
                   <div className="bg-white rounded-lg shadow-sm p-6">
                     <div className="flex items-center">
-                      <MessageCircle className="text-orange-600 mr-3" size={24} />
+                      <Star className="text-orange-600 mr-3" size={24} />
                       <div>
-                        <p className="text-sm font-medium text-gray-600">Mensajes</p>
-                        <p className="text-2xl font-bold text-gray-900">12</p>
+                        <p className="text-sm font-medium text-gray-600">Calificación</p>
+                        <p className="text-2xl font-bold text-gray-900">{professional.rating ? professional.rating.toFixed(1) : 0}</p>
                       </div>
                     </div>
                   </div>

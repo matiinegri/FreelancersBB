@@ -4,19 +4,19 @@ import { prisma } from '@/lib/prisma'
 export async function GET() {
   try {
 
-    
+
     // Obtener categorías de la base de datos
     const categories = await prisma.category.findMany({
       where: { active: true },
       orderBy: { name: 'asc' }
     })
-    
 
-    
+
+
     return NextResponse.json(categories)
   } catch (error) {
     console.error('Error fetching categories:', error)
-    
+
     // Fallback: devolver categorías estáticas si la BD falla
     const fallbackCategories = [
       {
@@ -66,9 +66,25 @@ export async function GET() {
         icon: '🎨',
         active: true,
         createdAt: new Date().toISOString()
+      },
+      {
+        id: 'jardineria',
+        name: 'Jardinería',
+        description: 'Mantenimiento de jardines y espacios verdes',
+        icon: '🌿',
+        active: true,
+        createdAt: new Date().toISOString()
+      },
+      {
+        id: 'limpieza',
+        name: 'Limpieza',
+        description: 'Limpieza residencial y comercial',
+        icon: '🧹',
+        active: true,
+        createdAt: new Date().toISOString()
       }
     ]
-    
+
     return NextResponse.json(fallbackCategories)
   } finally {
     await prisma.$disconnect()
