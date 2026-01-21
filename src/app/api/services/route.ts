@@ -21,10 +21,10 @@ const serviceRequestSchema = z.object({
 export async function POST(request: NextRequest) {
   try {
     const body = await request.json()
-    
+
     // Obtener userId del body (puede ser null para solicitudes anónimas)
     const userId = body.userId
-    
+
     console.log('Service request - userId:', userId)
     console.log('Service request - body:', body)
 
@@ -36,7 +36,7 @@ export async function POST(request: NextRequest) {
       console.error('Validation error:', validationError)
       if (validationError instanceof z.ZodError) {
         return NextResponse.json(
-          { 
+          {
             error: 'Datos invalidos',
             details: validationError.errors.map(err => ({
               field: err.path.join('.'),
@@ -50,7 +50,7 @@ export async function POST(request: NextRequest) {
 
     try {
       let user = null
-      
+
       // Si hay userId, verificar que el usuario existe
       if (userId) {
         user = await prisma.user.findUnique({
@@ -81,7 +81,7 @@ export async function POST(request: NextRequest) {
       if (!userId) {
         // Extraer datos del cliente del body
         const { clientName, clientEmail, clientPhone } = body
-        
+
         if (!clientName || !clientEmail || !clientPhone) {
           return NextResponse.json(
             { error: 'Para solicitudes anónimas se requieren: clientName, clientEmail, clientPhone' },
@@ -152,37 +152,21 @@ export async function POST(request: NextRequest) {
 
 
       return NextResponse.json(serviceRequest, { status: 201 })
-      
+
     } catch (dbError) {
       console.error('Error creating service request:', dbError)
-      
-      // Fallback: simular creación exitosa para desarrollo
-      const validatedData = serviceRequestSchema.parse(body)
-      const mockServiceRequest = {
-        id: `mock-${Date.now()}`,
-        title: validatedData.title,
-        description: validatedData.description,
-        categoryId: validatedData.category || 'general',
-        location: validatedData.location || 'Bahía Blanca',
-        budget: validatedData.budget || null,
-        urgency: validatedData.urgency,
-        preferredContact: validatedData.preferredContact,
-        status: 'OPEN',
-        clientId: userId,
-        createdAt: new Date().toISOString(),
-        category: { id: 'general', name: 'General', icon: '🔧' },
-        client: { name: 'Usuario Test', email: 'test@example.com' }
-      }
-
-      return NextResponse.json(mockServiceRequest, { status: 201 })
+      return NextResponse.json(
+        { error: 'Error de conexión con la base de datos. Intente nuevamente.' },
+        { status: 503 }
+      )
     }
 
   } catch (error) {
     console.error('Error in service request:', error)
-    
+
     if (error instanceof z.ZodError) {
       return NextResponse.json(
-        { 
+        {
           error: 'Datos inválidos',
           details: error.errors.map(e => ({
             field: e.path.join('.'),
@@ -243,54 +227,13 @@ export async function GET(request: NextRequest) {
       })
 
       return NextResponse.json(serviceRequests)
-      
+
     } catch (dbError) {
       console.error('Error fetching service requests:', dbError)
-      
-      // Fallback: devolver datos mock para desarrollo
-      const mockServices = [
-        {
-          id: 'mock-1',
-          title: 'Reparación de grifo de cocina',
-          description: 'Necesito reparar un grifo que gotea en la cocina',
-          categoryId: 'plomeria',
-          category: { id: 'plomeria', name: 'Plomería', icon: '🔧' },
-          location: 'Bahía Blanca Centro',
-          budget: 5000,
-          urgency: 'normal',
-          status: 'OPEN',
-          client: { name: 'María González' },
-          createdAt: new Date().toISOString()
-        },
-        {
-          id: 'mock-2',
-          title: 'Instalación eléctrica nueva',
-          description: 'Instalar tomacorrientes en habitación renovada',
-          categoryId: 'electricidad',
-          category: { id: 'electricidad', name: 'Electricidad', icon: '⚡' },
-          location: 'Bahía Blanca',
-          budget: 15000,
-          urgency: 'high',
-          status: 'OPEN',
-          client: { name: 'Carlos Ruiz' },
-          createdAt: new Date().toISOString()
-        },
-        {
-          id: 'mock-3',
-          title: 'Pintura de fachada',
-          description: 'Pintar la fachada externa de la casa',
-          categoryId: 'pintura',
-          category: { id: 'pintura', name: 'Pintura', icon: '🎨' },
-          location: 'Bahía Blanca Zona Sur',
-          budget: 25000,
-          urgency: 'low',
-          status: 'OPEN',
-          client: { name: 'Ana López' },
-          createdAt: new Date().toISOString()
-        }
-      ]
-
-      return NextResponse.json(mockServices)
+      return NextResponse.json(
+        { error: 'Error de conexión con la base de datos' },
+        { status: 503 }
+      )
     }
 
   } catch (error) {

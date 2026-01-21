@@ -79,32 +79,17 @@ export async function POST(request: NextRequest) {
       return response
 
     } catch (dbError) {
-      // Si falla la base de datos, simular login exitoso con datos básicos
-
-
-      const mockResponseData = {
-        userId: `user_${Date.now()}`,
-        name: 'Usuario de Prueba',
-        email: email,
-        role: 'PROFESSIONAL',
-        hasProfessionalProfile: true
-      }
-
-      return NextResponse.json(mockResponseData)
+      console.error('Database error during login:', dbError)
+      return NextResponse.json(
+        { error: 'Error de conexión con la base de datos. Intente nuevamente.' },
+        { status: 503 }
+      )
     }
 
   } catch (error) {
     console.error('Error during login:', error)
-    console.error('Error details:', {
-      message: error instanceof Error ? error.message : 'Unknown error',
-      stack: error instanceof Error ? error.stack : undefined,
-      type: typeof error
-    })
     return NextResponse.json(
-      {
-        error: 'Error interno del servidor',
-        details: process.env.NODE_ENV === 'development' ? (error instanceof Error ? error.message : 'Unknown error') : undefined
-      },
+      { error: 'Error interno del servidor' },
       { status: 500 }
     )
   }

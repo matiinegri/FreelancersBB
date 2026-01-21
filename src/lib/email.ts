@@ -2,6 +2,9 @@ import { Resend } from 'resend';
 
 const resend = new Resend(process.env.RESEND_API_KEY);
 
+// Default sender - update RESEND_FROM_EMAIL in production with your verified domain
+const DEFAULT_FROM = process.env.RESEND_FROM_EMAIL || 'FreelancersBB <onboarding@resend.dev>';
+
 export async function sendEmail({
   to,
   subject,
@@ -18,7 +21,7 @@ export async function sendEmail({
 
   try {
     const data = await resend.emails.send({
-      from: 'FreelancersBB <onboarding@resend.dev>',
+      from: DEFAULT_FROM,
       to,
       subject,
       html,
@@ -29,3 +32,4 @@ export async function sendEmail({
     throw error;
   }
 }
+

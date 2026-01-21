@@ -167,26 +167,11 @@ export async function POST(request: NextRequest) {
       })
 
     } catch (dbError) {
-      console.error('Database error:', dbError)
-      // Si falla la base de datos, simular registro exitoso (Legacy behavior preserved from original file)
-      // BUT: If we are implementing real features, we should probably throw error. 
-      // The original code had a mock fallback. I will keep it but log the error.
-      // Actually, for a real file upload feature, the mock fallback won't save the file URL in the DB (since DB failed).
-      // I'll keep the fallback structure but maybe it's better to return error if DB fails now.
-      // However, to be safe and consistent with previous code:
-
-      const mockUserId = `user_${Date.now()}`
-      const mockProfessionalId = `prof_${Date.now()}`
-
-      return NextResponse.json({
-        success: true,
-        message: '¡Registro exitoso! Te contactaremos pronto para verificar tu cuenta.',
-        data: {
-          userId: mockUserId,
-          professionalId: mockProfessionalId,
-          plan: validatedData.plan
-        }
-      })
+      console.error('Database error during registration:', dbError)
+      return NextResponse.json(
+        { error: 'Error de conexión con la base de datos. Por favor, intente nuevamente.' },
+        { status: 503 }
+      )
     }
 
   } catch (error) {
