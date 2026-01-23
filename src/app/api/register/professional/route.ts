@@ -116,7 +116,7 @@ export async function POST(request: NextRequest) {
             experience: validatedData.experience,
             location: validatedData.location,
             dniPassportUrl: documentUrl, // Save the URL
-            isPremium: validatedData.plan !== 'basic'
+            isPremium: false  // SIEMPRE false - solo el webhook de MercadoPago puede activar premium después de confirmar pago
           }
         })
 

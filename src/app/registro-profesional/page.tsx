@@ -98,6 +98,7 @@ export default function ProfessionalRegistrationPage() {
       id: 'basic',
       name: 'Plan Básico',
       price: 0,
+      originalPrice: 0,
       features: [
         'Perfil básico',
         'Hasta 3 categorías',
@@ -108,7 +109,9 @@ export default function ProfessionalRegistrationPage() {
     {
       id: 'premium',
       name: 'Plan Premium',
-      price: 2999,
+      price: 6000,
+      originalPrice: 10000,
+      discountLabel: '🎉 40% OFF - Descuento por Lanzamiento',
       features: [
         'Perfil destacado',
         'Categorías ilimitadas',
@@ -287,7 +290,7 @@ export default function ProfessionalRegistrationPage() {
 
         if (response.ok) {
           if (formData.plan === 'premium') {
-            window.location.href = 'https://mpago.la/24wLJ4v'
+            window.location.href = 'https://www.mercadopago.com.ar/subscriptions/checkout?preapproval_plan_id=7298a74d6ccf4daf96f45e637e7487c2'
           } else {
             showSuccess('¡Registro exitoso! Te contactaremos pronto para verificar tu cuenta.')
             // Redireccionar a página de éxito o login
@@ -582,10 +585,18 @@ export default function ProfessionalRegistrationPage() {
 
                   <div className="text-center">
                     <h3 className="text-lg font-bold text-gray-900">{plan.name}</h3>
-                    <div className="mt-2 mb-4">
-                      <span className="text-3xl font-bold text-gray-900">${plan.price}</span>
+                    <div className="mt-2 mb-2">
+                      {plan.originalPrice > 0 && plan.originalPrice !== plan.price && (
+                        <span className="text-lg text-gray-400 line-through mr-2">${plan.originalPrice.toLocaleString('es-AR')}</span>
+                      )}
+                      <span className="text-3xl font-bold text-gray-900">${plan.price.toLocaleString('es-AR')}</span>
                       {plan.price > 0 && <span className="text-gray-600">/mes</span>}
                     </div>
+                    {plan.discountLabel && (
+                      <div className="text-sm font-semibold text-green-600 bg-green-100 px-3 py-1 rounded-full inline-block mb-2">
+                        {plan.discountLabel}
+                      </div>
+                    )}
                   </div>
 
                   <ul className="space-y-2">

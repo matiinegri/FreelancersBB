@@ -57,7 +57,7 @@ export async function PUT(request: NextRequest) {
       }
 
       if (portfolio !== undefined) {
-        professionalUpdateData.portfolio = JSON.stringify(portfolio)
+        professionalUpdateData.portfolioData = JSON.stringify(portfolio)
       }
 
       if (Object.keys(professionalUpdateData).length > 0) {

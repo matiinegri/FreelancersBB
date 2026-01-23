@@ -333,7 +333,7 @@ export function ProfessionalProfileClient() {
                             <div className="flex items-center justify-center mb-6">
                                 <div className="flex items-center">
                                     <Star className="text-yellow-500 mr-1" size={20} fill="currentColor" />
-                                    <span className="text-xl font-bold text-gray-900">{professional.rating.toFixed(1)}</span>
+                                    <span className="text-xl font-bold text-gray-900">{professional.reviewCount > 0 ? professional.rating.toFixed(1) : '-'}</span>
                                     <span className="text-gray-500 ml-2">({professional.reviewCount} reseñas)</span>
                                 </div>
                             </div>
@@ -473,10 +473,10 @@ export function ProfessionalProfileClient() {
                                             </div>
                                             <div className="text-center p-4 bg-green-50 rounded-lg">
                                                 <div className="text-2xl font-bold text-green-600">{professional.reviewCount}</div>
-                                                <div className="text-sm text-green-700">Trabajos realizados</div>
+                                                <div className="text-sm text-green-700">Trabajos reseñados</div>
                                             </div>
                                             <div className="text-center p-4 bg-yellow-50 rounded-lg">
-                                                <div className="text-2xl font-bold text-yellow-600">{professional.rating.toFixed(1)}</div>
+                                                <div className="text-2xl font-bold text-yellow-600">{professional.reviewCount > 0 ? professional.rating.toFixed(1) : '-'}</div>
                                                 <div className="text-sm text-yellow-700">Calificación promedio</div>
                                             </div>
                                         </div>

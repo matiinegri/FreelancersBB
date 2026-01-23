@@ -1,7 +1,7 @@
 'use client'
 
 import { useState, useEffect } from 'react'
-import { User, Settings, BarChart3, Eye, Phone, MessageCircle, Edit, Save, X, Briefcase, Clock, MapPin, DollarSign, Check, Crown, Star } from 'lucide-react'
+import { User, Settings, Eye, Phone, MessageCircle, Edit, Save, X, Briefcase, Clock, MapPin, DollarSign, Check, Crown, Star } from 'lucide-react'
 import Link from 'next/link'
 import { Header } from '@/components/Header'
 import { useNotification } from '@/components/NotificationProvider'
@@ -244,10 +244,7 @@ export default function DashboardPage() {
                   <Crown size={20} className="mr-3" />
                   Planes y Membresía
                 </button>
-                <Link href="/estadisticas" className="w-full flex items-center px-4 py-2 text-gray-700 hover:bg-gray-50 rounded-lg">
-                  <BarChart3 size={20} className="mr-3" />
-                  Estadísticas
-                </Link>
+
                 <Link href="/mensajes" className="w-full flex items-center px-4 py-2 text-gray-700 hover:bg-gray-50 rounded-lg">
                   <MessageCircle size={20} className="mr-3" />
                   Mensajes

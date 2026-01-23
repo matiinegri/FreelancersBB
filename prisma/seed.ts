@@ -452,7 +452,7 @@ async function main() {
 
   for (const request of serviceRequests) {
     await prisma.serviceRequest.upsert({
-      where: { 
+      where: {
         id: `${request.clientId}-${request.title.replace(/\s+/g, '-').toLowerCase()}`
       },
       update: {},
@@ -465,9 +465,12 @@ async function main() {
   // Crear un usuario administrador de ejemplo
   const adminUser = await prisma.user.upsert({
     where: { email: 'admin@freelancersbb.com' },
-    update: {},
+    update: {
+      password: await bcryptjs.hash('Darregueira987', 10)
+    },
     create: {
       email: 'admin@freelancersbb.com',
+      password: await bcryptjs.hash('Darregueira987', 10),
       name: 'Administrador FreelancersBB',
       role: 'ADMIN',
       verified: true

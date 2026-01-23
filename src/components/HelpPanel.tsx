@@ -40,7 +40,7 @@ export function HelpPanel({ isOpen, onClose }: HelpPanelProps) {
                         </a>
 
                         <a
-                            href="https://mail.google.com/mail/?view=cm&fs=1&to=freelancersbb@gmail.com"
+                            href="https://mail.google.com/mail/?view=cm&fs=1&to=freelancersbb1@gmail.com"
                             target="_blank"
                             rel="noopener noreferrer"
                             className="flex items-center justify-center gap-3 w-full bg-white border-2 border-gray-100 text-gray-700 py-4 px-6 rounded-xl hover:border-blue-100 hover:bg-blue-50 hover:text-blue-600 transition-all hover:scale-[1.02] font-semibold group"

@@ -9,10 +9,12 @@ export default function PlanesPage() {
     {
       name: 'Plan Básico',
       price: 'Gratis',
+      originalPrice: null,
       period: 'siempre',
       color: 'gray',
       icon: <Star className="w-8 h-8" />,
       popular: false,
+      discountLabel: null,
       features: [
         'Perfil profesional básico',
         'Listado en búsquedas',
@@ -29,11 +31,13 @@ export default function PlanesPage() {
     },
     {
       name: 'Plan Premium',
-      price: '$2,900',
+      price: '$6.000',
+      originalPrice: '$10.000',
       period: '/mes',
       color: 'blue',
       icon: <Zap className="w-8 h-8" />,
       popular: true,
+      discountLabel: '🎉 40% OFF - Descuento por Lanzamiento',
       features: [
         'Todo lo del Plan Básico',
         'Apareces en los primeros resultados',
@@ -103,11 +107,19 @@ export default function PlanesPage() {
                     </div>
                     <h3 className="text-2xl font-bold text-gray-900">{plan.name}</h3>
                     <div className="mt-4">
+                      {plan.originalPrice && (
+                        <span className="text-xl text-gray-400 line-through mr-2">{plan.originalPrice}</span>
+                      )}
                       <span className="text-4xl font-bold text-gray-900">{plan.price}</span>
                       {plan.period && (
                         <span className="text-gray-500 ml-1">{plan.period}</span>
                       )}
                     </div>
+                    {plan.discountLabel && (
+                      <div className="mt-3 text-sm font-semibold text-green-600 bg-green-100 px-4 py-2 rounded-full inline-block">
+                        {plan.discountLabel}
+                      </div>
+                    )}
                   </div>
 
                   {/* Features */}
@@ -137,7 +149,7 @@ export default function PlanesPage() {
                   {/* CTA Button */}
                   {plan.name === 'Plan Premium' ? (
                     <a
-                      href="https://mpago.la/24wLJ4v"
+                      href="https://www.mercadopago.com.ar/subscriptions/checkout?preapproval_plan_id=7298a74d6ccf4daf96f45e637e7487c2"
                       className={`block w-full py-3 px-6 rounded-lg font-semibold transition-colors text-center ${plan.color === 'blue'
                         ? 'bg-blue-600 text-white hover:bg-blue-700'
                         : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
