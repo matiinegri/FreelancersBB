@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from 'react'
 import { Input } from '@/components/ui/Input'
-import { CheckCircle } from 'lucide-react'
+import { CheckCircle, Camera, X, Loader2 } from 'lucide-react'
 import { useNotification } from '@/components/NotificationProvider'
 import { ZONES } from '@/lib/constants'
 
@@ -29,7 +29,10 @@ export default function EditarPerfil() {
   const [saving, setSaving] = useState(false)
   const [savingPortfolio, setSavingPortfolio] = useState(false)
   const [professionalId, setProfessionalId] = useState('')
+  const [userId, setUserId] = useState('')
   const [isPremium, setIsPremium] = useState(false)
+  const [profileImage, setProfileImage] = useState<string | null>(null)
+  const [uploadingPhoto, setUploadingPhoto] = useState(false)
   const { showSuccess, showError, showInfo } = useNotification()
 
   // Estados para el portfolio
@@ -109,6 +112,10 @@ export default function EditarPerfil() {
               categories: categoryIds
             })
 
+            // Cargar foto de perfil
+            setProfileImage(data.profileImage || null)
+            setUserId(data.userId || '')
+
             // Cargar portfolio desde la base de datos
             if (data.portfolio) {
               try {
@@ -155,6 +162,59 @@ export default function EditarPerfil() {
       console.error('Error loading categories:', error)
       setCategories([])
       return []
+    }
+  }
+
+  const handleProfilePhotoUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0]
+    if (!file || !userId) return
+
+    setUploadingPhoto(true)
+    try {
+      const formData = new FormData()
+      formData.append('userId', userId)
+      formData.append('photo', file)
+
+      const response = await fetch('/api/professional/avatar', {
+        method: 'POST',
+        body: formData
+      })
+
+      if (response.ok) {
+        const data = await response.json()
+        setProfileImage(data.avatar)
+        showSuccess('Foto de perfil actualizada')
+      } else {
+        showError('Error al subir la foto')
+      }
+    } catch (error) {
+      console.error('Error uploading photo:', error)
+      showError('Error al subir la foto')
+    } finally {
+      setUploadingPhoto(false)
+    }
+  }
+
+  const handleRemoveProfilePhoto = async () => {
+    if (!userId) return
+
+    setUploadingPhoto(true)
+    try {
+      const response = await fetch(`/api/professional/avatar?userId=${userId}`, {
+        method: 'DELETE'
+      })
+
+      if (response.ok) {
+        setProfileImage(null)
+        showSuccess('Foto de perfil eliminada')
+      } else {
+        showError('Error al eliminar la foto')
+      }
+    } catch (error) {
+      console.error('Error removing photo:', error)
+      showError('Error al eliminar la foto')
+    } finally {
+      setUploadingPhoto(false)
     }
   }
 
@@ -342,6 +402,61 @@ export default function EditarPerfil() {
           <div className="px-6 py-6">
             {activeTab === 'basico' && (
               <div className="space-y-6">
+                {/* Foto de perfil */}
+                <div className="flex items-center gap-6 pb-6 border-b border-gray-200">
+                  <div className="relative">
+                    {profileImage ? (
+                      <img
+                        src={profileImage}
+                        alt="Foto de perfil"
+                        className="w-24 h-24 rounded-full object-cover border-2 border-blue-500"
+                      />
+                    ) : (
+                      <div className="w-24 h-24 rounded-full bg-blue-100 flex items-center justify-center text-blue-600 font-bold text-3xl border-2 border-dashed border-gray-300">
+                        {basicInfo.name ? basicInfo.name.charAt(0).toUpperCase() : '?'}
+                      </div>
+                    )}
+                    {uploadingPhoto && (
+                      <div className="absolute inset-0 bg-black bg-opacity-50 rounded-full flex items-center justify-center">
+                        <Loader2 className="animate-spin text-white" size={24} />
+                      </div>
+                    )}
+                  </div>
+                  <div>
+                    <h3 className="font-medium text-gray-900 mb-2">Foto de perfil</h3>
+                    <div className="flex gap-3">
+                      <input
+                        type="file"
+                        accept="image/*"
+                        onChange={handleProfilePhotoUpload}
+                        className="hidden"
+                        id="dashboard-profile-photo"
+                        disabled={uploadingPhoto}
+                      />
+                      <label
+                        htmlFor="dashboard-profile-photo"
+                        className={`px-4 py-2 text-sm font-medium rounded-lg cursor-pointer ${uploadingPhoto
+                            ? 'bg-gray-100 text-gray-400 cursor-not-allowed'
+                            : 'bg-blue-600 text-white hover:bg-blue-700'
+                          }`}
+                      >
+                        {profileImage ? 'Cambiar foto' : 'Subir foto'}
+                      </label>
+                      {profileImage && (
+                        <button
+                          type="button"
+                          onClick={handleRemoveProfilePhoto}
+                          disabled={uploadingPhoto}
+                          className="px-4 py-2 text-sm font-medium text-red-600 border border-red-300 rounded-lg hover:bg-red-50 disabled:opacity-50"
+                        >
+                          Eliminar
+                        </button>
+                      )}
+                    </div>
+                    <p className="text-xs text-gray-500 mt-2">JPG, PNG. Aparecerá en tu perfil público.</p>
+                  </div>
+                </div>
+
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                   <div>
                     <label className="block text-sm font-medium text-gray-700 mb-2">

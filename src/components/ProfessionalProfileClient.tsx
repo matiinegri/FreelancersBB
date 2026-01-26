@@ -18,6 +18,7 @@ interface Professional {
     description: string
     experience: number
     location: string
+    profileImage?: string | null
 
     isPremium: boolean
     verified: boolean
@@ -296,8 +297,16 @@ export function ProfessionalProfileClient() {
 
                             {/* Profile Header */}
                             <div className="text-center mb-6 relative">
-                                <div className="w-24 h-24 rounded-full bg-blue-100 flex items-center justify-center text-blue-600 font-bold text-3xl mx-auto mb-4 relative">
-                                    {professional.name.charAt(0).toUpperCase()}
+                                <div className="w-24 h-24 rounded-full bg-blue-100 flex items-center justify-center text-blue-600 font-bold text-3xl mx-auto mb-4 relative overflow-hidden">
+                                    {professional.profileImage ? (
+                                        <img
+                                            src={professional.profileImage}
+                                            alt={professional.name}
+                                            className="w-full h-full object-cover"
+                                        />
+                                    ) : (
+                                        professional.name.charAt(0).toUpperCase()
+                                    )}
 
                                     {/* Availability Badge */}
                                     <div className={`absolute -top-2 -right-2 px-2 py-1 rounded-full text-xs font-medium border shadow-sm ${professional.settings?.availabilityStatus === 'available' || !professional.settings?.availabilityStatus ? 'bg-green-100 text-green-700 border-green-200' :

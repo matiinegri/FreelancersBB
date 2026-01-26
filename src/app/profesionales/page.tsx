@@ -24,6 +24,7 @@ interface Professional {
   reviewCount: number
   categories: string
   availabilityStatus?: 'available' | 'busy' | 'unavailable'
+  profileImage?: string | null
 }
 
 export default function ProfessionalsPage() {
@@ -131,11 +132,19 @@ export default function ProfessionalsPage() {
             {filteredProfessionals.map(professional => (
               <div key={professional.id} className="bg-white rounded-lg shadow-sm hover:shadow-md transition-shadow p-6">
                 <div className="flex items-center mb-4 relative">
-                  <div className={`w-16 h-16 rounded-full flex items-center justify-center font-bold text-xl mr-4 ${professional.isPremium
+                  <div className={`w-16 h-16 rounded-full flex items-center justify-center font-bold text-xl mr-4 overflow-hidden ${professional.isPremium
                     ? 'bg-yellow-50 text-yellow-600 border-2 border-yellow-400'
                     : 'bg-blue-100 text-blue-600'
                     }`}>
-                    {professional.name.charAt(0).toUpperCase()}
+                    {professional.profileImage ? (
+                      <img
+                        src={professional.profileImage}
+                        alt={professional.name}
+                        className="w-full h-full object-cover"
+                      />
+                    ) : (
+                      professional.name.charAt(0).toUpperCase()
+                    )}
                   </div>
 
                   {/* Availability Badge */}
