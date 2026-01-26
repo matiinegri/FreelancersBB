@@ -47,6 +47,16 @@ async function main() {
       name: 'Limpieza',
       description: 'Limpieza de casas, oficinas y espacios comerciales',
       icon: '🧽'
+    },
+    {
+      name: 'Instalación de AA',
+      description: 'Instalación, mantenimiento y reparación de aires acondicionados',
+      icon: '❄️'
+    },
+    {
+      name: 'Cuidador de Mascotas',
+      description: 'Cuidado, paseo y asistencia de mascotas y animales domésticos',
+      icon: '🐾'
     }
   ]
 
@@ -483,7 +493,7 @@ async function main() {
   console.log('🎉 Seeding completed!')
   console.log('')
   console.log('📊 Datos creados:')
-  console.log('   • 8 categorías de servicios')
+  console.log('   • 10 categorías de servicios')
   console.log('   • 5 clientes de prueba')
   console.log('   • 8 profesionales de prueba')
   console.log('   • 11 solicitudes de servicios')

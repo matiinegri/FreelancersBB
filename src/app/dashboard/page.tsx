@@ -1,6 +1,7 @@
 'use client'
 
 import { useState, useEffect } from 'react'
+import { useSearchParams } from 'next/navigation'
 import { User, Settings, Eye, Phone, MessageCircle, Edit, Save, X, Briefcase, Clock, MapPin, DollarSign, Check, Crown, Star } from 'lucide-react'
 import Link from 'next/link'
 import { Header } from '@/components/Header'
@@ -52,7 +53,8 @@ export default function DashboardPage() {
   const [editForm, setEditForm] = useState<Partial<Professional>>({})
   const [currentUserId, setCurrentUserId] = useState<string | null>(null)
   const { showSuccess, showError } = useNotification()
-  const [activeTab, setActiveTab] = useState('overview')
+  const searchParams = useSearchParams()
+  const [activeTab, setActiveTab] = useState(searchParams?.get('tab') || 'overview')
 
   useEffect(() => {
     // Verificar autenticación
@@ -171,7 +173,7 @@ export default function DashboardPage() {
   }
 
   const handleUpgrade = () => {
-    window.location.href = 'https://mpago.la/24wLJ4v'
+    window.location.href = 'https://www.mercadopago.com.ar/subscriptions/checkout?preapproval_plan_id=7298a74d6ccf4daf96f45e637e7487c2'
   }
 
   if (loading) {
@@ -583,7 +585,13 @@ export default function DashboardPage() {
                     </div>
                     <div className="mb-4">
                       <h4 className="text-lg font-semibold text-gray-900">Plan Premium</h4>
-                      <p className="text-3xl font-bold text-gray-900 mt-2">$2,999<span className="text-sm text-gray-500 font-normal">/mes</span></p>
+                      <div className="mt-2">
+                        <span className="text-lg text-gray-400 line-through mr-2">$10,000</span>
+                        <span className="text-3xl font-bold text-gray-900">$6,000<span className="text-sm text-gray-500 font-normal">/mes</span></span>
+                      </div>
+                      <div className="text-sm font-semibold text-green-600 bg-green-100 px-3 py-1 rounded-full inline-block mt-2">
+                        🎉 40% OFF - Descuento por Lanzamiento
+                      </div>
                     </div>
                     <ul className="space-y-3 mb-8 flex-1">
                       <li className="flex items-center text-gray-600">

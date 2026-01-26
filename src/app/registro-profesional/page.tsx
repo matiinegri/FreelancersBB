@@ -1,7 +1,7 @@
 'use client'
 
 import { useState, useEffect } from 'react'
-import { Upload, CheckCircle, Star, CreditCard } from 'lucide-react'
+import { Upload, CheckCircle, Star, CreditCard, Camera, X } from 'lucide-react'
 import Link from 'next/link'
 import { useNotification } from '@/components/NotificationProvider'
 import { ZONES } from '@/lib/constants'
@@ -18,6 +18,9 @@ export default function ProfessionalRegistrationPage() {
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [errors, setErrors] = useState<Record<string, string>>({})
   const [categories, setCategories] = useState<Category[]>([])
+  const [isRestoredFromSession, setIsRestoredFromSession] = useState(false)
+  const [profilePhoto, setProfilePhoto] = useState<File | null>(null)
+  const [profilePhotoPreview, setProfilePhotoPreview] = useState<string | null>(null)
 
   // Regex para celular argentino
   const validateArgentinePhone = (phone: string) => {
@@ -70,6 +73,26 @@ export default function ProfessionalRegistrationPage() {
     }
 
     loadCategories()
+
+    // Check if user came back from MercadoPago (account was already created)
+    const savedSession = sessionStorage.getItem('registration_session')
+    if (savedSession) {
+      try {
+        const sessionData = JSON.parse(savedSession)
+        // Clear the session data
+        sessionStorage.removeItem('registration_session')
+        setIsRestoredFromSession(true)
+        // Store email for display
+        setFormData(prev => ({
+          ...prev,
+          email: sessionData.email || '',
+          name: sessionData.name || ''
+        }))
+      } catch (error) {
+        console.error('Error restoring session:', error)
+        sessionStorage.removeItem('registration_session')
+      }
+    }
   }, [])
 
   const [formData, setFormData] = useState({
@@ -166,6 +189,23 @@ export default function ProfessionalRegistrationPage() {
         documents: Array.from(e.target.files)
       })
     }
+  }
+
+  const handleProfilePhotoUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0]
+    if (file) {
+      setProfilePhoto(file)
+      const reader = new FileReader()
+      reader.onload = (event) => {
+        setProfilePhotoPreview(event.target?.result as string)
+      }
+      reader.readAsDataURL(file)
+    }
+  }
+
+  const removeProfilePhoto = () => {
+    setProfilePhoto(null)
+    setProfilePhotoPreview(null)
   }
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -281,6 +321,11 @@ export default function ProfessionalRegistrationPage() {
           data.append('document', formData.documents[0])
         }
 
+        // Agregar foto de perfil (opcional)
+        if (profilePhoto) {
+          data.append('profilePhoto', profilePhoto)
+        }
+
         const response = await fetch('/api/register/professional', {
           method: 'POST',
           body: data
@@ -290,8 +335,24 @@ export default function ProfessionalRegistrationPage() {
 
         if (response.ok) {
           if (formData.plan === 'premium') {
+            // Save session data before redirecting to MercadoPago
+            const sessionData = {
+              name: formData.name,
+              email: formData.email,
+              phone: formData.phone,
+              password: formData.password,
+              confirmPassword: formData.confirmPassword,
+              categories: formData.categories,
+              description: formData.description,
+              experience: formData.experience,
+              location: formData.location,
+              plan: formData.plan
+            }
+            sessionStorage.setItem('registration_session', JSON.stringify(sessionData))
             window.location.href = 'https://www.mercadopago.com.ar/subscriptions/checkout?preapproval_plan_id=7298a74d6ccf4daf96f45e637e7487c2'
           } else {
+            // Clear any leftover session data for basic plan
+            sessionStorage.removeItem('registration_session')
             showSuccess('¡Registro exitoso! Te contactaremos pronto para verificar tu cuenta.')
             // Redireccionar a página de éxito o login
             window.location.href = '/'
@@ -412,6 +473,51 @@ export default function ProfessionalRegistrationPage() {
                   onChange={handleInputChange}
                 />
                 {errors.confirmPassword && <p className="text-red-500 text-sm mt-1">{errors.confirmPassword}</p>}
+              </div>
+
+              {/* Foto de perfil opcional */}
+              <div className="md:col-span-2">
+                <label className="block text-sm font-medium text-gray-700 mb-2">Foto de perfil (opcional)</label>
+                <div className="flex items-center gap-4">
+                  <div className="relative">
+                    {profilePhotoPreview ? (
+                      <div className="relative">
+                        <img
+                          src={profilePhotoPreview}
+                          alt="Vista previa"
+                          className="w-20 h-20 rounded-full object-cover border-2 border-blue-500"
+                        />
+                        <button
+                          type="button"
+                          onClick={removeProfilePhoto}
+                          className="absolute -top-1 -right-1 bg-red-500 text-white rounded-full p-1 hover:bg-red-600"
+                        >
+                          <X size={14} />
+                        </button>
+                      </div>
+                    ) : (
+                      <div className="w-20 h-20 rounded-full bg-gray-100 flex items-center justify-center border-2 border-dashed border-gray-300">
+                        <Camera className="text-gray-400" size={24} />
+                      </div>
+                    )}
+                  </div>
+                  <div>
+                    <input
+                      type="file"
+                      accept="image/*"
+                      onChange={handleProfilePhotoUpload}
+                      className="hidden"
+                      id="profile-photo-upload"
+                    />
+                    <label
+                      htmlFor="profile-photo-upload"
+                      className="cursor-pointer text-blue-600 hover:text-blue-700 font-medium text-sm"
+                    >
+                      {profilePhotoPreview ? 'Cambiar foto' : 'Subir foto'}
+                    </label>
+                    <p className="text-xs text-gray-500 mt-1">Aparecerá en tu perfil público</p>
+                  </div>
+                </div>
               </div>
             </div>
           </div>
@@ -635,61 +741,94 @@ export default function ProfessionalRegistrationPage() {
       </header>
 
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        <div className="bg-white rounded-lg shadow-sm p-8">
-          {/* Progress bar */}
-          <div className="mb-8">
-            <div className="flex items-center justify-between mb-4">
-              {[1, 2, 3, 4].map((i) => (
-                <div
-                  key={i}
-                  className={`flex items-center justify-center w-10 h-10 rounded-full ${i <= step ? 'bg-blue-600 text-white' : 'bg-gray-200 text-gray-600'
-                    }`}
-                >
-                  {i < step ? <CheckCircle size={20} /> : i}
-                </div>
-              ))}
+        {isRestoredFromSession ? (
+          /* Show message when user returned from MercadoPago */
+          <div className="bg-white rounded-lg shadow-sm p-8 text-center">
+            <div className="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-6">
+              <CheckCircle className="text-green-600" size={32} />
             </div>
-            <div className="w-full bg-gray-200 rounded-full h-2">
-              <div
-                className="bg-blue-600 h-2 rounded-full transition-all duration-300"
-                style={{ width: `${(step / 4) * 100}%` }}
-              ></div>
-            </div>
-          </div>
-
-          <form onSubmit={handleSubmit}>
-            {renderStep()}
-
-            <div className="flex justify-between mt-8">
-              {step > 1 && (
-                <button
-                  type="button"
-                  onClick={() => setStep(step - 1)}
-                  className="px-6 py-3 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50"
-                >
-                  Anterior
-                </button>
-              )}
-              <button
-                type="submit"
-                className="ml-auto bg-blue-600 text-white px-8 py-3 rounded-lg hover:bg-blue-700 transition-colors"
+            <h2 className="text-2xl font-bold text-gray-900 mb-4">¡Tu cuenta ya fue creada!</h2>
+            <p className="text-gray-600 mb-2">
+              Hola <strong>{formData.name}</strong>, tu cuenta de profesional ha sido registrada exitosamente con el email <strong>{formData.email}</strong>.
+            </p>
+            <p className="text-gray-600 mb-6">
+              Si decidiste no continuar con la suscripción Premium, no te preocupes. Tu cuenta está activa con el Plan Básico y puedes mejorar a Premium cuando quieras desde tu panel.
+            </p>
+            <div className="flex flex-col sm:flex-row gap-4 justify-center">
+              <Link
+                href="/login"
+                className="bg-blue-600 text-white px-6 py-3 rounded-lg hover:bg-blue-700 transition-colors font-medium"
               >
-                {step === 4 ? 'Completar Registro' : 'Siguiente'}
-              </button>
+                Iniciar Sesión
+              </Link>
+              <a
+                href="https://www.mercadopago.com.ar/subscriptions/checkout?preapproval_plan_id=7298a74d6ccf4daf96f45e637e7487c2"
+                className="border border-blue-600 text-blue-600 px-6 py-3 rounded-lg hover:bg-blue-50 transition-colors font-medium"
+              >
+                Reintentar Suscripción Premium
+              </a>
+            </div>
+            <p className="text-sm text-gray-500 mt-6">
+              Te contactaremos pronto para verificar tu cuenta.
+            </p>
+          </div>
+        ) : (
+          <div className="bg-white rounded-lg shadow-sm p-8">
+            {/* Progress bar */}
+            <div className="mb-8">
+              <div className="flex items-center justify-between mb-4">
+                {[1, 2, 3, 4].map((i) => (
+                  <div
+                    key={i}
+                    className={`flex items-center justify-center w-10 h-10 rounded-full ${i <= step ? 'bg-blue-600 text-white' : 'bg-gray-200 text-gray-600'
+                      }`}
+                  >
+                    {i < step ? <CheckCircle size={20} /> : i}
+                  </div>
+                ))}
+              </div>
+              <div className="w-full bg-gray-200 rounded-full h-2">
+                <div
+                  className="bg-blue-600 h-2 rounded-full transition-all duration-300"
+                  style={{ width: `${(step / 4) * 100}%` }}
+                ></div>
+              </div>
             </div>
 
-            {step === 1 && (
-              <div className="mt-6 text-center">
-                <p className="text-sm text-gray-600">
-                  ¿Ya tienes cuenta?{' '}
-                  <Link href="/login" className="text-blue-600 hover:text-blue-700 font-medium">
-                    Inicia sesión aquí
-                  </Link>
-                </p>
+            <form onSubmit={handleSubmit}>
+              {renderStep()}
+
+              <div className="flex justify-between mt-8">
+                {step > 1 && (
+                  <button
+                    type="button"
+                    onClick={() => setStep(step - 1)}
+                    className="px-6 py-3 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50"
+                  >
+                    Anterior
+                  </button>
+                )}
+                <button
+                  type="submit"
+                  className="ml-auto bg-blue-600 text-white px-8 py-3 rounded-lg hover:bg-blue-700 transition-colors"
+                >
+                  {step === 4 ? 'Completar Registro' : 'Siguiente'}
+                </button>
               </div>
-            )}
-          </form>
-        </div>
+
+              {step === 1 && (
+                <div className="mt-6 text-center">
+                  <p className="text-sm text-gray-600">
+                    ¿Ya tienes cuenta?{' '}
+                    <Link href="/login" className="text-blue-600 hover:text-blue-700 font-medium">
+                      Inicia sesión aquí
+                    </Link>
+                  </p>
+                </div>
+              )}
+            </form>
+          </div>
+        )}
       </div>
     </div>
   )

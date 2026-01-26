@@ -1,4 +1,4 @@
-import { X, Mail, MessageCircle } from 'lucide-react'
+import { X, Mail } from 'lucide-react'
 
 interface HelpPanelProps {
     isOpen: boolean
@@ -25,27 +25,17 @@ export function HelpPanel({ isOpen, onClose }: HelpPanelProps) {
                     <p className="text-gray-600 text-center text-lg">
                         ¿Necesitas asistencia?
                         <br />
-                        <span className="text-sm">Elige tu medio de contacto preferido</span>
+                        <span className="text-sm">Contáctanos por correo electrónico</span>
                     </p>
 
                     <div className="space-y-4">
                         <a
-                            href="https://wa.me/549XXXXXXXXXX"
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="flex items-center justify-center gap-3 w-full bg-[#25D366] text-white py-4 px-6 rounded-xl hover:bg-[#20bd5a] transition-all hover:scale-[1.02] shadow-lg shadow-green-500/20 font-semibold group"
-                        >
-                            <MessageCircle size={24} className="group-hover:animate-bounce" />
-                            WhatsApp
-                        </a>
-
-                        <a
                             href="https://mail.google.com/mail/?view=cm&fs=1&to=freelancersbb1@gmail.com"
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="flex items-center justify-center gap-3 w-full bg-white border-2 border-gray-100 text-gray-700 py-4 px-6 rounded-xl hover:border-blue-100 hover:bg-blue-50 hover:text-blue-600 transition-all hover:scale-[1.02] font-semibold group"
+                            className="flex items-center justify-center gap-3 w-full bg-gradient-to-r from-blue-600 to-indigo-600 text-white py-4 px-6 rounded-xl hover:from-blue-700 hover:to-indigo-700 transition-all hover:scale-[1.02] shadow-lg shadow-blue-500/20 font-semibold group"
                         >
-                            <Mail size={24} className="group-hover:text-blue-600" />
+                            <Mail size={24} className="group-hover:animate-bounce" />
                             Enviar Correo
                         </a>
                     </div>

@@ -41,6 +41,7 @@ export async function POST(request: NextRequest) {
     const plan = formData.get('plan') as any
     const categories = formData.getAll('categories') as string[]
     const documentFile = formData.get('document') as File | null
+    const profilePhoto = formData.get('profilePhoto') as File | null
 
     // Construct object for Zod validation
     const rawData = {
@@ -50,17 +51,24 @@ export async function POST(request: NextRequest) {
     // Validar datos
     const validatedData = professionalRegistrationSchema.parse(rawData)
 
-    // Handle file upload
+    // Handle document file upload (DNI)
     let documentUrl = null
     if (documentFile) {
       try {
         documentUrl = await saveFile(documentFile, 'documents')
-
       } catch (error) {
-        console.error('Error uploading file:', error)
-        // Continue without file? Or fail? Requirement says mandatory.
-        // But validation is done in frontend. If file is missing here but required, we should probably fail or just proceed if Zod passed (Zod doesn't check file here).
-        // Let's assume if it was sent, we try to save it.
+        console.error('Error uploading document file:', error)
+      }
+    }
+
+    // Handle optional profile photo upload
+    let profilePhotoUrl = null
+    if (profilePhoto) {
+      try {
+        profilePhotoUrl = await saveFile(profilePhoto, 'profile-photos')
+      } catch (error) {
+        console.error('Error uploading profile photo:', error)
+        // Continue without profile photo - it's optional
       }
     }
 
@@ -104,7 +112,8 @@ export async function POST(request: NextRequest) {
             email: validatedData.email,
             phone: validatedData.phone,
             password: hashedPassword,
-            role: 'PROFESSIONAL'
+            role: 'PROFESSIONAL',
+            avatar: profilePhotoUrl // Foto de perfil opcional
           }
         })
 

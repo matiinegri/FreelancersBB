@@ -2,16 +2,16 @@
 
 import { Header } from '@/components/Header'
 import Link from 'next/link'
-import { ArrowLeft, Mail, Phone, MapPin, Clock, MessageCircle } from 'lucide-react'
+import { ArrowLeft, Mail, Phone, MapPin, Clock } from 'lucide-react'
 
 export default function AyudaPage() {
   return (
     <div className="min-h-screen bg-gray-50">
       <Header />
-      
+
       <div className="py-12">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-          <Link 
+          <Link
             href="/"
             className="inline-flex items-center text-blue-600 hover:text-blue-700 mb-8"
           >
@@ -35,26 +35,8 @@ export default function AyudaPage() {
                 <h2 className="text-2xl font-bold text-gray-900 mb-6">
                   Contacto Directo
                 </h2>
-                
-                <div className="grid md:grid-cols-2 gap-6">
-                  <div className="p-6 border border-gray-200 rounded-lg">
-                    <div className="flex items-center mb-4">
-                      <MessageCircle className="w-6 h-6 text-green-600 mr-3" />
-                      <h3 className="font-semibold text-gray-900">WhatsApp</h3>
-                    </div>
-                    <p className="text-gray-600 mb-4">
-                      Respuesta rápida en horario comercial
-                    </p>
-                    <a 
-                      href="https://wa.me/5492914000000" 
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="bg-green-600 text-white px-4 py-2 rounded-lg hover:bg-green-700 transition-colors inline-block"
-                    >
-                      Contactar por WhatsApp
-                    </a>
-                  </div>
-                  
+
+                <div className="max-w-md mx-auto">
                   <div className="p-6 border border-gray-200 rounded-lg">
                     <div className="flex items-center mb-4">
                       <Mail className="w-6 h-6 text-blue-600 mr-3" />
@@ -63,11 +45,11 @@ export default function AyudaPage() {
                     <p className="text-gray-600 mb-4">
                       Respondemos en menos de 24 horas
                     </p>
-                    <a 
-                      href="mailto:ayuda@freelancersbb.com"
+                    <a
+                      href="mailto:freelancersbb1@gmail.com"
                       className="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition-colors inline-block"
                     >
-                      ayuda@freelancersbb.com
+                      freelancersbb1@gmail.com
                     </a>
                   </div>
                 </div>
@@ -78,7 +60,7 @@ export default function AyudaPage() {
                 <h2 className="text-2xl font-bold text-gray-900 mb-6">
                   Preguntas Frecuentes
                 </h2>
-                
+
                 <div className="space-y-6">
                   {/* Para Clientes */}
                   <div className="border border-gray-200 rounded-lg p-6">
@@ -101,7 +83,7 @@ export default function AyudaPage() {
                       <div>
                         <h4 className="font-medium text-gray-900 mb-2">¿Qué hago si tengo un problema con un profesional?</h4>
                         <p className="text-gray-600 text-sm">
-                          Contáctanos inmediatamente por WhatsApp o email. Mediamos en conflictos y tomamos medidas cuando es necesario.
+                          Contáctanos inmediatamente por email. Mediamos en conflictos y tomamos medidas cuando es necesario.
                         </p>
                       </div>
                     </div>
@@ -141,7 +123,7 @@ export default function AyudaPage() {
                 <h2 className="text-2xl font-bold text-gray-900 mb-6">
                   Horarios de Atención
                 </h2>
-                
+
                 <div className="bg-gray-50 p-6 rounded-lg">
                   <div className="flex items-center mb-4">
                     <Clock className="w-6 h-6 text-gray-600 mr-3" />
@@ -162,7 +144,7 @@ export default function AyudaPage() {
                   </p>
                 </div>
               </section>
-              
+
               {/* Información adicional */}
               <section>
                 <div className="bg-blue-50 p-6 rounded-lg">
@@ -170,8 +152,8 @@ export default function AyudaPage() {
                     Empresa 100% Digital
                   </h3>
                   <p className="text-blue-700">
-                    FreelancersBB es una plataforma completamente digital que conecta profesionales 
-                    y clientes en Bahía Blanca sin necesidad de oficinas físicas. 
+                    FreelancersBB es una plataforma completamente digital que conecta profesionales
+                    y clientes en Bahía Blanca sin necesidad de oficinas físicas.
                     Todo nuestro servicio se brinda de forma online para mayor comodidad.
                   </p>
                 </div>

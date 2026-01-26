@@ -429,8 +429,8 @@ export default function EditarPerfil() {
                       <label
                         key={category.id}
                         className={`relative flex flex-col items-center p-3 border rounded-lg cursor-pointer transition-colors ${basicInfo.categories.includes(category.id)
-                            ? 'border-blue-500 bg-blue-50'
-                            : 'border-gray-200 hover:border-gray-300'
+                          ? 'border-blue-500 bg-blue-50'
+                          : 'border-gray-200 hover:border-gray-300'
                           }`}
                         onClick={(e) => {
                           e.preventDefault()
@@ -524,7 +524,7 @@ export default function EditarPerfil() {
                     </button>
                     {!isPremium && portfolio.length >= 3 && (
                       <p className="text-xs text-amber-600 mt-2">
-                        Límite de 3 trabajos alcanzado. <a href="/dashboard" className="underline font-medium">Mejora a Premium</a>
+                        Límite de 3 trabajos alcanzado. <a href="/dashboard?tab=plans" className="underline font-medium">Mejora a Premium</a>
                       </p>
                     )}
                   </div>

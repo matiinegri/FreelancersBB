@@ -58,7 +58,8 @@ export async function GET(request: NextRequest) {
             id: true,
             name: true,
             email: true,
-            phone: true
+            phone: true,
+            avatar: true
           }
         },
         categories: true,
@@ -95,7 +96,8 @@ export async function GET(request: NextRequest) {
         categories: prof.categories.map((cat: any) => cat.name).join(', ') || 'Sin categoría',
         // Datos de configuración
         availabilityStatus: prof.settings?.availabilityStatus || 'available',
-        profileVisibility: prof.settings?.profileVisibility || 'public'
+        profileVisibility: prof.settings?.profileVisibility || 'public',
+        profileImage: prof.user.avatar || null
       }))
 
     return NextResponse.json(formattedProfessionals)

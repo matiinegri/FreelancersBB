@@ -33,7 +33,7 @@ export default function ProfessionalsPage() {
   const [selectedCategory, setSelectedCategory] = useState('')
   const [selectedLocation, setSelectedLocation] = useState('')
 
-  const categories = ["Albañilería", "Plomería", "Electricidad", "Gas", "Pintura", "Carpintería", "Jardinería", "Limpieza"]
+  const categories = ["Albañilería", "Plomería", "Electricidad", "Gas", "Pintura", "Carpintería", "Jardinería", "Limpieza", "Instalación de AA", "Cuidador de Mascotas"]
 
   // Cargar profesionales desde la API
   useEffect(() => {

@@ -55,11 +55,11 @@ export async function GET(
       hourlyRate: professional.hourlyRate,
       isPremium: professional.isPremium,
       verified: professional.verified,
-      rating: professional.rating || 4.5,
-      reviewCount: professional.reviewCount || Math.floor(Math.random() * 20) + 5,
+      rating: professional.rating ?? 0,
+      reviewCount: professional.reviewCount ?? 0,
       categories: professional.categories.map((cat: any) => cat.name).join(', ') || 'Sin categoría',
       joinedDate: professional.createdAt.toISOString(),
-      profileImage: null, // Para futuras implementaciones
+      profileImage: professional.user.avatar || null, // Foto de perfil del profesional
       portfolio: (professional as any).portfolioData || null, // Agregar portfolio
       settings: (professional as any).settings ? {
         showEmergencyService: (professional as any).settings.showEmergencyService || false,
