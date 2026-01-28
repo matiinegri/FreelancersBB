@@ -27,13 +27,17 @@ export async function POST() {
     for (const category of categories) {
       try {
         await prisma.category.upsert({
-          where: { id: category.id },
+          where: { name: category.name },
           update: {}, // No actualizar si ya existe
-          create: category
+          create: {
+            name: category.name,
+            description: category.description,
+            icon: category.icon
+          }
         })
 
       } catch (error) {
-
+        console.error(`Error creating category ${category.name}:`, error)
       }
     }
 
