@@ -30,7 +30,8 @@ export async function GET(request: NextRequest) {
               id: true,
               name: true,
               email: true,
-              phone: true
+              phone: true,
+              avatar: true
             }
           },
           categories: true
@@ -54,6 +55,7 @@ export async function GET(request: NextRequest) {
         name: professional.user.name,
         email: professional.user.email,
         phone: professional.user.phone,
+        profileImage: professional.user.avatar || null,
         description: professional.description,
         experience: professional.experience,
         location: professional.location,

@@ -2,6 +2,7 @@
 
 import { useState, useEffect, Suspense } from 'react'
 import { useSearchParams } from 'next/navigation'
+import Image from 'next/image'
 import { User, Settings, Eye, Phone, MessageCircle, Edit, Save, X, Briefcase, Clock, MapPin, DollarSign, Check, Crown, Star } from 'lucide-react'
 import Link from 'next/link'
 import { Header } from '@/components/Header'
@@ -19,6 +20,7 @@ interface Professional {
 
   isPremium: boolean
   verified: boolean
+  profileImage?: string | null
   categories: string
   totalJobs?: number
   rating?: number
@@ -212,9 +214,21 @@ function DashboardContent() {
           <div className="lg:col-span-1">
             <div className="bg-white rounded-lg shadow-sm p-6">
               <div className="text-center mb-6">
-                <div className="w-20 h-20 rounded-full bg-blue-100 flex items-center justify-center text-blue-600 font-bold text-2xl mx-auto mb-4">
-                  {professional.name.charAt(0).toUpperCase()}
-                </div>
+                {professional.profileImage ? (
+                  <div className="w-20 h-20 rounded-full mx-auto mb-4 overflow-hidden">
+                    <Image
+                      src={professional.profileImage}
+                      alt={professional.name}
+                      width={80}
+                      height={80}
+                      className="w-full h-full object-cover"
+                    />
+                  </div>
+                ) : (
+                  <div className="w-20 h-20 rounded-full bg-blue-100 flex items-center justify-center text-blue-600 font-bold text-2xl mx-auto mb-4">
+                    {professional.name.charAt(0).toUpperCase()}
+                  </div>
+                )}
                 <h2 className="text-xl font-bold text-gray-900">{professional.name}</h2>
                 <p className="text-blue-600">{professional.categories}</p>
                 <div className="flex items-center justify-center mt-2">
