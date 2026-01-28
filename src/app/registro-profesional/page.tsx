@@ -239,8 +239,8 @@ export default function ProfessionalRegistrationPage() {
         if (formData.categories.length === 0) {
           newErrors.categories = 'Debe seleccionar al menos una categoría'
         }
-        if (!formData.description || formData.description.length < 50) {
-          newErrors.description = 'Descripción debe tener al menos 50 caracteres'
+        if (!formData.description || formData.description.length < 30) {
+          newErrors.description = 'Descripción debe tener al menos 30 caracteres'
         }
         if (!formData.location) newErrors.location = 'Ubicación es requerida'
 
@@ -572,7 +572,7 @@ export default function ProfessionalRegistrationPage() {
                 onChange={handleInputChange}
               />
               <p className="text-sm text-gray-500 mt-1">
-                Mínimo 50 caracteres ({formData.description.length}/50)
+                Mínimo 30 caracteres ({formData.description.length}/30)
               </p>
               {errors.description && <p className="text-red-500 text-sm mt-1">{errors.description}</p>}
             </div>

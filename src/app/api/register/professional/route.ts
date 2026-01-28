@@ -17,7 +17,7 @@ const professionalRegistrationSchema = z.object({
 
   // Información profesional
   categories: z.array(z.string()).min(1, 'Debe seleccionar al menos una categoría'),
-  description: z.string().min(50, 'Descripción debe tener al menos 50 caracteres'),
+  description: z.string().min(30, 'Descripción debe tener al menos 30 caracteres'),
   experience: z.number().min(0, 'Experiencia no puede ser negativa'),
   location: z.string().min(1, 'Ubicación es requerida'),
 
