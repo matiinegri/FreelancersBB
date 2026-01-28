@@ -51,8 +51,8 @@ export function CategoriesSection() {
         <div className="max-w-7xl mx-auto px-4">
           <h3 className="text-3xl font-bold text-center text-gray-900 mb-12">Servicios Disponibles</h3>
           <div className="flex justify-center">
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-6 max-w-6xl w-full">
-              {[1, 2, 3, 4, 5, 6, 7, 8].map((i) => (
+            <div className="grid grid-cols-2 md:grid-cols-5 gap-4 md:gap-6 w-full">
+              {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((i) => (
                 <div key={i} className="text-center p-6 bg-gray-50 rounded-lg animate-pulse">
                   <div className="w-12 h-12 bg-gray-300 rounded mx-auto mb-3"></div>
                   <div className="w-16 h-4 bg-gray-300 rounded mx-auto"></div>
@@ -83,7 +83,7 @@ export function CategoriesSection() {
       <div className="max-w-7xl mx-auto px-4">
         <h3 className="text-3xl font-bold text-center text-gray-900 mb-12">Servicios Disponibles</h3>
         <div className="flex justify-center">
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-6 max-w-6xl w-full">
+          <div className="grid grid-cols-2 md:grid-cols-5 gap-4 md:gap-6 w-full">
             {categories.map((category) => (
               <div
                 key={category.id}

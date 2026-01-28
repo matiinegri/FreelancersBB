@@ -82,6 +82,22 @@ export async function GET() {
         icon: '🧹',
         active: true,
         createdAt: new Date().toISOString()
+      },
+      {
+        id: 'instalacion-aa',
+        name: 'Instalación de AA',
+        description: 'Instalación, mantenimiento y reparación de aires acondicionados',
+        icon: '❄️',
+        active: true,
+        createdAt: new Date().toISOString()
+      },
+      {
+        id: 'cuidador-mascotas',
+        name: 'Cuidador de Mascotas',
+        description: 'Cuidado, paseo y asistencia de mascotas',
+        icon: '🐾',
+        active: true,
+        createdAt: new Date().toISOString()
       }
     ]
 
