@@ -97,7 +97,8 @@ function DashboardContent() {
   const loadServiceRequests = async (userId: string) => {
     try {
       setLoadingRequests(true)
-      const response = await fetch(`/api/services?status=OPEN&limit=5`)
+      // Filtrar por las categorías del profesional
+      const response = await fetch(`/api/services?status=OPEN&limit=5&professionalId=${userId}`)
       if (response.ok) {
         const data = await response.json()
         setServiceRequests(data)
@@ -169,7 +170,11 @@ function DashboardContent() {
 
   const handleContactClient = (request: ServiceRequest) => {
     const message = `Hola! Vi tu solicitud de "${request.title}" en FreelancersBB y me interesa ayudarte. ¿Podemos conversar sobre el proyecto?`
-    const phone = request.client?.phone || '1234567890' // Número por defecto si no hay
+    const phone = request.client?.phone
+    if (!phone) {
+      showError('El cliente no tiene número de teléfono registrado')
+      return
+    }
     const whatsappUrl = `https://wa.me/549${phone.replace(/\D/g, '')}?text=${encodeURIComponent(message)}`
     window.open(whatsappUrl, '_blank')
   }

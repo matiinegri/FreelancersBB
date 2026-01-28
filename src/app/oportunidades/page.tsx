@@ -1,7 +1,7 @@
 'use client'
 
 import { useState, useEffect } from 'react'
-import { ArrowLeft, Clock, MapPin, DollarSign, Phone, Search, Briefcase, User } from 'lucide-react'
+import { ArrowLeft, Clock, MapPin, DollarSign, Phone, Search, Briefcase, User, Tag } from 'lucide-react'
 import { Header } from '@/components/Header'
 import { useNotification } from '@/components/NotificationProvider'
 
@@ -14,6 +14,11 @@ interface ServiceRequest {
   urgency: string
   preferredContact: string
   createdAt: string
+  category: {
+    id: string
+    name: string
+    icon?: string
+  }
   client: {
     name: string
     phone?: string
@@ -32,7 +37,7 @@ export default function OpportunityListPage() {
     // Verificar autenticación
     const userId = localStorage.getItem('userId')
     const userRole = localStorage.getItem('userRole')
-    
+
     if (!userId || userRole !== 'PROFESSIONAL') {
       window.location.href = '/login'
       return
@@ -44,7 +49,12 @@ export default function OpportunityListPage() {
   const loadAllServiceRequests = async () => {
     try {
       setLoading(true)
-      const response = await fetch('/api/services?limit=50')
+      // Obtener el userId del profesional para filtrar por sus categorías
+      const userId = localStorage.getItem('userId')
+      const url = userId
+        ? `/api/services?limit=50&professionalId=${userId}`
+        : '/api/services?limit=50'
+      const response = await fetch(url)
       if (response.ok) {
         const data = await response.json()
         setServiceRequests(data || [])
@@ -60,9 +70,9 @@ export default function OpportunityListPage() {
 
   const getUrgencyColor = (urgency: string) => {
     switch (urgency.toLowerCase()) {
-      case 'urgent': 
+      case 'urgent':
       case 'high': return 'text-red-600 bg-red-50 border-red-200'
-      case 'normal': 
+      case 'normal':
       case 'medium': return 'text-yellow-600 bg-yellow-50 border-yellow-200'
       case 'low': return 'text-green-600 bg-green-50 border-green-200'
       default: return 'text-gray-600 bg-gray-50 border-gray-200'
@@ -101,12 +111,12 @@ export default function OpportunityListPage() {
   // Filtrar oportunidades
   const filteredRequests = serviceRequests.filter(request => {
     const matchesSearch = request.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                         request.description.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                         request.location.toLowerCase().includes(searchTerm.toLowerCase())
-    
+      request.description.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      request.location.toLowerCase().includes(searchTerm.toLowerCase())
+
     const matchesUrgency = !urgencyFilter || request.urgency.toLowerCase() === urgencyFilter.toLowerCase()
-    
-    const matchesBudget = !budgetFilter || 
+
+    const matchesBudget = !budgetFilter ||
       (budgetFilter === 'hasta-10000' && request.budget && request.budget <= 10000) ||
       (budgetFilter === '10000-30000' && request.budget && request.budget > 10000 && request.budget <= 30000) ||
       (budgetFilter === '30000-mas' && request.budget && request.budget > 30000) ||
@@ -119,7 +129,7 @@ export default function OpportunityListPage() {
     // Verificar que el usuario esté autenticado
     const userId = localStorage.getItem('userId')
     const userRole = localStorage.getItem('userRole')
-    
+
     if (!userId) {
       showError('Debes iniciar sesión para contactar clientes')
       window.location.href = '/login'
@@ -132,7 +142,11 @@ export default function OpportunityListPage() {
     }
 
     const message = `Hola! Vi tu solicitud de "${request.title}" en FreelancersBB y me interesa ayudarte. ¿Podemos conversar sobre el proyecto?`
-    const phone = request.client?.phone || '1234567890'
+    const phone = request.client?.phone
+    if (!phone) {
+      showError('El cliente no tiene número de teléfono registrado')
+      return
+    }
     const whatsappUrl = `https://wa.me/549${phone.replace(/\D/g, '')}?text=${encodeURIComponent(message)}`
     window.open(whatsappUrl, '_blank')
   }
@@ -140,22 +154,22 @@ export default function OpportunityListPage() {
   return (
     <div className="min-h-screen bg-gray-50">
       <Header />
-      
+
       <div className="max-w-6xl mx-auto px-4 py-8">
         {/* Header con navegación */}
         <div className="mb-8">
-          <button 
+          <button
             onClick={() => window.history.back()}
             className="inline-flex items-center text-blue-600 hover:text-blue-700 mb-4"
           >
             <ArrowLeft className="mr-2" size={20} />
             Volver al Dashboard
           </button>
-          
+
           <div className="flex items-center justify-between">
             <div>
-              <h1 className="text-3xl font-bold text-gray-900 mb-2">Todas las Oportunidades</h1>
-              <p className="text-gray-600">Explora todos los trabajos disponibles en tu área</p>
+              <h1 className="text-3xl font-bold text-gray-900 mb-2">Oportunidades para Ti</h1>
+              <p className="text-gray-600">Trabajos disponibles en tu rubro profesional</p>
             </div>
             <div className="flex items-center text-sm text-gray-500">
               <Briefcase className="mr-2" size={16} />
@@ -167,7 +181,7 @@ export default function OpportunityListPage() {
         {/* Filtros */}
         <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6 mb-6">
           <h3 className="text-lg font-semibold text-gray-900 mb-4">Filtros de búsqueda</h3>
-          
+
           <div className="grid md:grid-cols-3 gap-4">
             {/* Búsqueda por texto */}
             <div className="relative">
@@ -242,7 +256,7 @@ export default function OpportunityListPage() {
               {serviceRequests.length === 0 ? 'No hay oportunidades disponibles' : 'No se encontraron oportunidades'}
             </h3>
             <p className="text-gray-600">
-              {serviceRequests.length === 0 
+              {serviceRequests.length === 0
                 ? 'Vuelve más tarde para ver nuevas oportunidades de trabajo.'
                 : 'Intenta ajustar tus filtros de búsqueda.'
               }
@@ -254,15 +268,18 @@ export default function OpportunityListPage() {
               <div key={request.id} className="bg-white rounded-lg shadow-sm border border-gray-200 p-6 hover:shadow-md transition-shadow">
                 <div className="flex justify-between items-start mb-4">
                   <div className="flex-1">
-                    <div className="flex items-center gap-3 mb-2">
+                    <div className="flex items-center gap-3 mb-2 flex-wrap">
                       <h3 className="text-xl font-semibold text-gray-900">{request.title}</h3>
+                      <span className="px-2 py-1 text-xs font-medium rounded-full border bg-blue-50 text-blue-700 border-blue-200">
+                        {request.category?.icon} {request.category?.name || 'Sin categoría'}
+                      </span>
                       <span className={`px-2 py-1 text-xs font-medium rounded-full border ${getUrgencyColor(request.urgency)}`}>
                         {getUrgencyText(request.urgency)}
                       </span>
                     </div>
-                    
+
                     <p className="text-gray-600 mb-3">{request.description}</p>
-                    
+
                     <div className="flex flex-wrap gap-4 text-sm text-gray-500">
                       <div className="flex items-center">
                         <User className="mr-1" size={16} />

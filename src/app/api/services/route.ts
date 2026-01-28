@@ -191,6 +191,7 @@ export async function GET(request: NextRequest) {
     const location = searchParams.get('location')
     const status = searchParams.get('status') || 'OPEN'
     const limit = searchParams.get('limit') ? parseInt(searchParams.get('limit')!) : 50
+    const professionalId = searchParams.get('professionalId')
 
     try {
       // Construir filtros
@@ -200,6 +201,23 @@ export async function GET(request: NextRequest) {
 
       if (category) {
         where.categoryId = category
+      }
+
+      // Si hay professionalId, filtrar por las categorías del profesional
+      if (professionalId) {
+        const professional = await prisma.professional.findUnique({
+          where: { userId: professionalId },
+          include: {
+            categories: {
+              select: { id: true }
+            }
+          }
+        })
+
+        if (professional && professional.categories.length > 0) {
+          const categoryIds = professional.categories.map(c => c.id)
+          where.categoryId = { in: categoryIds }
+        }
       }
 
       if (location) {
@@ -216,7 +234,8 @@ export async function GET(request: NextRequest) {
           category: true,
           client: {
             select: {
-              name: true
+              name: true,
+              phone: true
             }
           }
         },
