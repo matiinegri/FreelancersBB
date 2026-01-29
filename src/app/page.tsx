@@ -98,7 +98,7 @@ export default function HomePage() {
             <div>
               <h4 className="text-lg font-semibold mb-4">Contacto</h4>
               <p className="text-gray-400">Bahía Blanca, Buenos Aires</p>
-              <p className="text-gray-400">info@freelancersbb.com</p>
+              <p className="text-gray-400">freelancersbb1@gmail.com</p>
             </div>
           </div>
           <div className="border-t border-gray-800 mt-8 pt-8 text-center text-gray-400 flex flex-col md:flex-row justify-between items-center">

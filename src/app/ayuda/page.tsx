@@ -47,7 +47,9 @@ export default function AyudaPage() {
                     </p>
                     <a
                       href="mailto:freelancersbb1@gmail.com"
-                      className="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition-colors inline-block"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition-colors inline-block cursor-pointer"
                     >
                       freelancersbb1@gmail.com
                     </a>

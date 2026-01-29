@@ -1,10 +1,33 @@
 'use client'
 
+import { useState, useEffect } from 'react'
 import { Header } from '@/components/Header'
 import Link from 'next/link'
-import { ArrowLeft, Zap, Crown, Star, Check, X } from 'lucide-react'
+import { ArrowLeft, Zap, Star, Check, X, AlertCircle } from 'lucide-react'
 
 export default function PlanesPage() {
+  const [isProfessional, setIsProfessional] = useState(false)
+  const [isLoggedIn, setIsLoggedIn] = useState(false)
+  const [showLoginModal, setShowLoginModal] = useState(false)
+
+  useEffect(() => {
+    const userId = localStorage.getItem('userId')
+    const userRole = localStorage.getItem('userRole')
+
+    setIsLoggedIn(!!userId)
+    setIsProfessional(userRole === 'PROFESSIONAL')
+  }, [])
+
+  const handlePremiumClick = (e: React.MouseEvent) => {
+    // Si no es profesional logueado, mostrar modal
+    if (!isProfessional) {
+      e.preventDefault()
+      setShowLoginModal(true)
+      return
+    }
+    // Si es profesional, permitir la redirección a MercadoPago
+  }
+
   const plans = [
     {
       name: 'Plan Básico',
@@ -150,6 +173,7 @@ export default function PlanesPage() {
                   {plan.name === 'Plan Premium' ? (
                     <a
                       href="https://www.mercadopago.com.ar/subscriptions/checkout?preapproval_plan_id=7298a74d6ccf4daf96f45e637e7487c2"
+                      onClick={handlePremiumClick}
                       className={`block w-full py-3 px-6 rounded-lg font-semibold transition-colors text-center ${plan.color === 'blue'
                         ? 'bg-blue-600 text-white hover:bg-blue-700'
                         : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
@@ -230,6 +254,48 @@ export default function PlanesPage() {
           </div>
         </div>
       </div>
+
+      {/* Modal de Login Requerido */}
+      {showLoginModal && (
+        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+          <div className="bg-white rounded-2xl p-8 max-w-md w-full shadow-2xl">
+            <div className="flex justify-center mb-6">
+              <div className="w-16 h-16 bg-yellow-100 rounded-full flex items-center justify-center">
+                <AlertCircle className="w-8 h-8 text-yellow-600" />
+              </div>
+            </div>
+            <h3 className="text-2xl font-bold text-gray-900 text-center mb-4">
+              {isLoggedIn ? 'Solo para Profesionales' : 'Inicio de Sesión Requerido'}
+            </h3>
+            <p className="text-gray-600 text-center mb-8">
+              {isLoggedIn
+                ? 'El Plan Premium está disponible únicamente para usuarios registrados como profesionales. Si sos un profesional, iniciá sesión con tu cuenta.'
+                : 'Para contratar el Plan Premium, primero debés iniciar sesión como profesional. Si aún no tenés una cuenta, podés registrarte gratis.'
+              }
+            </p>
+            <div className="space-y-3">
+              <Link
+                href="/login"
+                className="block w-full py-3 px-6 bg-blue-600 text-white rounded-lg font-semibold text-center hover:bg-blue-700 transition-colors"
+              >
+                Iniciar Sesión
+              </Link>
+              <Link
+                href="/registro-profesional"
+                className="block w-full py-3 px-6 bg-gray-100 text-gray-700 rounded-lg font-semibold text-center hover:bg-gray-200 transition-colors"
+              >
+                Registrarse como Profesional
+              </Link>
+              <button
+                onClick={() => setShowLoginModal(false)}
+                className="block w-full py-3 px-6 text-gray-500 rounded-lg font-medium text-center hover:text-gray-700 transition-colors"
+              >
+                Cerrar
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   )
 }

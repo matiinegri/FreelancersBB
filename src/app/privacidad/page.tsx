@@ -35,7 +35,7 @@ export default function PrivacyPage() {
 
                     <section>
                         <h2 className="text-xl font-semibold text-gray-900 mb-3">5. Contacto</h2>
-                        <p>Si tienes preguntas sobre esta política, contáctanos a través de nuestro formulario de ayuda o al correo info@freelancersbb.com.</p>
+                        <p>Si tienes preguntas sobre esta política, contáctanos a través de nuestro formulario de ayuda o al correo freelancersbb1@gmail.com.</p>
                     </section>
 
                     <p className="text-sm text-gray-500 mt-8">Última actualización: Noviembre 2025</p>
