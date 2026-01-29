@@ -3,6 +3,7 @@ import { Inter } from 'next/font/google'
 import './globals.css'
 import { NotificationProvider } from '@/components/NotificationProvider'
 import { ChatFloatingButton } from '@/components/chat/ChatFloatingButton'
+import { Analytics } from "@vercel/analytics/next"
 
 const inter = Inter({ subsets: ['latin'] })
 
@@ -39,6 +40,7 @@ export default function RootLayout({
           {children}
           <ChatFloatingButton />
         </NotificationProvider>
+        <Analytics />
       </body>
     </html>
   )
