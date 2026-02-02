@@ -255,7 +255,7 @@ export default function MisSolicitudesPage() {
                         </div>
 
                         <p className="text-gray-600 mb-6">
-                            ¿Estás seguro de que deseas cancelar la solicitud <strong>"{selectedRequest.title}"</strong>?
+                            ¿Estás seguro de que deseas cancelar la solicitud <strong>&ldquo;{selectedRequest.title}&rdquo;</strong>?
                             Los profesionales ya no podrán contactarte por este servicio.
                         </p>
 
