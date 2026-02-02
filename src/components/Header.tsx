@@ -89,6 +89,12 @@ export function Header() {
                   </>
                 )}
 
+                {userRole === 'CLIENT' && (
+                  <Link href="/mis-solicitudes" className="text-gray-700 hover:text-blue-600 transition-colors">
+                    Mis Solicitudes
+                  </Link>
+                )}
+
                 <button
                   onClick={handleLogout}
                   className="text-gray-700 hover:text-red-600 transition-colors flex items-center"
@@ -199,6 +205,16 @@ export function Header() {
                       Editar Perfil
                     </Link>
                   </>
+                )}
+
+                {userRole === 'CLIENT' && (
+                  <Link
+                    href="/mis-solicitudes"
+                    className="block px-3 py-2 rounded-md text-base font-medium text-gray-700 hover:text-blue-600 hover:bg-gray-50"
+                    onClick={() => setIsMenuOpen(false)}
+                  >
+                    Mis Solicitudes
+                  </Link>
                 )}
 
                 <button

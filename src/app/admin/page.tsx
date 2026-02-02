@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
-import { Users, UserCheck, DollarSign, Activity, Check, X, AlertCircle } from 'lucide-react'
+import { Users, UserCheck, DollarSign, Activity, Check, X, AlertCircle, FileText } from 'lucide-react'
 import { useNotification } from '@/components/NotificationProvider'
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer, LineChart, Line } from 'recharts'
 
@@ -50,6 +50,26 @@ interface Notification {
     }
 }
 
+interface ServiceRequest {
+    id: string
+    title: string
+    description: string
+    location: string
+    status: string
+    urgency: string
+    createdAt: string
+    category: {
+        name: string
+        icon: string
+    }
+    client: {
+        id: string
+        name: string | null
+        email: string
+        phone: string | null
+    }
+}
+
 export default function AdminDashboard() {
     const router = useRouter()
     const { showSuccess, showError } = useNotification()
@@ -57,7 +77,8 @@ export default function AdminDashboard() {
     const [pendingPros, setPendingPros] = useState<Professional[]>([])
     const [users, setUsers] = useState<User[]>([])
     const [notifications, setNotifications] = useState<Notification[]>([])
-    const [activeTab, setActiveTab] = useState<'dashboard' | 'users' | 'notifications'>('dashboard')
+    const [serviceRequests, setServiceRequests] = useState<ServiceRequest[]>([])
+    const [activeTab, setActiveTab] = useState<'dashboard' | 'users' | 'notifications' | 'requests'>('dashboard')
     const [loading, setLoading] = useState(true)
 
     useEffect(() => {
@@ -86,6 +107,7 @@ export default function AdminDashboard() {
                     fetchPendingPros(userId)
                     fetchUsers(userId)
                     fetchNotifications(userId)
+                    fetchServiceRequests(userId)
                 }
             } catch (error) {
                 console.error('Error checking admin:', error)
@@ -137,6 +159,20 @@ export default function AdminDashboard() {
             }
         } catch (error) {
             console.error('Error fetching notifications:', error)
+        }
+    }
+
+    const fetchServiceRequests = async (userId: string) => {
+        try {
+            const response = await fetch('/api/admin/service-requests', {
+                headers: { 'x-user-id': userId }
+            })
+            if (response.ok) {
+                const data = await response.json()
+                setServiceRequests(data.serviceRequests)
+            }
+        } catch (error) {
+            console.error('Error fetching service requests:', error)
         }
     }
 
@@ -227,6 +263,15 @@ export default function AdminDashboard() {
                             className={`px-4 py-2 rounded-md ${activeTab === 'notifications' ? 'bg-blue-600 text-white' : 'bg-white text-gray-600'}`}
                         >
                             Notificaciones
+                        </button>
+                        <button
+                            onClick={() => setActiveTab('requests')}
+                            className={`px-4 py-2 rounded-md ${activeTab === 'requests' ? 'bg-blue-600 text-white' : 'bg-white text-gray-600'}`}
+                        >
+                            <span className="flex items-center">
+                                <FileText size={16} className="mr-1" />
+                                Solicitudes
+                            </span>
                         </button>
                     </div>
                 </div>
@@ -460,6 +505,78 @@ export default function AdminDashboard() {
                             </table>
                         </div>
                     </div>
+                ) : activeTab === 'requests' ? (
+                    <div className="bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden">
+                        <div className="px-6 py-4 border-b border-gray-200">
+                            <h2 className="text-lg font-semibold text-gray-900">Solicitudes de Servicio</h2>
+                            <p className="text-sm text-gray-500 mt-1">Total: {serviceRequests.length} solicitudes</p>
+                        </div>
+                        {serviceRequests.length === 0 ? (
+                            <div className="p-8 text-center text-gray-500">
+                                No hay solicitudes de servicio registradas
+                            </div>
+                        ) : (
+                            <div className="overflow-x-auto">
+                                <table className="min-w-full divide-y divide-gray-200">
+                                    <thead className="bg-gray-50">
+                                        <tr>
+                                            <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Categoría</th>
+                                            <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Título</th>
+                                            <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Cliente</th>
+                                            <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Ubicación</th>
+                                            <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Estado</th>
+                                            <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Fecha</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody className="bg-white divide-y divide-gray-200">
+                                        {serviceRequests.map((req) => (
+                                            <tr key={req.id}>
+                                                <td className="px-6 py-4 whitespace-nowrap">
+                                                    <div className="flex items-center">
+                                                        <span className="text-xl mr-2">{req.category?.icon || '📋'}</span>
+                                                        <span className="text-sm text-gray-900">{req.category?.name || 'Sin categoría'}</span>
+                                                    </div>
+                                                </td>
+                                                <td className="px-6 py-4">
+                                                    <div className="text-sm font-medium text-gray-900">{req.title}</div>
+                                                    <div className="text-xs text-gray-500 truncate max-w-xs">{req.description}</div>
+                                                </td>
+                                                <td className="px-6 py-4 whitespace-nowrap">
+                                                    <div className="text-sm text-gray-900">{req.client?.name || 'Sin nombre'}</div>
+                                                    <div className="text-xs text-gray-500">{req.client?.email}</div>
+                                                    {req.client?.phone && (
+                                                        <div className="text-xs text-gray-500">{req.client.phone}</div>
+                                                    )}
+                                                </td>
+                                                <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                                                    {req.location}
+                                                </td>
+                                                <td className="px-6 py-4 whitespace-nowrap">
+                                                    <span className={`px-2 inline-flex text-xs leading-5 font-semibold rounded-full ${req.status === 'OPEN' ? 'bg-green-100 text-green-800' :
+                                                            req.status === 'CANCELLED' ? 'bg-red-100 text-red-800' :
+                                                                req.status === 'COMPLETED' ? 'bg-blue-100 text-blue-800' :
+                                                                    'bg-gray-100 text-gray-800'
+                                                        }`}>
+                                                        {req.status === 'OPEN' ? 'Abierta' :
+                                                            req.status === 'CANCELLED' ? 'Cancelada' :
+                                                                req.status === 'COMPLETED' ? 'Completada' : req.status}
+                                                    </span>
+                                                    {req.urgency === 'URGENT' && (
+                                                        <span className="ml-1 px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-red-100 text-red-800">
+                                                            URGENTE
+                                                        </span>
+                                                    )}
+                                                </td>
+                                                <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                                                    {new Date(req.createdAt).toLocaleDateString()}
+                                                </td>
+                                            </tr>
+                                        ))}
+                                    </tbody>
+                                </table>
+                            </div>
+                        )}
+                    </div>
                 ) : (
                     <div className="bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden">
                         <div className="px-6 py-4 border-b border-gray-200">
@@ -481,9 +598,9 @@ export default function AdminDashboard() {
                                         <tr key={notif.id}>
                                             <td className="px-6 py-4 whitespace-nowrap">
                                                 <span className={`px-2 inline-flex text-xs leading-5 font-semibold rounded-full ${notif.type === 'SUCCESS' ? 'bg-green-100 text-green-800' :
-                                                        notif.type === 'WARNING' ? 'bg-yellow-100 text-yellow-800' :
-                                                            notif.type === 'ERROR' ? 'bg-red-100 text-red-800' :
-                                                                'bg-blue-100 text-blue-800'
+                                                    notif.type === 'WARNING' ? 'bg-yellow-100 text-yellow-800' :
+                                                        notif.type === 'ERROR' ? 'bg-red-100 text-red-800' :
+                                                            'bg-blue-100 text-blue-800'
                                                     }`}>
                                                     {notif.type}
                                                 </span>
