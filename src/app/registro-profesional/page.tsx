@@ -37,49 +37,32 @@ export default function ProfessionalRegistrationPage() {
     return strength
   }
 
-  const setDefaultCategories = () => {
-    console.log('⚠️ Fallback: Usando categorías por defecto')
-    const defaultCategories = [
-      { id: 'cm5fzfngi00004d3nqeeg8i3c', name: 'Electricidad', icon: '⚡' },
-      { id: 'cm5fzfngi00014d3n8yf2h1kr', name: 'Plomería', icon: '🔧' },
-      { id: 'cm5fzfngi00024d3nqhjm9x8v', name: 'Albañilería', icon: '🧱' },
-      { id: 'cm5fzfngi00034d3n3r5k7w2p', name: 'Carpintería', icon: '🪚' },
-      { id: 'cm5fzfngi00044d3nxm8l6q9t', name: 'Pintura', icon: '🎨' },
-      { id: 'cm5fzfngi00054d3ny9n4k2c8', name: 'Gas', icon: '🔥' },
-      { id: 'cm5fzfngi00064d3nz3x7j8f1', name: 'Jardinería', icon: '🌱' },
-      { id: 'cm5fzfngi00074d3nm7q9p5h4', name: 'Limpieza', icon: '🧽' },
-      { id: 'cm5fzfngi00084d3naa1b2c3d', name: 'Instalación de AA', icon: '❄️' },
-      { id: 'cm5fzfngi00094d3nbb2c3d4e', name: 'Cuidador de Mascotas', icon: '🐾' },
-      { id: 'cm5fzfngi00104d3ncc3d4e5f', name: 'Arreglo de Heladeras', icon: '🧊' },
-      { id: 'cm5fzfngi00114d3ndd4e5f6g', name: 'Cerrajería', icon: '🔑' },
-      { id: 'cm5fzfngi00124d3nee5f6g7h', name: 'Diseño y Remodelaciones', icon: '🏠' },
-      { id: 'cm5fzfngi00134d3nff6g7h8i', name: 'Fotografía', icon: '📸' },
-      { id: 'cm5fzfngi00144d3ngg7h8i9j', name: 'Herrería', icon: '⚙️' },
-      { id: 'cm5fzfngi00154d3nhh8i9j0k', name: 'Mudanzas', icon: '🚚' }
-    ]
-    setCategories(defaultCategories)
+  const [loadingCategories, setLoadingCategories] = useState(false)
+  const [categoriesError, setCategoriesError] = useState(false)
+
+
+  const loadCategories = async () => {
+    setLoadingCategories(true)
+    setCategoriesError(false)
+    try {
+      const response = await fetch('/api/categories')
+      if (response.ok) {
+        const data = await response.json()
+        setCategories(data)
+      } else {
+        setCategoriesError(true)
+        showError('No se pudieron cargar las categorías')
+      }
+    } catch (error) {
+      console.error('Error loading categories:', error)
+      setCategoriesError(true)
+      showError('Error de conexión al cargar categorías')
+    } finally {
+      setLoadingCategories(false)
+    }
   }
 
-  // Cargar categorías desde la API
   useEffect(() => {
-    const loadCategories = async () => {
-      try {
-        const response = await fetch('/api/categories')
-        if (response.ok) {
-          const data = await response.json()
-          setCategories(data)
-        } else {
-          // Si falla la API, usar categorías por defecto
-
-          setDefaultCategories()
-        }
-      } catch (error) {
-        console.error('Error loading categories:', error)
-        // Si hay error, usar categorías por defecto
-        setDefaultCategories()
-      }
-    }
-
     loadCategories()
 
     // Check if user came back from MercadoPago (account was already created)
@@ -542,27 +525,44 @@ export default function ProfessionalRegistrationPage() {
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-4">Categorías de servicio *</label>
               <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-                {categories.map((category) => (
-                  <label
-                    key={category.id}
-                    className={`relative flex flex-col items-center p-4 border-2 rounded-lg cursor-pointer transition-colors bg-white ${formData.categories.includes(category.id)
-                      ? 'border-blue-500 bg-blue-50'
-                      : 'border-gray-200 hover:border-gray-300'
-                      }`}
-                  >
-                    <input
-                      type="checkbox"
-                      className="sr-only"
-                      checked={formData.categories.includes(category.id)}
-                      onChange={() => handleCategoryToggle(category.id)}
-                    />
-                    <span className="text-2xl mb-2">{category.icon}</span>
-                    <span className="text-sm font-medium text-center text-gray-900">{category.name}</span>
-                    {formData.categories.includes(category.id) && (
-                      <CheckCircle className="absolute top-2 right-2 text-blue-500" size={16} />
-                    )}
-                  </label>
-                ))}
+                {loadingCategories ? (
+                  <div className="col-span-full py-8 text-center text-gray-500">
+                    Cargando categorías...
+                  </div>
+                ) : categoriesError ? (
+                  <div className="col-span-full py-8 text-center">
+                    <p className="text-red-500 mb-4">Error al cargar categorías</p>
+                    <button
+                      type="button"
+                      onClick={loadCategories}
+                      className="px-4 py-2 bg-blue-100 text-blue-700 rounded-lg hover:bg-blue-200"
+                    >
+                      Reintentar
+                    </button>
+                  </div>
+                ) : (
+                  categories.map((category) => (
+                    <label
+                      key={category.id}
+                      className={`relative flex flex-col items-center p-4 border-2 rounded-lg cursor-pointer transition-colors bg-white ${formData.categories.includes(category.id)
+                        ? 'border-blue-500 bg-blue-50'
+                        : 'border-gray-200 hover:border-gray-300'
+                        }`}
+                    >
+                      <input
+                        type="checkbox"
+                        className="sr-only"
+                        checked={formData.categories.includes(category.id)}
+                        onChange={() => handleCategoryToggle(category.id)}
+                      />
+                      <span className="text-2xl mb-2">{category.icon}</span>
+                      <span className="text-sm font-medium text-center text-gray-900">{category.name}</span>
+                      {formData.categories.includes(category.id) && (
+                        <CheckCircle className="absolute top-2 right-2 text-blue-500" size={16} />
+                      )}
+                    </label>
+                  ))
+                )}
               </div>
               {errors.categories && <p className="text-red-500 text-sm mt-2">{errors.categories}</p>}
             </div>

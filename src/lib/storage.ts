@@ -16,10 +16,12 @@ if (hasCloudinary) {
 }
 
 export async function saveFile(file: File, folder: string = 'uploads'): Promise<string> {
+    const start = Date.now()
     const buffer = Buffer.from(await file.arrayBuffer())
 
     // Si Cloudinary está configurado, usarlo
     if (hasCloudinary) {
+        console.log(`📤 Uploading to Cloudinary...`)
         return new Promise((resolve, reject) => {
             // Necesitamos escribir un archivo temporal para subirlo a Cloudinary, o usar stream
             // Para simplificar en Vercel (que tiene sistema de archivos de solo lectura excepto /tmp)
@@ -28,8 +30,12 @@ export async function saveFile(file: File, folder: string = 'uploads'): Promise<
             const uploadStream = cloudinary.uploader.upload_stream(
                 { folder: `freelancers-bb/${folder}` },
                 (error, result) => {
-                    if (error) return reject(error)
+                    if (error) {
+                        console.error('❌ Cloudinary upload failed:', error)
+                        return reject(error)
+                    }
                     if (!result) return reject(new Error('Upload failed'))
+                    console.log(`✅ Upload info: ${Date.now() - start}ms`)
                     resolve(result.secure_url)
                 }
             )
@@ -56,5 +62,6 @@ export async function saveFile(file: File, folder: string = 'uploads'): Promise<
     const filepath = path.join(uploadDir, filename)
     await writeFile(filepath, buffer)
 
+    console.log(`✅ File saved locally: ${Date.now() - start}ms`)
     return `/${folder}/${filename}`
 }

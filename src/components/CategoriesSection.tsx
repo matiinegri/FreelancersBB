@@ -32,7 +32,34 @@ export function CategoriesSection() {
       .then(data => {
         // Asegurar que data es un array
         if (Array.isArray(data)) {
-          setCategories(data)
+          // Ordenar categorías según prioridad solicitada
+          const priorityOrder = [
+            'Albañilería',
+            'Carpintería',
+            'Electricidad',
+            'Gas',
+            'Plomería',
+            'Instalación de AA',
+            'Herrería',
+            'Mudanzas',
+            'Jardinería'
+          ]
+
+          const sortedCategories = [...data].sort((a, b) => {
+            const indexA = priorityOrder.findIndex(p => p.toLowerCase() === a.name.toLowerCase())
+            const indexB = priorityOrder.findIndex(p => p.toLowerCase() === b.name.toLowerCase())
+
+            // Si ambos están en la lista de prioridad, ordenar por su posición en ella
+            if (indexA !== -1 && indexB !== -1) return indexA - indexB
+            // Si solo A está en la lista, va primero
+            if (indexA !== -1) return -1
+            // Si solo B está en la lista, va primero
+            if (indexB !== -1) return 1
+            // Si ninguno está, ordenar alfabéticamente
+            return a.name.localeCompare(b.name)
+          })
+
+          setCategories(sortedCategories)
         } else {
           console.error('Expected array but got:', data)
           setCategories([])

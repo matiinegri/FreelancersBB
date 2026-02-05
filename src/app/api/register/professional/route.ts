@@ -100,10 +100,15 @@ export async function POST(request: NextRequest) {
         )
       }
 
+      console.log('✅ Categorías validadas correctamente')
+
       // Hash de la contraseña
+      const hashStart = Date.now()
       const hashedPassword = await bcrypt.hash(validatedData.password, 12)
+      console.log(`⏱️ Hash password took ${Date.now() - hashStart}ms`)
 
       // Crear usuario y profesional en una transacción
+      const dbStart = Date.now()
       const result = await prisma.$transaction(async (tx: any) => {
         // Crear usuario
         const user = await tx.user.create({
@@ -147,9 +152,11 @@ export async function POST(request: NextRequest) {
 
         return { user, professional }
       })
+      console.log(`⏱️ DB Transaction took ${Date.now() - dbStart}ms`)
 
       // Enviar email de bienvenida
       try {
+        const emailStart = Date.now()
         const { sendEmail } = await import('@/lib/email')
         await sendEmail({
           to: validatedData.email,
@@ -160,6 +167,7 @@ export async function POST(request: NextRequest) {
             <p>Tu perfil está siendo revisado. Te notificaremos cuando esté activo.</p>
           `
         })
+        console.log(`⏱️ Email sending took ${Date.now() - emailStart}ms`)
       } catch (emailError) {
         console.error('Error sending welcome email:', emailError)
         // No fallar el registro si falla el email

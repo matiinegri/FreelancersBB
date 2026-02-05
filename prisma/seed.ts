@@ -523,7 +523,7 @@ async function main() {
   console.log('🎉 Seeding completed!')
   console.log('')
   console.log('📊 Datos creados:')
-  console.log('   • 10 categorías de servicios')
+  console.log('   • 16 categorías de servicios')
   console.log('   • 5 clientes de prueba')
   console.log('   • 8 profesionales de prueba')
   console.log('   • 11 solicitudes de servicios')
