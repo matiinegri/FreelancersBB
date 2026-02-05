@@ -1,8 +1,8 @@
 'use client'
 
-import { useState, useEffect } from 'react'
+import { useState, useEffect, Suspense } from 'react'
 import { useSearchParams } from 'next/navigation'
-import { Search, MapPin, Star, Phone, MessageCircle, Loader2 } from 'lucide-react'
+import { Search, MapPin, Star, MessageCircle, Loader2 } from 'lucide-react'
 import Link from 'next/link'
 import { Header } from '@/components/Header'
 import { VerificationBadge } from '@/components/VerificationBadge'
@@ -28,7 +28,7 @@ interface Professional {
   profileImage?: string | null
 }
 
-export default function ProfessionalsPage() {
+function ProfessionalsContent() {
   const searchParams = useSearchParams()
   const categoryFromUrl = searchParams.get('category')
 
@@ -271,5 +271,25 @@ export default function ProfessionalsPage() {
         )}
       </div>
     </div>
+  )
+}
+
+function LoadingFallback() {
+  return (
+    <div className="min-h-screen bg-gray-50">
+      <Header />
+      <div className="flex justify-center items-center py-24">
+        <Loader2 className="animate-spin text-blue-600" size={48} />
+        <span className="ml-3 text-gray-600">Cargando...</span>
+      </div>
+    </div>
+  )
+}
+
+export default function ProfessionalsPage() {
+  return (
+    <Suspense fallback={<LoadingFallback />}>
+      <ProfessionalsContent />
+    </Suspense>
   )
 }
