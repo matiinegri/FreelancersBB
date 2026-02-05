@@ -57,6 +57,36 @@ async function main() {
       name: 'Cuidador de Mascotas',
       description: 'Cuidado, paseo y asistencia de mascotas y animales domésticos',
       icon: '🐾'
+    },
+    {
+      name: 'Arreglo de Heladeras',
+      description: 'Reparación y mantenimiento de heladeras y freezers',
+      icon: '🧊'
+    },
+    {
+      name: 'Cerrajería',
+      description: 'Apertura de puertas, cambio de cerraduras y copias de llaves',
+      icon: '🔑'
+    },
+    {
+      name: 'Diseño y Remodelaciones',
+      description: 'Diseño de interiores y remodelaciones de espacios',
+      icon: '🏠'
+    },
+    {
+      name: 'Fotografía',
+      description: 'Servicios de fotografía profesional para eventos y productos',
+      icon: '📸'
+    },
+    {
+      name: 'Herrería',
+      description: 'Trabajos en hierro, rejas, portones y estructuras metálicas',
+      icon: '⚙️'
+    },
+    {
+      name: 'Mudanzas',
+      description: 'Servicio de mudanzas y fletes',
+      icon: '🚚'
     }
   ]
 
