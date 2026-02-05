@@ -98,6 +98,54 @@ export async function GET() {
         icon: '🐾',
         active: true,
         createdAt: new Date().toISOString()
+      },
+      {
+        id: 'arreglo-heladeras',
+        name: 'Arreglo de Heladeras',
+        description: 'Reparación y mantenimiento de heladeras y freezers',
+        icon: '🧊',
+        active: true,
+        createdAt: new Date().toISOString()
+      },
+      {
+        id: 'cerrajeria',
+        name: 'Cerrajería',
+        description: 'Apertura de puertas, cambio de cerraduras y copias de llaves',
+        icon: '🔑',
+        active: true,
+        createdAt: new Date().toISOString()
+      },
+      {
+        id: 'diseno-remodelaciones',
+        name: 'Diseño y Remodelaciones',
+        description: 'Diseño de interiores y remodelaciones de espacios',
+        icon: '🏠',
+        active: true,
+        createdAt: new Date().toISOString()
+      },
+      {
+        id: 'fotografia',
+        name: 'Fotografía',
+        description: 'Servicios de fotografía profesional para eventos y productos',
+        icon: '📸',
+        active: true,
+        createdAt: new Date().toISOString()
+      },
+      {
+        id: 'herreria',
+        name: 'Herrería',
+        description: 'Trabajos en hierro, rejas, portones y estructuras metálicas',
+        icon: '⚙️',
+        active: true,
+        createdAt: new Date().toISOString()
+      },
+      {
+        id: 'mudanzas',
+        name: 'Mudanzas',
+        description: 'Servicio de mudanzas y fletes',
+        icon: '🚚',
+        active: true,
+        createdAt: new Date().toISOString()
       }
     ]
 

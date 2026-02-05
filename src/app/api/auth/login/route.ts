@@ -5,7 +5,7 @@ import bcrypt from 'bcryptjs'
 export async function POST(request: NextRequest) {
   try {
 
-    const { email, password } = await request.json()
+    const { email, password, rememberMe } = await request.json()
 
 
     // Validar datos
@@ -65,16 +65,13 @@ export async function POST(request: NextRequest) {
 
       const response = NextResponse.json(responseData)
 
-      // Configurar cookies para el middleware
-      response.cookies.set('userId', user.id, {
-        path: '/',
-        maxAge: 60 * 60 * 24 * 7 // 7 días
-      })
+      // Configurar cookies según rememberMe
+      const cookieOptions = rememberMe
+        ? { path: '/', maxAge: 60 * 60 * 24 * 30 } // 30 días
+        : { path: '/' } // Session cookie (se borra al cerrar navegador)
 
-      response.cookies.set('userRole', user.role, {
-        path: '/',
-        maxAge: 60 * 60 * 24 * 7 // 7 días
-      })
+      response.cookies.set('userId', user.id, cookieOptions)
+      response.cookies.set('userRole', user.role, cookieOptions)
 
       return response
 

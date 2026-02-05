@@ -1,6 +1,7 @@
 'use client'
 
 import { useState, useEffect } from 'react'
+import { useSearchParams } from 'next/navigation'
 import { Search, MapPin, Star, Phone, MessageCircle, Loader2 } from 'lucide-react'
 import Link from 'next/link'
 import { Header } from '@/components/Header'
@@ -28,13 +29,40 @@ interface Professional {
 }
 
 export default function ProfessionalsPage() {
+  const searchParams = useSearchParams()
+  const categoryFromUrl = searchParams.get('category')
+
   const [professionals, setProfessionals] = useState<Professional[]>([])
   const [loading, setLoading] = useState(true)
   const [searchTerm, setSearchTerm] = useState('')
-  const [selectedCategory, setSelectedCategory] = useState('')
+  const [selectedCategory, setSelectedCategory] = useState(categoryFromUrl || '')
   const [selectedLocation, setSelectedLocation] = useState('')
 
-  const categories = ["Albañilería", "Plomería", "Electricidad", "Gas", "Pintura", "Carpintería", "Jardinería", "Limpieza", "Instalación de AA", "Cuidador de Mascotas"]
+  const categories = [
+    "Albañilería",
+    "Plomería",
+    "Electricidad",
+    "Gas",
+    "Pintura",
+    "Carpintería",
+    "Jardinería",
+    "Limpieza",
+    "Instalación de AA",
+    "Cuidador de Mascotas",
+    "Arreglo de Heladeras",
+    "Cerrajería",
+    "Diseño y Remodelaciones",
+    "Fotografía",
+    "Herrería",
+    "Mudanzas"
+  ]
+
+  // Actualizar categoría seleccionada cuando cambia la URL
+  useEffect(() => {
+    if (categoryFromUrl) {
+      setSelectedCategory(categoryFromUrl)
+    }
+  }, [categoryFromUrl])
 
   // Cargar profesionales desde la API
   useEffect(() => {
@@ -79,7 +107,11 @@ export default function ProfessionalsPage() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         {/* Search and Filters */}
         <div className="bg-white rounded-lg shadow-sm p-6 mb-8">
-          <h1 className="text-3xl font-bold text-gray-900 mb-6">Encuentra el profesional que necesitas</h1>
+          <h1 className="text-3xl font-bold text-gray-900 mb-6">
+            {selectedCategory
+              ? `Profesionales de ${selectedCategory}`
+              : 'Encuentra el profesional que necesitas'}
+          </h1>
 
           <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
             <div className="relative">
@@ -130,7 +162,7 @@ export default function ProfessionalsPage() {
         ) : (
           <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-6">
             {filteredProfessionals.map(professional => (
-              <div key={professional.id} className="bg-white rounded-lg shadow-sm hover:shadow-md transition-shadow p-6">
+              <div key={professional.id} className={`bg-white rounded-lg shadow-sm hover:shadow-md transition-shadow p-6 ${professional.isPremium ? 'border-2 border-yellow-400' : ''}`}>
                 <div className="flex items-center mb-4 relative">
                   <div className={`w-16 h-16 rounded-full flex items-center justify-center font-bold text-xl mr-4 overflow-hidden ${professional.isPremium
                     ? 'bg-yellow-50 text-yellow-600 border-2 border-yellow-400'
@@ -231,7 +263,7 @@ export default function ProfessionalsPage() {
           </div>
         )}
 
-        {filteredProfessionals.length === 0 && (
+        {filteredProfessionals.length === 0 && !loading && (
           <div className="text-center py-12">
             <p className="text-gray-500 text-lg">No se encontraron profesionales con esos criterios.</p>
             <p className="text-gray-400">Intenta ajustar los filtros de búsqueda.</p>

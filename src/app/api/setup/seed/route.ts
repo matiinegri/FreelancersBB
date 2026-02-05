@@ -8,7 +8,7 @@ export async function POST() {
     await prisma.$connect()
 
 
-    // Crear categorías para que la aplicación funcione (10 categorías)
+    // Crear categorías para que la aplicación funcione (16 categorías)
     const categories = [
       { id: 'plomeria', name: 'Plomería', description: 'Instalaciones y reparaciones de plomería', icon: '🔧' },
       { id: 'electricidad', name: 'Electricidad', description: 'Instalaciones y reparaciones eléctricas', icon: '⚡' },
@@ -19,7 +19,13 @@ export async function POST() {
       { id: 'jardineria', name: 'Jardinería', description: 'Mantenimiento de jardines y espacios verdes', icon: '🌱' },
       { id: 'limpieza', name: 'Limpieza', description: 'Limpieza residencial y comercial', icon: '🧽' },
       { id: 'instalacion-aa', name: 'Instalación de AA', description: 'Instalación, mantenimiento y reparación de aires acondicionados', icon: '❄️' },
-      { id: 'cuidador-mascotas', name: 'Cuidador de Mascotas', description: 'Cuidado, paseo y asistencia de mascotas', icon: '🐾' }
+      { id: 'cuidador-mascotas', name: 'Cuidador de Mascotas', description: 'Cuidado, paseo y asistencia de mascotas', icon: '🐾' },
+      { id: 'arreglo-heladeras', name: 'Arreglo de Heladeras', description: 'Reparación y mantenimiento de heladeras y freezers', icon: '🧊' },
+      { id: 'cerrajeria', name: 'Cerrajería', description: 'Apertura de puertas, cambio de cerraduras y copias de llaves', icon: '🔑' },
+      { id: 'diseno-remodelaciones', name: 'Diseño y Remodelaciones', description: 'Diseño de interiores y remodelaciones de espacios', icon: '🏠' },
+      { id: 'fotografia', name: 'Fotografía', description: 'Servicios de fotografía profesional para eventos y productos', icon: '📸' },
+      { id: 'herreria', name: 'Herrería', description: 'Trabajos en hierro, rejas, portones y estructuras metálicas', icon: '⚙️' },
+      { id: 'mudanzas', name: 'Mudanzas', description: 'Servicio de mudanzas y fletes', icon: '🚚' }
     ]
 
 

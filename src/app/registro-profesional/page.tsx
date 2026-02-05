@@ -47,7 +47,15 @@ export default function ProfessionalRegistrationPage() {
       { id: 'cm5fzfngi00044d3nxm8l6q9t', name: 'Pintura', icon: '🎨' },
       { id: 'cm5fzfngi00054d3ny9n4k2c8', name: 'Gas', icon: '🔥' },
       { id: 'cm5fzfngi00064d3nz3x7j8f1', name: 'Jardinería', icon: '🌱' },
-      { id: 'cm5fzfngi00074d3nm7q9p5h4', name: 'Limpieza', icon: '🧽' }
+      { id: 'cm5fzfngi00074d3nm7q9p5h4', name: 'Limpieza', icon: '🧽' },
+      { id: 'cm5fzfngi00084d3naa1b2c3d', name: 'Instalación de AA', icon: '❄️' },
+      { id: 'cm5fzfngi00094d3nbb2c3d4e', name: 'Cuidador de Mascotas', icon: '🐾' },
+      { id: 'cm5fzfngi00104d3ncc3d4e5f', name: 'Arreglo de Heladeras', icon: '🧊' },
+      { id: 'cm5fzfngi00114d3ndd4e5f6g', name: 'Cerrajería', icon: '🔑' },
+      { id: 'cm5fzfngi00124d3nee5f6g7h', name: 'Diseño y Remodelaciones', icon: '🏠' },
+      { id: 'cm5fzfngi00134d3nff6g7h8i', name: 'Fotografía', icon: '📸' },
+      { id: 'cm5fzfngi00144d3ngg7h8i9j', name: 'Herrería', icon: '⚙️' },
+      { id: 'cm5fzfngi00154d3nhh8i9j0k', name: 'Mudanzas', icon: '🚚' }
     ]
     setCategories(defaultCategories)
   }

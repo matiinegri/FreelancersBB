@@ -2,6 +2,8 @@
 
 import { useEffect, useState } from 'react'
 import { HelpPanel } from './HelpPanel'
+import Link from 'next/link'
+import { X, ChevronRight } from 'lucide-react'
 
 interface Category {
   id: string
@@ -17,6 +19,7 @@ export function CategoriesSection() {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState(false)
   const [isHelpPanelOpen, setIsHelpPanelOpen] = useState(false)
+  const [isModalOpen, setIsModalOpen] = useState(false)
 
   useEffect(() => {
     fetch('/api/categories')
@@ -44,6 +47,10 @@ export function CategoriesSection() {
         setLoading(false)
       })
   }, [])
+
+  // Mostrar solo las primeras 9 categorías en la grilla principal
+  const displayedCategories = categories.slice(0, 9)
+  const hasMoreCategories = categories.length > 9
 
   if (loading) {
     return (
@@ -84,18 +91,35 @@ export function CategoriesSection() {
         <h3 className="text-3xl font-bold text-center text-gray-900 mb-12">Servicios Disponibles</h3>
         <div className="flex justify-center">
           <div className="grid grid-cols-2 md:grid-cols-5 gap-4 md:gap-6 w-full">
-            {categories.map((category) => (
-              <div
+            {displayedCategories.map((category) => (
+              <Link
                 key={category.id}
-                className="text-center p-6 bg-gray-50 rounded-lg hover:bg-blue-50 transition-colors cursor-pointer group"
+                href={`/profesionales?category=${encodeURIComponent(category.name)}`}
+                className="text-center p-6 bg-gray-50 rounded-lg hover:bg-blue-50 hover:shadow-md transition-all cursor-pointer group"
                 title={category.description || category.name}
               >
                 <div className="text-4xl mb-3 group-hover:scale-110 transition-transform">
                   {category.icon || '🔧'}
                 </div>
-                <h4 className="font-semibold text-gray-900 text-sm">{category.name}</h4>
-              </div>
+                <h4 className="font-semibold text-gray-900 text-sm group-hover:text-blue-600 transition-colors">{category.name}</h4>
+              </Link>
             ))}
+
+            {/* Botón "Ver Más" */}
+            {hasMoreCategories && (
+              <button
+                onClick={() => setIsModalOpen(true)}
+                className="text-center p-6 bg-gradient-to-br from-blue-50 to-blue-100 rounded-lg hover:from-blue-100 hover:to-blue-200 hover:shadow-md transition-all cursor-pointer group border-2 border-dashed border-blue-200 hover:border-blue-400"
+              >
+                <div className="text-4xl mb-3 group-hover:scale-110 transition-transform">
+                  ➕
+                </div>
+                <h4 className="font-semibold text-blue-600 text-sm flex items-center justify-center">
+                  Ver Más
+                  <ChevronRight size={16} className="ml-1" />
+                </h4>
+              </button>
+            )}
           </div>
         </div>
         <div className="text-center mt-8">
@@ -112,6 +136,41 @@ export function CategoriesSection() {
         </div>
       </div>
       <HelpPanel isOpen={isHelpPanelOpen} onClose={() => setIsHelpPanelOpen(false)} />
+
+      {/* Modal de todos los servicios */}
+      {isModalOpen && (
+        <div className="fixed inset-0 bg-black bg-opacity-50 z-50 flex items-center justify-center p-4">
+          <div className="bg-white rounded-2xl max-w-4xl w-full max-h-[90vh] overflow-hidden shadow-2xl">
+            <div className="p-6 border-b border-gray-200 flex items-center justify-between">
+              <h3 className="text-2xl font-bold text-gray-900">Todos los Servicios</h3>
+              <button
+                onClick={() => setIsModalOpen(false)}
+                className="p-2 hover:bg-gray-100 rounded-full transition-colors"
+              >
+                <X size={24} className="text-gray-500" />
+              </button>
+            </div>
+            <div className="p-6 overflow-y-auto max-h-[calc(90vh-100px)]">
+              <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4">
+                {categories.map((category) => (
+                  <Link
+                    key={category.id}
+                    href={`/profesionales?category=${encodeURIComponent(category.name)}`}
+                    onClick={() => setIsModalOpen(false)}
+                    className="text-center p-4 bg-gray-50 rounded-lg hover:bg-blue-50 hover:shadow-md transition-all cursor-pointer group"
+                    title={category.description || category.name}
+                  >
+                    <div className="text-3xl mb-2 group-hover:scale-110 transition-transform">
+                      {category.icon || '🔧'}
+                    </div>
+                    <h4 className="font-medium text-gray-900 text-sm group-hover:text-blue-600 transition-colors">{category.name}</h4>
+                  </Link>
+                ))}
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
     </section>
   )
 }

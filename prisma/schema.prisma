@@ -29,6 +29,8 @@ model User {
   payments  Payment[]
   notifications Notification[]
   lastPasswordChange DateTime?
+  resetToken         String?
+  resetTokenExpiry   DateTime?
 
   @@map("users")
 }

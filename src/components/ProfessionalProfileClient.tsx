@@ -502,7 +502,15 @@ export function ProfessionalProfileClient() {
                                                         "Pintura": "Pintura interior y exterior. Acabados prolijos y duraderos.",
                                                         "Gas": "Instalaciones, reparaciones y trámites. Gasista matriculado.",
                                                         "Jardinería": "Diseño de jardines, poda y mantenimiento de espacios verdes.",
-                                                        "Limpieza": "Limpieza profunda de hogares y oficinas. Confianza y pulcritud."
+                                                        "Limpieza": "Limpieza profunda de hogares y oficinas. Confianza y pulcritud.",
+                                                        "Instalación de AA": "Instalación, mantenimiento y reparación de aires acondicionados.",
+                                                        "Cuidador de Mascotas": "Cuidado, paseo y asistencia de mascotas con amor y responsabilidad.",
+                                                        "Arreglo de Heladeras": "Reparación y mantenimiento de heladeras y freezers.",
+                                                        "Cerrajería": "Apertura de puertas, cambio de cerraduras y copias de llaves.",
+                                                        "Diseño y Remodelaciones": "Diseño de interiores y remodelaciones de espacios.",
+                                                        "Fotografía": "Fotografía profesional para eventos, productos y más.",
+                                                        "Herrería": "Trabajos en hierro, rejas, portones y estructuras metálicas.",
+                                                        "Mudanzas": "Servicio de mudanzas y fletes. Cuidamos tus pertenencias."
                                                     }
 
                                                     const description = descriptions[category] || "Servicio profesional y garantizado a su medida."
