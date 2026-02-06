@@ -1,7 +1,7 @@
 'use client'
 
 import { useState, useEffect } from 'react'
-import { Upload, CheckCircle, Star, CreditCard, Camera, X } from 'lucide-react'
+import { CheckCircle, Star, CreditCard, Camera, X } from 'lucide-react'
 import Link from 'next/link'
 import { useNotification } from '@/components/NotificationProvider'
 import { ZONES } from '@/lib/constants'
@@ -100,9 +100,6 @@ export default function ProfessionalRegistrationPage() {
     experience: 0,
     location: '',
 
-    // Documentos y verificación
-    documents: [] as File[],
-
     // Plan
     plan: 'basic'
   })
@@ -173,14 +170,7 @@ export default function ProfessionalRegistrationPage() {
     }
   }
 
-  const handleFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
-    if (e.target.files) {
-      setFormData({
-        ...formData,
-        documents: Array.from(e.target.files)
-      })
-    }
-  }
+
 
   const handleProfilePhotoUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0]
@@ -203,7 +193,7 @@ export default function ProfessionalRegistrationPage() {
     e.preventDefault()
     setErrors({})
 
-    if (step < 4) {
+    if (step < 3) {
       // Validaciones por paso
       if (step === 1) {
         const newErrors: Record<string, string> = {}
@@ -241,18 +231,7 @@ export default function ProfessionalRegistrationPage() {
         }
       }
 
-      if (step === 3) {
-        const newErrors: Record<string, string> = {}
-        if (formData.documents.length === 0) {
-          newErrors.documents = 'Debes subir una foto de tu DNI (frente)'
-          showError('Debes subir una foto de tu DNI (frente)')
-        }
 
-        if (Object.keys(newErrors).length > 0) {
-          setErrors(newErrors)
-          return
-        }
-      }
 
       setStep(step + 1)
     } else {
@@ -281,7 +260,6 @@ export default function ProfessionalRegistrationPage() {
       if (!formData.description.trim()) finalErrors.description = 'Descripción es requerida'
       if (!formData.location.trim()) finalErrors.location = 'Ubicación es requerida'
       if (!formData.plan) finalErrors.plan = 'Debe seleccionar un plan'
-      if (formData.documents.length === 0) finalErrors.documents = 'Falta el documento'
 
       if (Object.keys(finalErrors).length > 0) {
         setErrors(finalErrors)
@@ -306,11 +284,6 @@ export default function ProfessionalRegistrationPage() {
 
         // Agregar categorías
         formData.categories.forEach(cat => data.append('categories', cat))
-
-        // Agregar documento
-        if (formData.documents.length > 0) {
-          data.append('document', formData.documents[0])
-        }
 
         // Agregar foto de perfil (opcional)
         if (profilePhoto) {
@@ -626,57 +599,6 @@ export default function ProfessionalRegistrationPage() {
         return (
           <div className="space-y-6">
             <div className="text-center mb-8">
-              <h2 className="text-2xl font-bold text-gray-900">Verificación</h2>
-              <p className="text-gray-600">Sube documentos para verificar tu identidad</p>
-            </div>
-
-            <div className="border-2 border-dashed border-gray-300 rounded-lg p-8 text-center">
-              <Upload className="mx-auto text-gray-400 mb-4" size={48} />
-              <h3 className="text-lg font-medium text-gray-900 mb-2">Subir documentos</h3>
-              <p className="text-gray-600 mb-4">
-                DNI, certificados profesionales, referencias de trabajos anteriores
-              </p>
-              <input
-                type="file"
-                multiple
-                accept=".pdf,.jpg,.jpeg,.png"
-                onChange={handleFileUpload}
-                className="hidden"
-                id="file-upload"
-              />
-              <label
-                htmlFor="file-upload"
-                className="bg-blue-600 text-white px-6 py-3 rounded-lg hover:bg-blue-700 cursor-pointer inline-block"
-              >
-                Seleccionar archivos
-              </label>
-              {formData.documents.length > 0 && (
-                <div className="mt-4">
-                  <p className="text-sm text-gray-600">
-                    {formData.documents.length} archivo(s) seleccionado(s)
-                  </p>
-                </div>
-              )}
-            </div>
-
-            <div className="bg-blue-50 p-4 rounded-lg">
-              <div className="flex items-center">
-                <CheckCircle className="text-blue-500 mr-3" size={20} />
-                <div>
-                  <h4 className="font-medium text-blue-900">¿Por qué verificamos?</h4>
-                  <p className="text-blue-700 text-sm">
-                    La verificación aumenta tu credibilidad y te ayuda a conseguir más clientes.
-                  </p>
-                </div>
-              </div>
-            </div>
-          </div>
-        )
-
-      case 4:
-        return (
-          <div className="space-y-6">
-            <div className="text-center mb-8">
               <h2 className="text-2xl font-bold text-gray-900">Elige tu Plan</h2>
               <p className="text-gray-600">Selecciona el plan que mejor se adapte a tus necesidades</p>
             </div>
@@ -785,7 +707,7 @@ export default function ProfessionalRegistrationPage() {
             {/* Progress bar */}
             <div className="mb-8">
               <div className="flex items-center justify-between mb-4">
-                {[1, 2, 3, 4].map((i) => (
+                {[1, 2, 3].map((i) => (
                   <div
                     key={i}
                     className={`flex items-center justify-center w-10 h-10 rounded-full ${i <= step ? 'bg-blue-600 text-white' : 'bg-gray-200 text-gray-600'
@@ -798,7 +720,7 @@ export default function ProfessionalRegistrationPage() {
               <div className="w-full bg-gray-200 rounded-full h-2">
                 <div
                   className="bg-blue-600 h-2 rounded-full transition-all duration-300"
-                  style={{ width: `${(step / 4) * 100}%` }}
+                  style={{ width: `${(step / 3) * 100}%` }}
                 ></div>
               </div>
             </div>
@@ -820,7 +742,7 @@ export default function ProfessionalRegistrationPage() {
                   type="submit"
                   className="ml-auto bg-blue-600 text-white px-8 py-3 rounded-lg hover:bg-blue-700 transition-colors"
                 >
-                  {step === 4 ? 'Completar Registro' : 'Siguiente'}
+                  {step === 3 ? 'Completar Registro' : 'Siguiente'}
                 </button>
               </div>
 

@@ -40,7 +40,6 @@ export async function POST(request: NextRequest) {
     const location = formData.get('location') as string
     const plan = formData.get('plan') as any
     const categories = formData.getAll('categories') as string[]
-    const documentFile = formData.get('document') as File | null
     const profilePhoto = formData.get('profilePhoto') as File | null
 
     // Construct object for Zod validation
@@ -51,15 +50,7 @@ export async function POST(request: NextRequest) {
     // Validar datos
     const validatedData = professionalRegistrationSchema.parse(rawData)
 
-    // Handle document file upload (DNI)
-    let documentUrl = null
-    if (documentFile) {
-      try {
-        documentUrl = await saveFile(documentFile, 'documents')
-      } catch (error) {
-        console.error('Error uploading document file:', error)
-      }
-    }
+
 
     // Handle optional profile photo upload
     let profilePhotoUrl = null
@@ -129,7 +120,6 @@ export async function POST(request: NextRequest) {
             description: validatedData.description,
             experience: validatedData.experience,
             location: validatedData.location,
-            dniPassportUrl: documentUrl, // Save the URL
             isPremium: false  // SIEMPRE false - solo el webhook de MercadoPago puede activar premium después de confirmar pago
           }
         })

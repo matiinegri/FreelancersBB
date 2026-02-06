@@ -20,7 +20,6 @@ interface Professional {
     userId: string
     verified: boolean
     createdAt: string
-    dniPassportUrl?: string
     user: {
         name: string
         email: string
@@ -384,7 +383,6 @@ export default function AdminDashboard() {
                                             <tr>
                                                 <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Profesional</th>
                                                 <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Contacto</th>
-                                                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Documento</th>
                                                 <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Fecha Registro</th>
                                                 <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">Acciones</th>
                                             </tr>
@@ -406,20 +404,6 @@ export default function AdminDashboard() {
                                                     <td className="px-6 py-4 whitespace-nowrap">
                                                         <div className="text-sm text-gray-900">{pro.user.email}</div>
                                                         <div className="text-sm text-gray-500">{pro.user.phone}</div>
-                                                    </td>
-                                                    <td className="px-6 py-4 whitespace-nowrap">
-                                                        {pro.dniPassportUrl ? (
-                                                            <a
-                                                                href={pro.dniPassportUrl}
-                                                                target="_blank"
-                                                                rel="noopener noreferrer"
-                                                                className="text-blue-600 hover:text-blue-900 underline text-sm"
-                                                            >
-                                                                Ver DNI
-                                                            </a>
-                                                        ) : (
-                                                            <span className="text-gray-400 text-sm">No adjunto</span>
-                                                        )}
                                                     </td>
                                                     <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                                                         {new Date(pro.createdAt).toLocaleDateString()}
@@ -553,9 +537,9 @@ export default function AdminDashboard() {
                                                 </td>
                                                 <td className="px-6 py-4 whitespace-nowrap">
                                                     <span className={`px-2 inline-flex text-xs leading-5 font-semibold rounded-full ${req.status === 'OPEN' ? 'bg-green-100 text-green-800' :
-                                                            req.status === 'CANCELLED' ? 'bg-red-100 text-red-800' :
-                                                                req.status === 'COMPLETED' ? 'bg-blue-100 text-blue-800' :
-                                                                    'bg-gray-100 text-gray-800'
+                                                        req.status === 'CANCELLED' ? 'bg-red-100 text-red-800' :
+                                                            req.status === 'COMPLETED' ? 'bg-blue-100 text-blue-800' :
+                                                                'bg-gray-100 text-gray-800'
                                                         }`}>
                                                         {req.status === 'OPEN' ? 'Abierta' :
                                                             req.status === 'CANCELLED' ? 'Cancelada' :
