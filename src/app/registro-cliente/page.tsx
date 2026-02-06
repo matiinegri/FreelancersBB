@@ -120,7 +120,7 @@ export default function ClientRegisterPage() {
   }
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen bg-gray-50 dark:bg-slate-900">
       <Header />
 
       <div className="max-w-md mx-auto px-4 py-8">
@@ -134,16 +134,16 @@ export default function ClientRegisterPage() {
             Volver
           </button>
 
-          <h1 className="text-3xl font-bold text-gray-900 mb-2">Registro de Cliente</h1>
-          <p className="text-gray-600">Crea tu cuenta para solicitar servicios</p>
+          <h1 className="text-3xl font-bold text-gray-900 dark:text-white mb-2">Registro de Cliente</h1>
+          <p className="text-gray-600 dark:text-gray-400">Crea tu cuenta para solicitar servicios</p>
         </div>
 
         {/* Formulario */}
-        <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
+        <div className="bg-white dark:bg-slate-800 rounded-lg shadow-sm border border-gray-200 dark:border-slate-700 p-6">
           <form onSubmit={handleSubmit} className="space-y-6">
             {/* Nombre */}
             <div>
-              <label htmlFor="name" className="block text-sm font-medium text-gray-700 mb-2">
+              <label htmlFor="name" className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
                 Nombre completo
               </label>
               <div className="relative">
@@ -153,7 +153,7 @@ export default function ClientRegisterPage() {
                   id="name"
                   value={formData.name}
                   onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                  className={`w-full pl-10 pr-4 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 ${errors.name ? 'border-red-300' : 'border-gray-300'
+                  className={`w-full pl-10 pr-4 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 bg-white dark:bg-slate-700 text-gray-900 dark:text-white ${errors.name ? 'border-red-300' : 'border-gray-300 dark:border-slate-600'
                     }`}
                   placeholder="Tu nombre completo"
                 />
@@ -163,7 +163,7 @@ export default function ClientRegisterPage() {
 
             {/* Email */}
             <div>
-              <label htmlFor="email" className="block text-sm font-medium text-gray-700 mb-2">
+              <label htmlFor="email" className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
                 Email
               </label>
               <div className="relative">
@@ -173,7 +173,7 @@ export default function ClientRegisterPage() {
                   id="email"
                   value={formData.email}
                   onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                  className={`w-full pl-10 pr-4 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 ${errors.email ? 'border-red-300' : 'border-gray-300'
+                  className={`w-full pl-10 pr-4 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 bg-white dark:bg-slate-700 text-gray-900 dark:text-white ${errors.email ? 'border-red-300' : 'border-gray-300 dark:border-slate-600'
                     }`}
                   placeholder="tu@email.com"
                 />
@@ -183,7 +183,7 @@ export default function ClientRegisterPage() {
 
             {/* Teléfono */}
             <div>
-              <label htmlFor="phone" className="block text-sm font-medium text-gray-700 mb-2">
+              <label htmlFor="phone" className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
                 Teléfono
               </label>
               <div className="relative">
@@ -193,7 +193,7 @@ export default function ClientRegisterPage() {
                   id="phone"
                   value={formData.phone}
                   onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
-                  className={`w-full pl-10 pr-4 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 ${errors.phone ? 'border-red-300' : 'border-gray-300'
+                  className={`w-full pl-10 pr-4 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 bg-white dark:bg-slate-700 text-gray-900 dark:text-white ${errors.phone ? 'border-red-300' : 'border-gray-300 dark:border-slate-600'
                     }`}
                   placeholder="Ej: 11 1234 5678"
                 />
@@ -204,7 +204,7 @@ export default function ClientRegisterPage() {
 
             {/* Contraseña */}
             <div>
-              <label htmlFor="password" className="block text-sm font-medium text-gray-700 mb-2">
+              <label htmlFor="password" className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
                 Contraseña
               </label>
               <div className="relative">
@@ -214,7 +214,7 @@ export default function ClientRegisterPage() {
                   id="password"
                   value={formData.password}
                   onChange={(e) => setFormData({ ...formData, password: e.target.value })}
-                  className={`w-full pl-10 pr-12 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 ${errors.password ? 'border-red-300' : 'border-gray-300'
+                  className={`w-full pl-10 pr-12 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 bg-white dark:bg-slate-700 text-gray-900 dark:text-white ${errors.password ? 'border-red-300' : 'border-gray-300 dark:border-slate-600'
                     }`}
                   placeholder="Mínimo 6 caracteres"
                 />
@@ -252,7 +252,7 @@ export default function ClientRegisterPage() {
 
             {/* Confirmar contraseña */}
             <div>
-              <label htmlFor="confirmPassword" className="block text-sm font-medium text-gray-700 mb-2">
+              <label htmlFor="confirmPassword" className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
                 Confirmar contraseña
               </label>
               <div className="relative">
@@ -262,7 +262,7 @@ export default function ClientRegisterPage() {
                   id="confirmPassword"
                   value={formData.confirmPassword}
                   onChange={(e) => setFormData({ ...formData, confirmPassword: e.target.value })}
-                  className={`w-full pl-10 pr-12 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 ${errors.confirmPassword ? 'border-red-300' : 'border-gray-300'
+                  className={`w-full pl-10 pr-12 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 bg-white dark:bg-slate-700 text-gray-900 dark:text-white ${errors.confirmPassword ? 'border-red-300' : 'border-gray-300 dark:border-slate-600'
                     }`}
                   placeholder="Repite tu contraseña"
                 />
@@ -289,7 +289,7 @@ export default function ClientRegisterPage() {
 
           {/* Link a login */}
           <div className="mt-6 text-center">
-            <p className="text-sm text-gray-600">
+            <p className="text-sm text-gray-600 dark:text-gray-400">
               ¿Ya tienes cuenta?{' '}
               <button
                 onClick={() => window.location.href = '/login'}
@@ -302,9 +302,9 @@ export default function ClientRegisterPage() {
         </div>
 
         {/* Información adicional */}
-        <div className="mt-6 bg-blue-50 border border-blue-200 rounded-lg p-4">
-          <h3 className="font-semibold text-blue-900 mb-2">¿Por qué registrarse?</h3>
-          <ul className="text-sm text-blue-800 space-y-1">
+        <div className="mt-6 bg-blue-50 dark:bg-blue-900/30 border border-blue-200 dark:border-blue-800 rounded-lg p-4">
+          <h3 className="font-semibold text-blue-900 dark:text-blue-300 mb-2">¿Por qué registrarse?</h3>
+          <ul className="text-sm text-blue-800 dark:text-blue-400 space-y-1">
             <li>• Solicita servicios de profesionales verificados</li>
             <li>• Contacta directamente con freelancers</li>
             <li>• Gestiona tus proyectos desde tu dashboard</li>

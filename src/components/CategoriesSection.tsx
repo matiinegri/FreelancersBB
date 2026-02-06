@@ -81,15 +81,15 @@ export function CategoriesSection() {
 
   if (loading) {
     return (
-      <section className="py-16 bg-white">
+      <section className="py-16 bg-white dark:bg-slate-900">
         <div className="max-w-7xl mx-auto px-4">
-          <h3 className="text-3xl font-bold text-center text-gray-900 mb-12">Servicios Disponibles</h3>
+          <h3 className="text-3xl font-bold text-center text-gray-900 dark:text-white mb-12">Servicios Disponibles</h3>
           <div className="flex justify-center">
             <div className="grid grid-cols-2 md:grid-cols-5 gap-4 md:gap-6 w-full">
               {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((i) => (
-                <div key={i} className="text-center p-6 bg-gray-50 rounded-lg animate-pulse">
-                  <div className="w-12 h-12 bg-gray-300 rounded mx-auto mb-3"></div>
-                  <div className="w-16 h-4 bg-gray-300 rounded mx-auto"></div>
+                <div key={i} className="text-center p-6 bg-gray-50 dark:bg-slate-800 rounded-lg animate-pulse">
+                  <div className="w-12 h-12 bg-gray-300 dark:bg-slate-700 rounded mx-auto mb-3"></div>
+                  <div className="w-16 h-4 bg-gray-300 dark:bg-slate-700 rounded mx-auto"></div>
                 </div>
               ))}
             </div>
@@ -101,11 +101,11 @@ export function CategoriesSection() {
 
   if (error || categories.length === 0) {
     return (
-      <section className="py-16 bg-white">
+      <section className="py-16 bg-white dark:bg-slate-900">
         <div className="max-w-7xl mx-auto px-4">
-          <h3 className="text-3xl font-bold text-center text-gray-900 mb-12">Servicios Disponibles</h3>
+          <h3 className="text-3xl font-bold text-center text-gray-900 dark:text-white mb-12">Servicios Disponibles</h3>
           <div className="text-center">
-            <p className="text-gray-600">No se pudieron cargar las categorías en este momento.</p>
+            <p className="text-gray-600 dark:text-gray-400">No se pudieron cargar las categorías en este momento.</p>
           </div>
         </div>
       </section>
@@ -113,22 +113,22 @@ export function CategoriesSection() {
   }
 
   return (
-    <section className="py-16 bg-white">
+    <section className="py-16 bg-white dark:bg-slate-900">
       <div className="max-w-7xl mx-auto px-4">
-        <h3 className="text-3xl font-bold text-center text-gray-900 mb-12">Servicios Disponibles</h3>
+        <h3 className="text-3xl font-bold text-center text-gray-900 dark:text-white mb-12">Servicios Disponibles</h3>
         <div className="flex justify-center">
           <div className="grid grid-cols-2 md:grid-cols-5 gap-4 md:gap-6 w-full">
             {displayedCategories.map((category) => (
               <Link
                 key={category.id}
                 href={`/profesionales?category=${encodeURIComponent(category.name)}`}
-                className="text-center p-6 bg-gray-50 rounded-lg hover:bg-blue-50 hover:shadow-md transition-all cursor-pointer group"
+                className="text-center p-6 bg-gray-50 dark:bg-slate-800 rounded-lg hover:bg-blue-50 dark:hover:bg-slate-700 hover:shadow-md transition-all cursor-pointer group"
                 title={category.description || category.name}
               >
                 <div className="text-4xl mb-3 group-hover:scale-110 transition-transform">
                   {category.icon || '🔧'}
                 </div>
-                <h4 className="font-semibold text-gray-900 text-sm group-hover:text-blue-600 transition-colors">{category.name}</h4>
+                <h4 className="font-semibold text-gray-900 dark:text-white text-sm group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors">{category.name}</h4>
               </Link>
             ))}
 
@@ -136,12 +136,12 @@ export function CategoriesSection() {
             {hasMoreCategories && (
               <button
                 onClick={() => setIsModalOpen(true)}
-                className="text-center p-6 bg-gradient-to-br from-blue-50 to-blue-100 rounded-lg hover:from-blue-100 hover:to-blue-200 hover:shadow-md transition-all cursor-pointer group border-2 border-dashed border-blue-200 hover:border-blue-400"
+                className="text-center p-6 bg-gradient-to-br from-blue-50 to-blue-100 dark:from-blue-900/30 dark:to-blue-800/30 rounded-lg hover:from-blue-100 hover:to-blue-200 dark:hover:from-blue-800/40 dark:hover:to-blue-700/40 hover:shadow-md transition-all cursor-pointer group border-2 border-dashed border-blue-200 dark:border-blue-700 hover:border-blue-400 dark:hover:border-blue-500"
               >
                 <div className="text-4xl mb-3 group-hover:scale-110 transition-transform">
                   ➕
                 </div>
-                <h4 className="font-semibold text-blue-600 text-sm flex items-center justify-center">
+                <h4 className="font-semibold text-blue-600 dark:text-blue-400 text-sm flex items-center justify-center">
                   Ver Más
                   <ChevronRight size={16} className="ml-1" />
                 </h4>
@@ -150,12 +150,12 @@ export function CategoriesSection() {
           </div>
         </div>
         <div className="text-center mt-8">
-          <p className="text-gray-600">
+          <p className="text-gray-600 dark:text-gray-400">
             ¿No encuentras tu especialidad?
 
             <button
               onClick={() => setIsHelpPanelOpen(true)}
-              className="text-blue-600 hover:underline ml-1 font-medium bg-transparent border-none cursor-pointer inline"
+              className="text-blue-600 dark:text-blue-400 hover:underline ml-1 font-medium bg-transparent border-none cursor-pointer inline"
             >
               Contáctanos
             </button>
@@ -167,14 +167,14 @@ export function CategoriesSection() {
       {/* Modal de todos los servicios */}
       {isModalOpen && (
         <div className="fixed inset-0 bg-black bg-opacity-50 z-50 flex items-center justify-center p-4">
-          <div className="bg-white rounded-2xl max-w-4xl w-full max-h-[90vh] overflow-hidden shadow-2xl">
-            <div className="p-6 border-b border-gray-200 flex items-center justify-between">
-              <h3 className="text-2xl font-bold text-gray-900">Todos los Servicios</h3>
+          <div className="bg-white dark:bg-slate-900 rounded-2xl max-w-4xl w-full max-h-[90vh] overflow-hidden shadow-2xl">
+            <div className="p-6 border-b border-gray-200 dark:border-slate-700 flex items-center justify-between">
+              <h3 className="text-2xl font-bold text-gray-900 dark:text-white">Todos los Servicios</h3>
               <button
                 onClick={() => setIsModalOpen(false)}
-                className="p-2 hover:bg-gray-100 rounded-full transition-colors"
+                className="p-2 hover:bg-gray-100 dark:hover:bg-slate-800 rounded-full transition-colors"
               >
-                <X size={24} className="text-gray-500" />
+                <X size={24} className="text-gray-500 dark:text-gray-400" />
               </button>
             </div>
             <div className="p-6 overflow-y-auto max-h-[calc(90vh-100px)]">
@@ -184,13 +184,13 @@ export function CategoriesSection() {
                     key={category.id}
                     href={`/profesionales?category=${encodeURIComponent(category.name)}`}
                     onClick={() => setIsModalOpen(false)}
-                    className="text-center p-4 bg-gray-50 rounded-lg hover:bg-blue-50 hover:shadow-md transition-all cursor-pointer group"
+                    className="text-center p-4 bg-gray-50 dark:bg-slate-800 rounded-lg hover:bg-blue-50 dark:hover:bg-slate-700 hover:shadow-md transition-all cursor-pointer group"
                     title={category.description || category.name}
                   >
                     <div className="text-3xl mb-2 group-hover:scale-110 transition-transform">
                       {category.icon || '🔧'}
                     </div>
-                    <h4 className="font-medium text-gray-900 text-sm group-hover:text-blue-600 transition-colors">{category.name}</h4>
+                    <h4 className="font-medium text-gray-900 dark:text-white text-sm group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors">{category.name}</h4>
                   </Link>
                 ))}
               </div>

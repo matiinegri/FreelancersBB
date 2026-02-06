@@ -4,6 +4,7 @@ import Script from 'next/script'
 import './globals.css'
 import { NotificationProvider } from '@/components/NotificationProvider'
 import { ChatFloatingButton } from '@/components/chat/ChatFloatingButton'
+import { ThemeProvider } from '@/components/ThemeProvider'
 import { Analytics } from "@vercel/analytics/next"
 
 const inter = Inter({ subsets: ['latin'] })
@@ -75,10 +76,12 @@ export default function RootLayout({
           `}
         </Script>
 
-        <NotificationProvider>
-          {children}
-          <ChatFloatingButton />
-        </NotificationProvider>
+        <ThemeProvider>
+          <NotificationProvider>
+            {children}
+            <ChatFloatingButton />
+          </NotificationProvider>
+        </ThemeProvider>
         <Analytics />
       </body>
     </html>

@@ -18,6 +18,7 @@ model User {
   role      String           @default("CLIENT")
   active    Boolean          @default(true)
   verified  Boolean          @default(false)
+  themePreference String     @default("light")
   createdAt DateTime         @default(now())
   updatedAt DateTime         @updatedAt
   contracts Contract[]
@@ -285,3 +286,21 @@ model Notification {
 
   @@map("notifications")
 }
+
+model BlogPost {
+  id          String   @id @default(cuid())
+  slug        String   @unique
+  title       String
+  excerpt     String   // Resumen corto para listados
+  content     String   // Contenido completo del artículo
+  coverImage  String?  // URL de imagen de portada
+  category    String   @default("consejos") // consejos, guías, noticias
+  published   Boolean  @default(false)
+  authorName  String   @default("FreelancersBB")
+  views       Int      @default(0)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@map("blog_posts")
+}
+

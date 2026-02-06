@@ -101,13 +101,13 @@ function ProfessionalsContent() {
   })
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen bg-gray-50 dark:bg-slate-900">
       <Header />
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         {/* Search and Filters */}
-        <div className="bg-white rounded-lg shadow-sm p-6 mb-8">
-          <h1 className="text-3xl font-bold text-gray-900 mb-6">
+        <div className="bg-white dark:bg-slate-800 rounded-lg shadow-sm p-6 mb-8">
+          <h1 className="text-3xl font-bold text-gray-900 dark:text-white mb-6">
             {selectedCategory
               ? `Profesionales de ${selectedCategory}`
               : 'Encuentra el profesional que necesitas'}
@@ -119,14 +119,14 @@ function ProfessionalsContent() {
               <input
                 type="text"
                 placeholder="Buscar profesionales..."
-                className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                className="w-full pl-10 pr-4 py-2 border border-gray-300 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent bg-white dark:bg-slate-700 text-gray-900 dark:text-white"
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
               />
             </div>
 
             <select
-              className="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+              className="px-4 py-2 border border-gray-300 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent bg-white dark:bg-slate-700 text-gray-900 dark:text-white"
               value={selectedCategory}
               onChange={(e) => setSelectedCategory(e.target.value)}
             >
@@ -137,7 +137,7 @@ function ProfessionalsContent() {
             </select>
 
             <select
-              className="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+              className="px-4 py-2 border border-gray-300 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent bg-white dark:bg-slate-700 text-gray-900 dark:text-white"
               value={selectedLocation}
               onChange={(e) => setSelectedLocation(e.target.value)}
             >
@@ -157,12 +157,12 @@ function ProfessionalsContent() {
         {loading ? (
           <div className="flex justify-center items-center py-12">
             <Loader2 className="animate-spin text-blue-600" size={48} />
-            <span className="ml-3 text-gray-600">Cargando profesionales...</span>
+            <span className="ml-3 text-gray-600 dark:text-gray-400">Cargando profesionales...</span>
           </div>
         ) : (
           <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-6">
             {filteredProfessionals.map(professional => (
-              <div key={professional.id} className={`bg-white rounded-lg shadow-sm hover:shadow-md transition-shadow p-6 ${professional.isPremium ? 'border-2 border-yellow-400' : ''}`}>
+              <div key={professional.id} className={`bg-white dark:bg-slate-800 rounded-lg shadow-sm hover:shadow-md transition-shadow p-6 ${professional.isPremium ? 'border-2 border-yellow-400' : ''}`}>
                 <div className="flex items-center mb-4 relative">
                   <div className={`w-16 h-16 rounded-full flex items-center justify-center font-bold text-xl mr-4 overflow-hidden ${professional.isPremium
                     ? 'bg-yellow-50 text-yellow-600 border-2 border-yellow-400'
@@ -190,7 +190,7 @@ function ProfessionalsContent() {
 
                   <div>
                     <div className="flex items-center">
-                      <Link href={`/profesional/${professional.id}`} className="text-lg font-semibold text-gray-900 hover:text-blue-600 transition-colors">
+                      <Link href={`/profesional/${professional.id}`} className="text-lg font-semibold text-gray-900 dark:text-white hover:text-blue-600 transition-colors">
                         {professional.name}
                       </Link>
                       {professional.isPremium ? (
@@ -210,31 +210,31 @@ function ProfessionalsContent() {
                         </span>
                       ))}
                     </div>
-                    <div className="flex items-center text-sm text-gray-500">
+                    <div className="flex items-center text-sm text-gray-500 dark:text-gray-400">
                       <MapPin size={14} className="mr-1" />
                       {professional.location}
                     </div>
                   </div>
                 </div>
 
-                <p className="text-gray-600 mb-4 line-clamp-3">{professional.description}</p>
+                <p className="text-gray-600 dark:text-gray-400 mb-4 line-clamp-3">{professional.description}</p>
 
                 <div className="flex items-center justify-between mb-4">
                   <div className="flex items-center">
                     <Star className="text-yellow-500 mr-1" size={16} />
                     <span className="font-semibold">{professional.rating.toFixed(1)}</span>
-                    <span className="text-gray-500 ml-1">({professional.reviewCount} reseñas)</span>
+                    <span className="text-gray-500 dark:text-gray-400 ml-1">({professional.reviewCount} reseñas)</span>
                   </div>
                   <div className="text-right">
 
-                    <p className="text-sm text-gray-500">{professional.experience} años exp.</p>
+                    <p className="text-sm text-gray-500 dark:text-gray-400">{professional.experience} años exp.</p>
                   </div>
                 </div>
 
                 <div className="flex space-x-2">
                   <Link
                     href={`/profesional/${professional.id}`}
-                    className="flex-1 bg-gray-100 text-gray-700 px-4 py-2 rounded-lg hover:bg-gray-200 transition-colors flex items-center justify-center text-sm font-medium"
+                    className="flex-1 bg-gray-100 dark:bg-slate-700 text-gray-700 dark:text-gray-300 px-4 py-2 rounded-lg hover:bg-gray-200 dark:hover:bg-slate-600 transition-colors flex items-center justify-center text-sm font-medium"
                   >
                     Ver perfil
                   </Link>
@@ -265,8 +265,8 @@ function ProfessionalsContent() {
 
         {filteredProfessionals.length === 0 && !loading && (
           <div className="text-center py-12">
-            <p className="text-gray-500 text-lg">No se encontraron profesionales con esos criterios.</p>
-            <p className="text-gray-400">Intenta ajustar los filtros de búsqueda.</p>
+            <p className="text-gray-500 dark:text-gray-400 text-lg">No se encontraron profesionales con esos criterios.</p>
+            <p className="text-gray-400 dark:text-gray-500">Intenta ajustar los filtros de búsqueda.</p>
           </div>
         )}
       </div>
@@ -276,11 +276,11 @@ function ProfessionalsContent() {
 
 function LoadingFallback() {
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen bg-gray-50 dark:bg-slate-900">
       <Header />
       <div className="flex justify-center items-center py-24">
         <Loader2 className="animate-spin text-blue-600" size={48} />
-        <span className="ml-3 text-gray-600">Cargando...</span>
+        <span className="ml-3 text-gray-600 dark:text-gray-400">Cargando...</span>
       </div>
     </div>
   )

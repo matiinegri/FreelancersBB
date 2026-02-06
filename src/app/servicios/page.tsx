@@ -119,22 +119,22 @@ export default function ServicesPage() {
 
   if (success) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100">
+      <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100 dark:from-slate-900 dark:to-slate-800">
         <Header />
         <div className="max-w-4xl mx-auto px-4 py-20">
-          <div className="bg-white rounded-lg shadow-xl p-8 text-center">
+          <div className="bg-white dark:bg-slate-800 rounded-lg shadow-xl p-8 text-center">
             <div className="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4">
               <svg className="w-8 h-8 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
               </svg>
             </div>
-            <h2 className="text-3xl font-bold text-gray-900 mb-4">¡Solicitud Enviada!</h2>
-            <p className="text-lg text-gray-600 mb-8">
+            <h2 className="text-3xl font-bold text-gray-900 dark:text-white mb-4">¡Solicitud Enviada!</h2>
+            <p className="text-lg text-gray-600 dark:text-gray-400 mb-8">
               Tu solicitud de servicio ha sido enviada exitosamente. Los profesionales disponibles en tu área
               recibirán tu solicitud y te contactarán directamente.
             </p>
             <div className="space-y-4">
-              <p className="text-sm text-gray-500">
+              <p className="text-sm text-gray-500 dark:text-gray-400">
                 📱 Te contactaremos por WhatsApp o teléfono dentro de las próximas 2 horas
               </p>
               <div className="flex flex-col sm:flex-row gap-4 justify-center">
@@ -143,7 +143,7 @@ export default function ServicesPage() {
                 </Link>
                 <button
                   onClick={() => setSuccess(false)}
-                  className="bg-gray-200 text-gray-700 px-6 py-3 rounded-lg hover:bg-gray-300 transition-colors"
+                  className="bg-gray-200 dark:bg-slate-700 text-gray-700 dark:text-gray-300 px-6 py-3 rounded-lg hover:bg-gray-300 dark:hover:bg-slate-600 transition-colors"
                 >
                   Enviar Otra Solicitud
                 </button>
@@ -156,22 +156,22 @@ export default function ServicesPage() {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100">
+    <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100 dark:from-slate-900 dark:to-slate-800">
       <Header />
 
       <div className="max-w-4xl mx-auto px-4 py-12">
         {/* Hero Section */}
         <div className="text-center mb-12">
-          <h1 className="text-4xl font-bold text-gray-900 mb-4">
+          <h1 className="text-4xl font-bold text-gray-900 dark:text-white mb-4">
             Solicitar Servicio
           </h1>
-          <p className="text-xl text-gray-600">
+          <p className="text-xl text-gray-600 dark:text-gray-400">
             Describe tu proyecto y conecta con profesionales calificados en Bahía Blanca
           </p>
         </div>
 
         {/* Form */}
-        <div className="bg-white rounded-lg shadow-xl p-8">
+        <div className="bg-white dark:bg-slate-800 rounded-lg shadow-xl p-8">
           <form onSubmit={handleSubmit} className="space-y-6">
             {error && (
               <div className="bg-red-50 border border-red-200 rounded-md p-4">
@@ -188,7 +188,7 @@ export default function ServicesPage() {
 
               <div className="grid md:grid-cols-2 gap-6">
                 <div>
-                  <label htmlFor="title" className="block text-sm font-medium text-gray-700 mb-2">
+                  <label htmlFor="title" className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
                     Título del Servicio *
                   </label>
                   <input
@@ -198,13 +198,13 @@ export default function ServicesPage() {
                     value={formData.title}
                     onChange={handleInputChange}
                     placeholder="Ej: Reparación de cañería en baño"
-                    className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    className="w-full px-3 py-2 border border-gray-300 dark:border-slate-600 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white dark:bg-slate-700 text-gray-900 dark:text-white"
                     required
                   />
                 </div>
 
                 <div>
-                  <label htmlFor="categoryId" className="block text-sm font-medium text-gray-700 mb-2">
+                  <label htmlFor="categoryId" className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
                     Categoría *
                   </label>
                   <select
@@ -212,7 +212,7 @@ export default function ServicesPage() {
                     name="categoryId"
                     value={formData.categoryId}
                     onChange={handleInputChange}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    className="w-full px-3 py-2 border border-gray-300 dark:border-slate-600 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white dark:bg-slate-700 text-gray-900 dark:text-white"
                     required
                   >
                     <option value="">Selecciona una categoría</option>
@@ -226,7 +226,7 @@ export default function ServicesPage() {
               </div>
 
               <div className="mt-4">
-                <label htmlFor="description" className="block text-sm font-medium text-gray-700 mb-2">
+                <label htmlFor="description" className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
                   Descripción Detallada *
                 </label>
                 <textarea
@@ -236,22 +236,22 @@ export default function ServicesPage() {
                   onChange={handleInputChange}
                   rows={4}
                   placeholder="Describe detalladamente qué necesitas hacer, materiales requeridos, accesibilidad, etc."
-                  className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="w-full px-3 py-2 border border-gray-300 dark:border-slate-600 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white dark:bg-slate-700 text-gray-900 dark:text-white"
                   required
                 />
               </div>
             </div>
 
             {/* Ubicación y Presupuesto */}
-            <div className="border-b border-gray-200 pb-6">
-              <h3 className="text-lg font-semibold text-gray-900 mb-4 flex items-center">
+            <div className="border-b border-gray-200 dark:border-slate-700 pb-6">
+              <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-4 flex items-center">
                 <MapPin className="mr-2" size={20} />
                 Ubicación y Presupuesto
               </h3>
 
               <div className="grid md:grid-cols-3 gap-6">
                 <div>
-                  <label htmlFor="location" className="block text-sm font-medium text-gray-700 mb-2">
+                  <label htmlFor="location" className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
                     Ubicación *
                   </label>
                   <select
@@ -259,7 +259,7 @@ export default function ServicesPage() {
                     name="location"
                     value={formData.location}
                     onChange={handleInputChange}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    className="w-full px-3 py-2 border border-gray-300 dark:border-slate-600 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white dark:bg-slate-700 text-gray-900 dark:text-white"
                     required
                   >
                     <option value="">Selecciona zona</option>
@@ -272,7 +272,7 @@ export default function ServicesPage() {
                 </div>
 
                 <div>
-                  <label htmlFor="budget" className="block text-sm font-medium text-gray-700 mb-2">
+                  <label htmlFor="budget" className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
                     Presupuesto Estimado
                   </label>
                   <input
@@ -282,13 +282,13 @@ export default function ServicesPage() {
                     value={formData.budget}
                     onChange={handleInputChange}
                     placeholder="15000"
-                    className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    className="w-full px-3 py-2 border border-gray-300 dark:border-slate-600 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white dark:bg-slate-700 text-gray-900 dark:text-white"
                   />
                   <p className="text-xs text-gray-500 mt-1">Opcional - en pesos argentinos</p>
                 </div>
 
                 <div>
-                  <label htmlFor="urgency" className="block text-sm font-medium text-gray-700 mb-2">
+                  <label htmlFor="urgency" className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
                     Urgencia
                   </label>
                   <select
@@ -296,7 +296,7 @@ export default function ServicesPage() {
                     name="urgency"
                     value={formData.urgency}
                     onChange={handleInputChange}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    className="w-full px-3 py-2 border border-gray-300 dark:border-slate-600 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white dark:bg-slate-700 text-gray-900 dark:text-white"
                   >
                     <option value="LOW">Baja - Puedo esperar</option>
                     <option value="NORMAL">Normal - Esta semana</option>
@@ -309,14 +309,14 @@ export default function ServicesPage() {
 
             {/* Información de Contacto */}
             <div>
-              <h3 className="text-lg font-semibold text-gray-900 mb-4 flex items-center">
+              <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-4 flex items-center">
                 <User className="mr-2" size={20} />
                 Información de Contacto
               </h3>
 
               <div className="grid md:grid-cols-2 gap-6">
                 <div>
-                  <label htmlFor="clientName" className="block text-sm font-medium text-gray-700 mb-2">
+                  <label htmlFor="clientName" className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
                     Tu Nombre *
                   </label>
                   <input
@@ -326,13 +326,13 @@ export default function ServicesPage() {
                     value={formData.clientName}
                     onChange={handleInputChange}
                     placeholder="Juan Pérez"
-                    className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    className="w-full px-3 py-2 border border-gray-300 dark:border-slate-600 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white dark:bg-slate-700 text-gray-900 dark:text-white"
                     required
                   />
                 </div>
 
                 <div>
-                  <label htmlFor="clientEmail" className="block text-sm font-medium text-gray-700 mb-2">
+                  <label htmlFor="clientEmail" className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
                     Email *
                   </label>
                   <input
@@ -342,13 +342,13 @@ export default function ServicesPage() {
                     value={formData.clientEmail}
                     onChange={handleInputChange}
                     placeholder="juan@email.com"
-                    className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    className="w-full px-3 py-2 border border-gray-300 dark:border-slate-600 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white dark:bg-slate-700 text-gray-900 dark:text-white"
                     required
                   />
                 </div>
 
                 <div>
-                  <label htmlFor="clientPhone" className="block text-sm font-medium text-gray-700 mb-2">
+                  <label htmlFor="clientPhone" className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
                     WhatsApp/Teléfono *
                   </label>
                   <input
@@ -358,13 +358,13 @@ export default function ServicesPage() {
                     value={formData.clientPhone}
                     onChange={handleInputChange}
                     placeholder="2914123456"
-                    className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    className="w-full px-3 py-2 border border-gray-300 dark:border-slate-600 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white dark:bg-slate-700 text-gray-900 dark:text-white"
                     required
                   />
                 </div>
 
                 <div>
-                  <label htmlFor="preferredContact" className="block text-sm font-medium text-gray-700 mb-2">
+                  <label htmlFor="preferredContact" className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
                     Contacto Preferido
                   </label>
                   <select
@@ -372,7 +372,7 @@ export default function ServicesPage() {
                     name="preferredContact"
                     value={formData.preferredContact}
                     onChange={handleInputChange}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    className="w-full px-3 py-2 border border-gray-300 dark:border-slate-600 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white dark:bg-slate-700 text-gray-900 dark:text-white"
                   >
                     <option value="WHATSAPP">WhatsApp</option>
                     <option value="PHONE">Llamada Telefónica</option>
@@ -393,14 +393,14 @@ export default function ServicesPage() {
               </button>
               <Link
                 href="/profesionales"
-                className="flex-1 bg-gray-200 text-gray-700 py-3 px-6 rounded-lg hover:bg-gray-300 transition-colors text-center"
+                className="flex-1 bg-gray-200 dark:bg-slate-700 text-gray-700 dark:text-gray-300 py-3 px-6 rounded-lg hover:bg-gray-300 dark:hover:bg-slate-600 transition-colors text-center"
               >
                 Ver Profesionales Directamente
               </Link>
             </div>
 
-            <div className="bg-blue-50 rounded-lg p-4 mt-6">
-              <p className="text-sm text-blue-800">
+            <div className="bg-blue-50 dark:bg-blue-900/30 rounded-lg p-4 mt-6">
+              <p className="text-sm text-blue-800 dark:text-blue-300">
                 <strong>💡 Tip:</strong> Mientras más detalles proporciones, mejores propuestas recibirás.
                 Los profesionales te contactarán directamente para coordinar presupuestos y horarios.
               </p>
