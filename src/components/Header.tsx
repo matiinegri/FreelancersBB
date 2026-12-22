@@ -1,7 +1,7 @@
 'use client'
 
 import { useState, useEffect } from 'react'
-import { Menu, X, User, LogOut, Sun, Moon } from 'lucide-react'
+import { Menu, X, User, LogOut, Sun, Moon, Wrench } from 'lucide-react'
 import Link from 'next/link'
 import { useTheme } from '@/components/ThemeProvider'
 
@@ -42,19 +42,18 @@ export function Header() {
   }
 
   return (
-    <header className="bg-white dark:bg-slate-900 shadow-lg relative transition-colors">
+    <header className="fbb-header relative z-10">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex justify-between items-center py-6">
+        <div className="flex justify-between items-center gap-3 py-3">
           {/* Logo */}
           <div className="flex items-center">
-            <Link href="/" className="flex items-center">
-              <h1 className="text-3xl font-bold text-blue-600">FreelancersBB</h1>
-              <span className="ml-2 text-sm text-gray-600 dark:text-gray-400 hidden sm:block">Bahía Blanca</span>
+            <Link href="/" className="fbb-brand" aria-label="FreelancersBB, inicio">
+              <Wrench aria-hidden="true" /><span>FreelancersBB</span>
             </Link>
           </div>
 
           {/* Desktop Navigation */}
-          <nav className="hidden md:flex items-center space-x-8">
+          <nav className="hidden xl:flex items-center gap-5 whitespace-nowrap">
             <Link href="/" className="text-gray-700 dark:text-gray-300 hover:text-blue-600 dark:hover:text-blue-400 transition-colors">
               Inicio
             </Link>
@@ -66,7 +65,7 @@ export function Header() {
             </Link>
             {userRole !== 'PROFESSIONAL' && (
               <Link href="/servicios" className="text-gray-700 dark:text-gray-300 hover:text-blue-600 dark:hover:text-blue-400 transition-colors">
-                Solicitar Servicio
+                Publicar solicitud
               </Link>
             )}
 
@@ -142,7 +141,7 @@ export function Header() {
           </nav>
 
           {/* Mobile: Theme toggle + menu button */}
-          <div className="md:hidden flex items-center space-x-2">
+          <div className="xl:hidden flex items-center space-x-2">
             {/* Mobile Theme Toggle */}
             {isLoaded && (
               <button
@@ -162,9 +161,10 @@ export function Header() {
             <button
               onClick={toggleMenu}
               className="inline-flex items-center justify-center p-2 rounded-md text-gray-700 dark:text-gray-300 hover:text-blue-600 hover:bg-gray-100 dark:hover:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-inset focus:ring-blue-500"
-              aria-expanded="false"
+              aria-expanded={isMenuOpen}
+              aria-controls="fbb-mobile-menu"
             >
-              <span className="sr-only">Abrir menú principal</span>
+              <span className="sr-only">Menú principal</span>
               {isMenuOpen ? (
                 <X className="block h-6 w-6" aria-hidden="true" />
               ) : (
@@ -177,7 +177,7 @@ export function Header() {
 
       {/* Mobile Navigation Menu */}
       {isMenuOpen && (
-        <div className="md:hidden">
+        <nav id="fbb-mobile-menu" className="xl:hidden" aria-label="Menú principal">
           <div className="px-2 pt-2 pb-3 space-y-1 bg-white dark:bg-slate-900 border-t border-gray-200 dark:border-slate-700 shadow-lg">
             <Link
               href="/"
@@ -206,7 +206,7 @@ export function Header() {
                 className="block px-3 py-2 rounded-md text-base font-medium text-gray-700 dark:text-gray-300 hover:text-blue-600 hover:bg-gray-50 dark:hover:bg-slate-800"
                 onClick={() => setIsMenuOpen(false)}
               >
-                Solicitar Servicio
+                Publicar solicitud
               </Link>
             )}
 
@@ -298,7 +298,7 @@ export function Header() {
               </>
             )}
           </div>
-        </div>
+        </nav>
       )}
     </header>
   )

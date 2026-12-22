@@ -345,7 +345,7 @@ export default function ProfessionalRegistrationPage() {
     switch (step) {
       case 1:
         return (
-          <div className="space-y-6">
+          <div className="space-y-6 fbb-fields">
             <div className="text-center mb-8">
               <h2 className="text-2xl font-bold text-gray-900">Información Personal</h2>
               <p className="text-gray-600">Comencemos con tus datos básicos</p>
@@ -489,7 +489,7 @@ export default function ProfessionalRegistrationPage() {
 
       case 2:
         return (
-          <div className="space-y-6">
+          <div className="space-y-6 fbb-fields">
             <div className="text-center mb-8">
               <h2 className="text-2xl font-bold text-gray-900">Información Profesional</h2>
               <p className="text-gray-600">Cuéntanos sobre tus servicios</p>
@@ -597,7 +597,7 @@ export default function ProfessionalRegistrationPage() {
 
       case 3:
         return (
-          <div className="space-y-6">
+          <div className="space-y-6 fbb-fields">
             <div className="text-center mb-8">
               <h2 className="text-2xl font-bold text-gray-900">Elige tu Plan</h2>
               <p className="text-gray-600">Selecciona el plan que mejor se adapte a tus necesidades</p>
@@ -659,7 +659,7 @@ export default function ProfessionalRegistrationPage() {
   }
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen fbb-market">
       {/* Header */}
       <header className="bg-white shadow-sm">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -673,7 +673,7 @@ export default function ProfessionalRegistrationPage() {
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         {isRestoredFromSession ? (
           /* Show message when user returned from MercadoPago */
-          <div className="bg-white rounded-lg shadow-sm p-8 text-center">
+          <div className="fbb-panel p-8 text-center">
             <div className="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-6">
               <CheckCircle className="text-green-600" size={32} />
             </div>
@@ -703,7 +703,7 @@ export default function ProfessionalRegistrationPage() {
             </p>
           </div>
         ) : (
-          <div className="bg-white rounded-lg shadow-sm p-8">
+          <div className="fbb-panel p-8">
             {/* Progress bar */}
             <div className="mb-8">
               <div className="flex items-center justify-between mb-4">

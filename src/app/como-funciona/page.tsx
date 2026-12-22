@@ -72,7 +72,7 @@ export default function ComoFuncionaPage() {
                 <div className="bg-green-50 p-6 rounded-lg">
                   <h4 className="font-semibold text-green-800 mb-3">Ventajas para ti como cliente:</h4>
                   <ul className="space-y-2 text-green-700">
-                    <li>✓ Acceso a profesionales verificados de Bahía Blanca</li>
+                    <li>✓ Perfiles de profesionales de Bahía Blanca</li>
                     <li>✓ Comparar múltiples presupuestos sin compromiso</li>
                     <li>✓ Ver reseñas y trabajos anteriores</li>
                     <li>✓ Comunicación directa sin intermediarios</li>
@@ -141,23 +141,23 @@ export default function ComoFuncionaPage() {
                 
                 <div className="grid md:grid-cols-2 gap-6">
                   <div className="p-6 border border-gray-200 rounded-lg">
-                    <h3 className="font-semibold text-gray-900 mb-3">Profesionales verificados</h3>
+                    <h3 className="font-semibold text-gray-900 mb-3">Insignias en los perfiles</h3>
                     <p className="text-gray-600 text-sm">
-                      Todos nuestros profesionales pasan por un proceso de verificación de identidad y experiencia.
+                      Algunos perfiles muestran una insignia. Esa marca no reemplaza la consulta de referencias ni la verificación de matrícula cuando corresponda.
                     </p>
                   </div>
                   
                   <div className="p-6 border border-gray-200 rounded-lg">
-                    <h3 className="font-semibold text-gray-900 mb-3">Comunicación segura</h3>
+                    <h3 className="font-semibold text-gray-900 mb-3">Contacto directo</h3>
                     <p className="text-gray-600 text-sm">
-                      La comunicación inicial se hace a través de nuestra plataforma antes del contacto directo.
+                      Consultá los canales de contacto disponibles en cada perfil.
                     </p>
                   </div>
                   
                   <div className="p-6 border border-gray-200 rounded-lg">
                     <h3 className="font-semibold text-gray-900 mb-3">Reseñas reales</h3>
                     <p className="text-gray-600 text-sm">
-                      Sistema de reseñas verificadas para que tomes decisiones informadas.
+                      Consultá las reseñas publicadas en los perfiles para orientar tu decisión.
                     </p>
                   </div>
                   

@@ -119,10 +119,10 @@ export default function ServicesPage() {
 
   if (success) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100 dark:from-slate-900 dark:to-slate-800">
+      <div className="min-h-screen fbb-market">
         <Header />
         <div className="max-w-4xl mx-auto px-4 py-20">
-          <div className="bg-white dark:bg-slate-800 rounded-lg shadow-xl p-8 text-center">
+          <div className="fbb-panel fbb-fields p-4 sm:p-8 text-center">
             <div className="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4">
               <svg className="w-8 h-8 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
@@ -156,34 +156,35 @@ export default function ServicesPage() {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100 dark:from-slate-900 dark:to-slate-800">
+    <div className="min-h-screen fbb-market">
       <Header />
 
-      <div className="max-w-4xl mx-auto px-4 py-12">
+      <main className="max-w-3xl mx-auto px-4 py-8 sm:py-12">
         {/* Hero Section */}
-        <div className="text-center mb-12">
-          <h1 className="text-4xl font-bold text-gray-900 dark:text-white mb-4">
-            Solicitar Servicio
+        <div className="mb-7">
+          <p className="fbb-kicker">SOLICITUDES · BAHÍA BLANCA</p>
+          <h1 className="text-3xl sm:text-5xl font-extrabold mt-2 mb-3">
+            Publicá lo que necesitás
           </h1>
           <p className="text-xl text-gray-600 dark:text-gray-400">
-            Describe tu proyecto y conecta con profesionales calificados en Bahía Blanca
+            Contá qué hay que hacer para que profesionales de Bahía Blanca puedan contactarte.
           </p>
         </div>
 
         {/* Form */}
-        <div className="bg-white dark:bg-slate-800 rounded-lg shadow-xl p-8">
-          <form onSubmit={handleSubmit} className="space-y-6">
+        <div className="fbb-panel fbb-fields p-4 sm:p-8">
+          <form onSubmit={handleSubmit} className="space-y-6 fbb-fields">
             {error && (
-              <div className="bg-red-50 border border-red-200 rounded-md p-4">
+              <div role="alert" className="bg-red-50 border border-red-200 rounded-md p-4">
                 <p className="text-red-600 text-sm">{error}</p>
               </div>
             )}
 
-            {/* Información del Servicio */}
+            {/* Qué necesitás */}
             <div className="border-b border-gray-200 pb-6">
               <h3 className="text-lg font-semibold text-gray-900 mb-4 flex items-center">
                 <FileText className="mr-2" size={20} />
-                Información del Servicio
+                Qué necesitás
               </h3>
 
               <div className="grid md:grid-cols-2 gap-6">
@@ -407,7 +408,7 @@ export default function ServicesPage() {
             </div>
           </form>
         </div>
-      </div>
+      </main>
     </div>
   )
 }

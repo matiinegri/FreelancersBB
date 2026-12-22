@@ -140,7 +140,7 @@ export default function MisSolicitudesPage() {
 
     if (loading) {
         return (
-            <div className="min-h-screen bg-gray-50">
+            <div className="min-h-screen fbb-market">
                 <Header />
                 <div className="flex items-center justify-center py-20">
                     <div className="text-center">
@@ -153,7 +153,7 @@ export default function MisSolicitudesPage() {
     }
 
     return (
-        <div className="min-h-screen bg-gray-50">
+        <div className="min-h-screen fbb-market">
             <Header />
 
             <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
@@ -165,7 +165,7 @@ export default function MisSolicitudesPage() {
                 </div>
 
                 {requests.length === 0 ? (
-                    <div className="bg-white rounded-lg shadow-sm p-12 text-center">
+                    <div className="fbb-panel p-12 text-center">
                         <AlertCircle className="mx-auto text-gray-400 mb-4" size={48} />
                         <h3 className="text-lg font-medium text-gray-900 mb-2">No tienes solicitudes</h3>
                         <p className="text-gray-500 mb-6">
@@ -183,7 +183,7 @@ export default function MisSolicitudesPage() {
                         {requests.map((request) => (
                             <div
                                 key={request.id}
-                                className="bg-white rounded-lg shadow-sm border border-gray-200 p-6 hover:shadow-md transition-shadow"
+                                className="fbb-panel border border-gray-200 p-6 hover:shadow-md transition-shadow"
                             >
                                 <div className="flex justify-between items-start">
                                     <div className="flex-1">

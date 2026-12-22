@@ -185,7 +185,7 @@ function DashboardContent() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
+      <div className="min-h-screen fbb-market flex items-center justify-center">
         <div className="text-center">
           <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto mb-4"></div>
           <p className="text-gray-600">Cargando tu perfil...</p>
@@ -196,7 +196,7 @@ function DashboardContent() {
 
   if (!professional) {
     return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
+      <div className="min-h-screen fbb-market flex items-center justify-center">
         <div className="text-center">
           <h2 className="text-2xl font-bold text-gray-900 mb-4">Perfil no encontrado</h2>
           <p className="text-gray-600 mb-6">No se pudo cargar tu información de profesional.</p>
@@ -209,7 +209,7 @@ function DashboardContent() {
   }
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen fbb-market">
       <Header />
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
@@ -217,7 +217,7 @@ function DashboardContent() {
 
           {/* Sidebar */}
           <div className="lg:col-span-1">
-            <div className="bg-white rounded-lg shadow-sm p-6">
+            <div className="fbb-panel p-6">
               <div className="text-center mb-6">
                 {professional.profileImage ? (
                   <div className="w-20 h-20 rounded-full mx-auto mb-4 overflow-hidden">
@@ -295,7 +295,7 @@ function DashboardContent() {
               <>
                 {/* Stats Cards */}
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                  <div className="bg-white rounded-lg shadow-sm p-6">
+                  <div className="fbb-panel p-6">
                     <div className="flex items-center">
                       <Eye className="text-blue-600 mr-3" size={24} />
                       <div>
@@ -304,7 +304,7 @@ function DashboardContent() {
                       </div>
                     </div>
                   </div>
-                  <div className="bg-white rounded-lg shadow-sm p-6">
+                  <div className="fbb-panel p-6">
                     <div className="flex items-center">
                       <Phone className="text-green-600 mr-3" size={24} />
                       <div>
@@ -313,7 +313,7 @@ function DashboardContent() {
                       </div>
                     </div>
                   </div>
-                  <div className="bg-white rounded-lg shadow-sm p-6">
+                  <div className="fbb-panel p-6">
                     <div className="flex items-center">
                       <Star className="text-orange-600 mr-3" size={24} />
                       <div>
@@ -325,7 +325,7 @@ function DashboardContent() {
                 </div>
 
                 {/* Nuevas Oportunidades */}
-                <div className="bg-white rounded-lg shadow-sm p-6">
+                <div className="fbb-panel p-6">
                   <div className="flex justify-between items-center mb-6">
                     <h3 className="text-lg font-semibold text-gray-900 flex items-center">
                       <Briefcase className="mr-2" size={20} />
@@ -429,7 +429,7 @@ function DashboardContent() {
                 </div>
 
                 {/* Profile Information */}
-                <div className="bg-white rounded-lg shadow-sm p-6">
+                <div className="fbb-panel p-6">
                   <div className="flex justify-between items-center mb-6">
                     <h3 className="text-lg font-semibold text-gray-900">Información del Perfil</h3>
                     {!editing ? (
@@ -557,7 +557,7 @@ function DashboardContent() {
             )}
 
             {activeTab === 'plans' && (
-              <div className="bg-white rounded-lg shadow-sm p-6">
+              <div className="fbb-panel p-6">
                 <h3 className="text-xl font-bold text-gray-900 mb-6">Planes y Membresía</h3>
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
@@ -656,7 +656,7 @@ function DashboardContent() {
             )}
 
             {/* Quick Actions */}
-            <div className="bg-white rounded-lg shadow-sm p-6">
+            <div className="fbb-panel p-6">
               <h3 className="text-lg font-semibold text-gray-900 mb-4">Acciones Rápidas</h3>
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                 <Link
@@ -690,7 +690,7 @@ function DashboardContent() {
 export default function DashboardPage() {
   return (
     <Suspense fallback={
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
+      <div className="min-h-screen fbb-market flex items-center justify-center">
         <div className="text-center">
           <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto mb-4"></div>
           <p className="text-gray-600">Cargando...</p>

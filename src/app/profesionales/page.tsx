@@ -34,6 +34,8 @@ function ProfessionalsContent() {
 
   const [professionals, setProfessionals] = useState<Professional[]>([])
   const [loading, setLoading] = useState(true)
+  const [failed, setFailed] = useState(false)
+  const [retry, setRetry] = useState(0)
   const [searchTerm, setSearchTerm] = useState('')
   const [selectedCategory, setSelectedCategory] = useState(categoryFromUrl || '')
   const [selectedLocation, setSelectedLocation] = useState('')
@@ -59,37 +61,36 @@ function ProfessionalsContent() {
 
   // Actualizar categoría seleccionada cuando cambia la URL
   useEffect(() => {
-    if (categoryFromUrl) {
-      setSelectedCategory(categoryFromUrl)
-    }
+    setSelectedCategory(categoryFromUrl || '')
   }, [categoryFromUrl])
 
   // Cargar profesionales desde la API
   useEffect(() => {
+    const controller = new AbortController()
     const loadProfessionals = async () => {
       try {
         setLoading(true)
+        setFailed(false)
         const params = new URLSearchParams()
         if (selectedLocation) params.append('location', selectedLocation)
         if (searchTerm) params.append('search', searchTerm)
         if (selectedCategory) params.append('category', selectedCategory)
 
-        const response = await fetch(`/api/professionals?${params}`)
-        if (response.ok) {
-          const data = await response.json()
-          setProfessionals(data)
-        } else {
-          console.error('Error loading professionals')
-        }
+        const response = await fetch(`/api/professionals?${params}`, { signal: controller.signal })
+        if (!response.ok) throw new Error('No se pudo cargar el directorio')
+        const data = await response.json()
+        if (!Array.isArray(data)) throw new Error('Respuesta inesperada')
+        if (!controller.signal.aborted) setProfessionals(data)
       } catch (error) {
-        console.error('Error loading professionals:', error)
+        if (!controller.signal.aborted) setFailed(true)
       } finally {
-        setLoading(false)
+        if (!controller.signal.aborted) setLoading(false)
       }
     }
 
     loadProfessionals()
-  }, [selectedLocation, searchTerm, selectedCategory])
+    return () => controller.abort()
+  }, [selectedLocation, searchTerm, selectedCategory, retry])
 
   const filteredProfessionals = professionals.filter(prof => {
     const matchesSearch = prof.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
@@ -101,24 +102,27 @@ function ProfessionalsContent() {
   })
 
   return (
-    <div className="min-h-screen bg-gray-50 dark:bg-slate-900">
+    <div className="min-h-screen fbb-market">
       <Header />
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         {/* Search and Filters */}
-        <div className="bg-white dark:bg-slate-800 rounded-lg shadow-sm p-6 mb-8">
-          <h1 className="text-3xl font-bold text-gray-900 dark:text-white mb-6">
+        <div className="fbb-panel fbb-fields p-4 sm:p-6 mb-6">
+          <p className="fbb-kicker">DIRECTORIO · BAHÍA BLANCA</p>
+          <h1 className="text-3xl sm:text-4xl font-extrabold mb-2 mt-2">
             {selectedCategory
               ? `Profesionales de ${selectedCategory}`
-              : 'Encuentra el profesional que necesitas'}
+              : 'Encontrá a quien necesitás'}
           </h1>
 
-          <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+          <p className="text-secondary mb-4">Buscá por nombre, oficio o zona y contactá directamente desde el perfil.</p>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
             <div className="relative">
               <Search className="absolute left-3 top-3 text-gray-400" size={20} />
               <input
-                type="text"
-                placeholder="Buscar profesionales..."
+                type="search"
+                aria-label="Buscar profesionales por nombre o descripción"
+                placeholder="Nombre o descripción"
                 className="w-full pl-10 pr-4 py-2 border border-gray-300 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent bg-white dark:bg-slate-700 text-gray-900 dark:text-white"
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
@@ -127,6 +131,7 @@ function ProfessionalsContent() {
 
             <select
               className="px-4 py-2 border border-gray-300 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent bg-white dark:bg-slate-700 text-gray-900 dark:text-white"
+              aria-label="Filtrar por oficio"
               value={selectedCategory}
               onChange={(e) => setSelectedCategory(e.target.value)}
             >
@@ -138,6 +143,7 @@ function ProfessionalsContent() {
 
             <select
               className="px-4 py-2 border border-gray-300 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent bg-white dark:bg-slate-700 text-gray-900 dark:text-white"
+              aria-label="Filtrar por zona"
               value={selectedLocation}
               onChange={(e) => setSelectedLocation(e.target.value)}
             >
@@ -147,24 +153,25 @@ function ProfessionalsContent() {
               ))}
             </select>
 
-            <button className="bg-blue-600 text-white px-6 py-2 rounded-lg hover:bg-blue-700 transition-colors">
-              Buscar
-            </button>
+
           </div>
         </div>
 
+        <p className="text-sm text-secondary mb-3" role="status">{loading ? 'Buscando profesionales…' : failed ? 'Directorio no disponible' : `${filteredProfessionals.length} ${filteredProfessionals.length === 1 ? 'resultado' : 'resultados'}`}</p>
         {/* Results */}
         {loading ? (
           <div className="flex justify-center items-center py-12">
             <Loader2 className="animate-spin text-blue-600" size={48} />
             <span className="ml-3 text-gray-600 dark:text-gray-400">Cargando profesionales...</span>
           </div>
+        ) : failed ? (
+          <div className="fbb-panel p-6"><p>No se pudo cargar el directorio.</p><button className="fbb-quiet" onClick={() => setRetry(n => n + 1)}>Volver a intentar</button></div>
         ) : (
-          <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-6">
+          <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-4">
             {filteredProfessionals.map(professional => (
-              <div key={professional.id} className={`bg-white dark:bg-slate-800 rounded-lg shadow-sm hover:shadow-md transition-shadow p-6 ${professional.isPremium ? 'border-2 border-yellow-400' : ''}`}>
-                <div className="flex items-center mb-4 relative">
-                  <div className={`w-16 h-16 rounded-full flex items-center justify-center font-bold text-xl mr-4 overflow-hidden ${professional.isPremium
+              <div key={professional.id} className={`fbb-panel hover:shadow-md transition-shadow p-4 sm:p-5 ${professional.isPremium ? 'border-2 border-yellow-400' : ''}`}>
+                <div className="grid grid-cols-[auto_1fr] items-start gap-x-3 gap-y-2 mb-4">
+                  <div className={`w-16 h-16 rounded-full flex items-center justify-center font-bold text-xl row-span-2 overflow-hidden ${professional.isPremium
                     ? 'bg-yellow-50 text-yellow-600 border-2 border-yellow-400'
                     : 'bg-blue-100 text-blue-600'
                     }`}>
@@ -180,7 +187,7 @@ function ProfessionalsContent() {
                   </div>
 
                   {/* Availability Badge */}
-                  <div className={`absolute top-0 right-0 px-2 py-1 rounded-full text-xs font-medium border ${professional.availabilityStatus === 'available' ? 'bg-green-100 text-green-700 border-green-200' :
+                  <div className={`col-start-2 row-start-2 justify-self-start px-2 py-1 rounded-full text-xs font-medium border ${professional.availabilityStatus === 'available' ? 'bg-green-100 text-green-700 border-green-200' :
                     professional.availabilityStatus === 'busy' ? 'bg-orange-100 text-orange-700 border-orange-200' :
                       'bg-red-100 text-red-700 border-red-200'
                     }`}>
@@ -189,8 +196,8 @@ function ProfessionalsContent() {
                   </div>
 
                   <div>
-                    <div className="flex items-center">
-                      <Link href={`/profesional/${professional.id}`} className="text-lg font-semibold text-gray-900 dark:text-white hover:text-blue-600 transition-colors">
+                    <div className="flex flex-wrap items-center">
+                      <Link href={`/profesional/${professional.id}`} className="text-lg font-semibold break-words text-gray-900 dark:text-white hover:text-blue-600 transition-colors">
                         {professional.name}
                       </Link>
                       {professional.isPremium ? (
@@ -231,7 +238,7 @@ function ProfessionalsContent() {
                   </div>
                 </div>
 
-                <div className="flex space-x-2">
+                <div className="flex flex-wrap gap-2">
                   <Link
                     href={`/profesional/${professional.id}`}
                     className="flex-1 bg-gray-100 dark:bg-slate-700 text-gray-700 dark:text-gray-300 px-4 py-2 rounded-lg hover:bg-gray-200 dark:hover:bg-slate-600 transition-colors flex items-center justify-center text-sm font-medium"
@@ -263,10 +270,11 @@ function ProfessionalsContent() {
           </div>
         )}
 
-        {filteredProfessionals.length === 0 && !loading && (
-          <div className="text-center py-12">
+        {filteredProfessionals.length === 0 && !loading && !failed && (
+          <div className="fbb-panel text-center p-5 sm:p-10">
             <p className="text-gray-500 dark:text-gray-400 text-lg">No se encontraron profesionales con esos criterios.</p>
-            <p className="text-gray-400 dark:text-gray-500">Intenta ajustar los filtros de búsqueda.</p>
+            <p className="text-gray-400 dark:text-gray-500">Probá con otros filtros o publicá lo que necesitás.</p>
+            <div className="fbb-actions justify-center"><button className="fbb-btn fbb-secondary" onClick={() => { setSearchTerm(''); setSelectedCategory(''); setSelectedLocation('') }}>Limpiar filtros</button><Link className="fbb-btn fbb-primary" href="/servicios">Publicar una solicitud</Link></div>
           </div>
         )}
       </div>
@@ -276,7 +284,7 @@ function ProfessionalsContent() {
 
 function LoadingFallback() {
   return (
-    <div className="min-h-screen bg-gray-50 dark:bg-slate-900">
+    <div className="min-h-screen fbb-market">
       <Header />
       <div className="flex justify-center items-center py-24">
         <Loader2 className="animate-spin text-blue-600" size={48} />

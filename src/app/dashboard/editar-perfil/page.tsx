@@ -355,7 +355,7 @@ export default function EditarPerfil() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
+      <div className="min-h-screen fbb-market flex items-center justify-center">
         <div className="text-center">
           <div className="animate-spin rounded-full h-32 w-32 border-b-2 border-blue-600 mx-auto"></div>
           <p className="mt-4 text-gray-600">Cargando perfil...</p>
@@ -365,9 +365,9 @@ export default function EditarPerfil() {
   }
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen fbb-market">
       <div className="max-w-4xl mx-auto px-4 py-8">
-        <div className="bg-white rounded-lg shadow-md">
+        <div className="fbb-panel">
           {/* Header */}
           <div className="border-b border-gray-200 px-6 py-4">
             <h1 className="text-2xl font-bold text-gray-900">Editar Perfil</h1>
@@ -401,7 +401,7 @@ export default function EditarPerfil() {
           {/* Tab Content */}
           <div className="px-6 py-6">
             {activeTab === 'basico' && (
-              <div className="space-y-6">
+              <div className="space-y-6 fbb-fields">
                 {/* Foto de perfil */}
                 <div className="flex items-center gap-6 pb-6 border-b border-gray-200">
                   <div className="relative">
@@ -597,7 +597,7 @@ export default function EditarPerfil() {
             )}
 
             {activeTab === 'portfolio' && (
-              <div className="space-y-6">
+              <div className="space-y-6 fbb-fields">
                 <div className="text-center">
                   <h3 className="text-lg font-medium text-gray-900 mb-2">Portfolio</h3>
                   <p className="text-gray-600 mb-6">Muestra tus mejores trabajos</p>

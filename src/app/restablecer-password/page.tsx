@@ -71,7 +71,7 @@ function RestablecerPasswordContent() {
 
     if (tokenValid === null) {
         return (
-            <div className="min-h-screen bg-gray-50 flex items-center justify-center">
+            <div className="min-h-screen fbb-market flex items-center justify-center">
                 <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600"></div>
             </div>
         )
@@ -79,7 +79,7 @@ function RestablecerPasswordContent() {
 
     if (tokenValid === false) {
         return (
-            <div className="min-h-screen bg-gray-50 flex flex-col justify-center py-12 sm:px-6 lg:px-8">
+            <div className="min-h-screen fbb-market flex flex-col justify-center py-12 sm:px-6 lg:px-8">
                 <div className="sm:mx-auto sm:w-full sm:max-w-md">
                     <Link href="/" className="flex justify-center">
                         <h1 className="text-3xl font-bold text-blue-600">FreelancersBB</h1>
@@ -87,7 +87,7 @@ function RestablecerPasswordContent() {
                 </div>
 
                 <div className="mt-8 sm:mx-auto sm:w-full sm:max-w-md">
-                    <div className="bg-white py-8 px-4 shadow sm:rounded-lg sm:px-10 text-center">
+                    <div className="fbb-panel fbb-fields p-5 sm:p-8 text-center">
                         <div className="text-red-500 text-5xl mb-4">⚠️</div>
                         <h2 className="text-2xl font-bold text-gray-900 mb-2">
                             Enlace inválido
@@ -110,7 +110,7 @@ function RestablecerPasswordContent() {
 
     if (success) {
         return (
-            <div className="min-h-screen bg-gray-50 flex flex-col justify-center py-12 sm:px-6 lg:px-8">
+            <div className="min-h-screen fbb-market flex flex-col justify-center py-12 sm:px-6 lg:px-8">
                 <div className="sm:mx-auto sm:w-full sm:max-w-md">
                     <Link href="/" className="flex justify-center">
                         <h1 className="text-3xl font-bold text-blue-600">FreelancersBB</h1>
@@ -118,7 +118,7 @@ function RestablecerPasswordContent() {
                 </div>
 
                 <div className="mt-8 sm:mx-auto sm:w-full sm:max-w-md">
-                    <div className="bg-white py-8 px-4 shadow sm:rounded-lg sm:px-10">
+                    <div className="fbb-panel fbb-fields p-5 sm:p-8">
                         <div className="text-center">
                             <CheckCircle className="mx-auto h-12 w-12 text-green-500" />
                             <h2 className="mt-4 text-2xl font-bold text-gray-900">
@@ -139,7 +139,7 @@ function RestablecerPasswordContent() {
     }
 
     return (
-        <div className="min-h-screen bg-gray-50 flex flex-col justify-center py-12 sm:px-6 lg:px-8">
+        <div className="min-h-screen fbb-market flex flex-col justify-center py-12 sm:px-6 lg:px-8">
             <div className="sm:mx-auto sm:w-full sm:max-w-md">
                 <Link href="/" className="flex justify-center">
                     <h1 className="text-3xl font-bold text-blue-600">FreelancersBB</h1>
@@ -153,7 +153,7 @@ function RestablecerPasswordContent() {
             </div>
 
             <div className="mt-8 sm:mx-auto sm:w-full sm:max-w-md">
-                <div className="bg-white py-8 px-4 shadow sm:rounded-lg sm:px-10">
+                <div className="fbb-panel fbb-fields p-5 sm:p-8">
                     <form className="space-y-6" onSubmit={handleSubmit}>
                         {error && (
                             <div className="bg-red-50 border border-red-200 text-red-600 px-4 py-3 rounded-md">
@@ -242,7 +242,7 @@ function RestablecerPasswordContent() {
 export default function RestablecerPasswordPage() {
     return (
         <Suspense fallback={
-            <div className="min-h-screen bg-gray-50 flex items-center justify-center">
+            <div className="min-h-screen fbb-market flex items-center justify-center">
                 <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600"></div>
             </div>
         }>

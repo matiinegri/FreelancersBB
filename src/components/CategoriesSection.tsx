@@ -81,11 +81,11 @@ export function CategoriesSection() {
 
   if (loading) {
     return (
-      <section className="py-16 bg-white dark:bg-slate-900">
-        <div className="max-w-7xl mx-auto px-4">
-          <h3 className="text-3xl font-bold text-center text-gray-900 dark:text-white mb-12">Servicios Disponibles</h3>
+      <section className="fbb-categories py-12">
+        <div className="fbb-wrap">
+          <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight mb-6">Buscá por oficio</h2>
           <div className="flex justify-center">
-            <div className="grid grid-cols-2 md:grid-cols-5 gap-4 md:gap-6 w-full">
+            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 w-full">
               {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((i) => (
                 <div key={i} className="text-center p-6 bg-gray-50 dark:bg-slate-800 rounded-lg animate-pulse">
                   <div className="w-12 h-12 bg-gray-300 dark:bg-slate-700 rounded mx-auto mb-3"></div>
@@ -101,11 +101,12 @@ export function CategoriesSection() {
 
   if (error || categories.length === 0) {
     return (
-      <section className="py-16 bg-white dark:bg-slate-900">
-        <div className="max-w-7xl mx-auto px-4">
-          <h3 className="text-3xl font-bold text-center text-gray-900 dark:text-white mb-12">Servicios Disponibles</h3>
-          <div className="text-center">
-            <p className="text-gray-600 dark:text-gray-400">No se pudieron cargar las categorías en este momento.</p>
+      <section className="fbb-categories py-12">
+        <div className="fbb-wrap">
+          <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight mb-6">Buscá por oficio</h2>
+          <div className="fbb-panel p-5">
+            <p className="text-gray-600 dark:text-gray-400">No hay categorías para mostrar en este momento.</p>
+            <Link className="fbb-quiet" href="/profesionales">Ir al directorio</Link>
           </div>
         </div>
       </section>
@@ -113,19 +114,19 @@ export function CategoriesSection() {
   }
 
   return (
-    <section className="py-16 bg-white dark:bg-slate-900">
-      <div className="max-w-7xl mx-auto px-4">
-        <h3 className="text-3xl font-bold text-center text-gray-900 dark:text-white mb-12">Servicios Disponibles</h3>
+    <section className="fbb-categories py-12">
+      <div className="fbb-wrap">
+        <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight mb-6">Buscá por oficio</h2>
         <div className="flex justify-center">
-          <div className="grid grid-cols-2 md:grid-cols-5 gap-4 md:gap-6 w-full">
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 w-full">
             {displayedCategories.map((category) => (
               <Link
                 key={category.id}
                 href={`/profesionales?category=${encodeURIComponent(category.name)}`}
-                className="text-center p-6 bg-gray-50 dark:bg-slate-800 rounded-lg hover:bg-blue-50 dark:hover:bg-slate-700 hover:shadow-md transition-all cursor-pointer group"
+                className="fbb-category group"
                 title={category.description || category.name}
               >
-                <div className="text-4xl mb-3 group-hover:scale-110 transition-transform">
+                <div className="text-2xl mb-2">
                   {category.icon || '🔧'}
                 </div>
                 <h4 className="font-semibold text-gray-900 dark:text-white text-sm group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors">{category.name}</h4>
@@ -138,7 +139,7 @@ export function CategoriesSection() {
                 onClick={() => setIsModalOpen(true)}
                 className="text-center p-6 bg-gradient-to-br from-blue-50 to-blue-100 dark:from-blue-900/30 dark:to-blue-800/30 rounded-lg hover:from-blue-100 hover:to-blue-200 dark:hover:from-blue-800/40 dark:hover:to-blue-700/40 hover:shadow-md transition-all cursor-pointer group border-2 border-dashed border-blue-200 dark:border-blue-700 hover:border-blue-400 dark:hover:border-blue-500"
               >
-                <div className="text-4xl mb-3 group-hover:scale-110 transition-transform">
+                <div className="text-2xl mb-2">
                   ➕
                 </div>
                 <h4 className="font-semibold text-blue-600 dark:text-blue-400 text-sm flex items-center justify-center">
@@ -151,13 +152,13 @@ export function CategoriesSection() {
         </div>
         <div className="text-center mt-8">
           <p className="text-gray-600 dark:text-gray-400">
-            ¿No encuentras tu especialidad?
+            ¿No encontrás tu especialidad?
 
             <button
               onClick={() => setIsHelpPanelOpen(true)}
               className="text-blue-600 dark:text-blue-400 hover:underline ml-1 font-medium bg-transparent border-none cursor-pointer inline"
             >
-              Contáctanos
+              Escribinos
             </button>
           </p>
         </div>
@@ -172,6 +173,7 @@ export function CategoriesSection() {
               <h3 className="text-2xl font-bold text-gray-900 dark:text-white">Todos los Servicios</h3>
               <button
                 onClick={() => setIsModalOpen(false)}
+                aria-label="Cerrar categorías"
                 className="p-2 hover:bg-gray-100 dark:hover:bg-slate-800 rounded-full transition-colors"
               >
                 <X size={24} className="text-gray-500 dark:text-gray-400" />

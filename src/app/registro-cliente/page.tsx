@@ -120,7 +120,7 @@ export default function ClientRegisterPage() {
   }
 
   return (
-    <div className="min-h-screen bg-gray-50 dark:bg-slate-900">
+    <div className="min-h-screen fbb-market dark:bg-slate-900">
       <Header />
 
       <div className="max-w-md mx-auto px-4 py-8">
@@ -140,7 +140,7 @@ export default function ClientRegisterPage() {
 
         {/* Formulario */}
         <div className="bg-white dark:bg-slate-800 rounded-lg shadow-sm border border-gray-200 dark:border-slate-700 p-6">
-          <form onSubmit={handleSubmit} className="space-y-6">
+          <form onSubmit={handleSubmit} className="space-y-6 fbb-fields">
             {/* Nombre */}
             <div>
               <label htmlFor="name" className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">

@@ -1,118 +1,66 @@
-import { Search, Users, CheckCircle, Star, Phone } from 'lucide-react'
+import { ArrowRight, ClipboardList, House, MapPin, Search, Wrench } from 'lucide-react'
 import Link from 'next/link'
 import { CategoriesSection } from '@/components/CategoriesSection'
 import { Header } from '@/components/Header'
-import { TestimonialsSection } from '@/components/TestimonialsSection'
+
+const footer = [
+  ['Para vecinos', [['Buscar profesionales', '/profesionales'], ['Publicar una solicitud', '/servicios'], ['Cómo funciona', '/como-funciona']]],
+  ['Para profesionales', [['Crear un perfil', '/registro-profesional'], ['Ver planes', '/planes']]],
+  ['FreelancersBB', [['Centro de ayuda', '/ayuda'], ['Blog', '/blog'], ['Términos', '/terminos'], ['Privacidad', '/privacidad']]],
+] as const
 
 export default function HomePage() {
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100 dark:from-slate-900 dark:to-slate-800">
+    <div className="fbb-home">
       <Header />
-
-      {/* Hero Section */}
-      <section className="py-20 px-4">
-        <div className="max-w-4xl mx-auto text-center">
-          <h2 className="text-5xl font-bold text-gray-900 dark:text-white mb-6">
-            Conectamos <span className="text-blue-600 dark:text-blue-400">profesionales</span> con <span className="text-blue-600 dark:text-blue-400">clientes</span> en Bahía Blanca
-          </h2>
-          <p className="text-xl text-gray-700 dark:text-gray-300 mb-8">
-            La plataforma local para encontrar albañiles, plomeros, electricistas, gasistas y más servicios técnicos de confianza.
-          </p>
-          <div className="flex flex-col sm:flex-row gap-4 justify-center">
-            <Link href="/profesionales" className="bg-blue-600 text-white px-8 py-4 rounded-lg text-lg font-semibold hover:bg-blue-700 transition-colors">
-              <Search className="inline-block mr-2" size={20} />
-              Buscar Profesionales
-            </Link>
-            <Link href="/registro-profesional" className="bg-green-600 text-white px-8 py-4 rounded-lg text-lg font-semibold hover:bg-green-700 transition-colors">
-              <Users className="inline-block mr-2" size={20} />
-              Ofrecer Mis Servicios
-            </Link>
-          </div>
-        </div>
-      </section>
-
-      {/* Categories Section */}
-      <CategoriesSection />
-
-      {/* Features Section */}
-      <section className="py-16 bg-gray-50 dark:bg-slate-800/50">
-        <div className="max-w-7xl mx-auto px-4">
-          <h3 className="text-3xl font-bold text-center text-gray-900 dark:text-white mb-12">¿Por qué elegir FreelancersBB?</h3>
-          <div className="grid md:grid-cols-3 gap-8">
-            <div className="text-center">
-              <CheckCircle className="mx-auto text-green-500 mb-4" size={48} />
-              <h4 className="text-xl font-semibold mb-3 text-gray-900 dark:text-white">Profesionales Verificados</h4>
-              <p className="text-gray-600 dark:text-gray-400">Todos nuestros profesionales pasan por un proceso de verificación para garantizar calidad y confianza.</p>
+      <main id="contenido">
+        <section className="fbb-hero">
+          <div className="fbb-wrap fbb-hero-grid">
+            <div>
+              <div className="fbb-kicker"><MapPin size={15} aria-hidden="true" /> BAHÍA BLANCA, ARGENTINA</div>
+              <h1>Tu próximo arreglo <em>empieza acá.</em></h1>
+              <p className="fbb-intro">Encontrá plomeros, electricistas, gasistas y otros profesionales de Bahía Blanca. Elegí a quién contactar o publicá lo que necesitás.</p>
+              <div className="fbb-actions">
+                <Link href="/profesionales" className="fbb-btn fbb-primary"><Search size={19} aria-hidden="true" /> Buscar profesionales</Link>
+                <Link href="/servicios" className="fbb-btn fbb-secondary"><ClipboardList size={19} aria-hidden="true" /> Publicar una solicitud</Link>
+              </div>
+              <Link href="/registro-profesional" className="fbb-quiet">¿Ofrecés un servicio? Creá tu perfil <ArrowRight size={15} aria-hidden="true" /></Link>
             </div>
-            <div className="text-center">
-              <Star className="mx-auto text-yellow-500 mb-4" size={48} />
-              <h4 className="text-xl font-semibold mb-3 text-gray-900 dark:text-white">Sistema de Reseñas</h4>
-              <p className="text-gray-600 dark:text-gray-400">Lee reseñas reales de otros clientes para tomar la mejor decisión.</p>
-            </div>
-            <div className="text-center">
-              <Phone className="mx-auto text-blue-500 mb-4" size={48} />
-              <h4 className="text-xl font-semibold mb-3 text-gray-900 dark:text-white">Contacto Directo</h4>
-              <p className="text-gray-600 dark:text-gray-400">Comunicación directa vía WhatsApp o llamada telefónica sin intermediarios.</p>
+            <div className="fbb-blueprint" aria-hidden="true">
+              <span className="fbb-plan-label">01 / OFICIOS DE BAHÍA</span>
+              <svg viewBox="0 0 380 310" fill="none" role="presentation">
+                <path d="M46 252H334M46 66H334M79 39V273M300 39V273" stroke="currentColor" opacity=".27" strokeDasharray="4 7"/>
+                <path d="M108 238V140L190 68L271 140V238H108Z" fill="#134b48" stroke="#a6ebba" strokeWidth="4" strokeLinejoin="round"/>
+                <path d="M86 155L190 61L294 155M180 238V179H219V238M130 162H162V194H130ZM229 162H254V194H229Z" stroke="#a6ebba" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round"/>
+                <path d="M79 278H300M79 272V284M300 272V284M326 66V252M320 66H332M320 252H332" stroke="#a6ebba" opacity=".65"/>
+                <circle cx="79" cy="66" r="5" fill="#d1fc9a"/><circle cx="300" cy="252" r="5" fill="#d1fc9a"/>
+                <path d="M174 125H206M190 109V141" stroke="#d1fc9a" strokeWidth="3" strokeLinecap="round"/>
+              </svg>
+              <span className="fbb-plan-caption"><House size={15} /> Arreglos, instalaciones y mantenimiento</span>
             </div>
           </div>
-        </div>
-      </section>
+        </section>
 
-      {/* TESTIMONIOS OCULTOS TEMPORALMENTE
-      <TestimonialsSection />
-      */}
+        <CategoriesSection />
 
-      {/* CTA Section */}
-      <section className="py-16 bg-blue-600 dark:bg-blue-700">
-        <div className="max-w-4xl mx-auto text-center px-4">
-          <h3 className="text-3xl font-bold text-white mb-6">¿Eres un profesional de servicios técnicos?</h3>
-          <p className="text-xl text-blue-100 mb-8">
-            Únete a nuestra plataforma y aumenta tu visibilidad en Bahía Blanca.
-            Conecta con clientes que necesitan tus servicios.
-          </p>
-          <Link href="/registro-profesional" className="bg-white text-blue-600 px-8 py-4 rounded-lg text-lg font-semibold hover:bg-gray-100 transition-colors">
-            Registrarme como Profesional
-          </Link>
-        </div>
-      </section>
-
-      {/* Footer */}
-      <footer className="bg-gray-900 text-white py-12">
-        <div className="max-w-7xl mx-auto px-4">
-          <div className="grid md:grid-cols-4 gap-8">
-            <div>
-              <h4 className="text-lg font-semibold mb-4">FreelancersBB</h4>
-              <p className="text-gray-400">La plataforma líder de servicios técnicos en Bahía Blanca.</p>
-            </div>
-            <div>
-              <h4 className="text-lg font-semibold mb-4">Para Clientes</h4>
-              <ul className="text-gray-400 space-y-2">
-                <li><Link href="/profesionales" className="hover:text-white transition-colors">Buscar Profesionales</Link></li>
-                <li><Link href="/servicios" className="hover:text-white transition-colors">Solicitar Servicio</Link></li>
-                <li><Link href="/como-funciona" className="hover:text-white transition-colors">Cómo Funciona</Link></li>
-              </ul>
-            </div>
-            <div>
-              <h4 className="text-lg font-semibold mb-4">Para Profesionales</h4>
-              <ul className="text-gray-400 space-y-2">
-                <li><Link href="/registro-profesional" className="hover:text-white transition-colors">Registrarse</Link></li>
-                <li><Link href="/planes" className="hover:text-white transition-colors">Planes Premium</Link></li>
-                <li><Link href="/ayuda" className="hover:text-white transition-colors">Centro de Ayuda</Link></li>
-              </ul>
-            </div>
-            <div>
-              <h4 className="text-lg font-semibold mb-4">Contacto</h4>
-              <p className="text-gray-400">Bahía Blanca, Buenos Aires</p>
-              <p className="text-gray-400">freelancersbb1@gmail.com</p>
-            </div>
+        <section className="fbb-wrap fbb-paths" aria-labelledby="fbb-path-title">
+          <span className="fbb-kicker">DOS MANERAS DE EMPEZAR</span>
+          <h2 id="fbb-path-title">Resolvelo a tu manera.</h2>
+          <div className="fbb-path-grid">
+            <article><Search size={24} aria-hidden="true"/><h3>Elegí a quién contactar</h3><p>Filtrá por oficio o zona, mirá los perfiles y contactá directamente a quien se ajuste a lo que buscás.</p><Link href="/profesionales" className="fbb-quiet">Explorar perfiles <ArrowRight size={16}/></Link></article>
+            <article><ClipboardList size={24} aria-hidden="true"/><h3>Contá qué necesitás</h3><p>Describí el trabajo en una solicitud para que profesionales interesados puedan contactarte.</p><Link href="/servicios" className="fbb-quiet">Crear una solicitud <ArrowRight size={16}/></Link></article>
           </div>
-          <div className="border-t border-gray-800 mt-8 pt-8 text-center text-gray-400 flex flex-col md:flex-row justify-between items-center">
-            <p>&copy; 2025 FreelancersBB. Todos los derechos reservados.</p>
-            <div className="flex space-x-6 mt-4 md:mt-0">
-              <Link href="/terminos" className="hover:text-white transition-colors">Términos y Condiciones</Link>
-              <Link href="/privacidad" className="hover:text-white transition-colors">Política de Privacidad</Link>
-            </div>
-          </div>
+          <p className="fbb-note">Antes de contratar, consultá referencias, pedí un presupuesto y verificá la matrícula si el trabajo la requiere.</p>
+        </section>
+        <section className="fbb-wrap fbb-pro">
+          <div><span className="fbb-kicker"><Wrench size={15} aria-hidden="true" /> PARA PROFESIONALES</span><h2>Mostrá lo que sabés hacer.</h2><p>Creá tu perfil y encontrá solicitudes de vecinos de Bahía Blanca.</p></div>
+          <Link href="/registro-profesional" className="fbb-btn fbb-primary">Ofrecer mis servicios <ArrowRight size={18}/></Link>
+        </section>
+      </main>
+      <footer className="fbb-footer">
+        <div className="fbb-wrap fbb-footer-grid">
+          <div><strong>FreelancersBB</strong><p>Servicios y oficios de Bahía Blanca.</p></div>
+          {footer.map(([name, links]) => <div key={name}><h2>{name}</h2><ul>{links.map(([label, href]) => <li key={href}><Link href={href}>{label}</Link></li>)}</ul></div>)}
         </div>
       </footer>
     </div>

@@ -152,7 +152,7 @@ export default function OpportunityListPage() {
   }
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen fbb-market">
       <Header />
 
       <div className="max-w-6xl mx-auto px-4 py-8">
@@ -179,7 +179,7 @@ export default function OpportunityListPage() {
         </div>
 
         {/* Filtros */}
-        <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6 mb-6">
+        <div className="fbb-panel border border-gray-200 p-6 mb-6">
           <h3 className="text-lg font-semibold text-gray-900 mb-4">Filtros de búsqueda</h3>
 
           <div className="grid md:grid-cols-3 gap-4">
@@ -265,7 +265,7 @@ export default function OpportunityListPage() {
         ) : (
           <div className="grid gap-6">
             {filteredRequests.map((request) => (
-              <div key={request.id} className="bg-white rounded-lg shadow-sm border border-gray-200 p-6 hover:shadow-md transition-shadow">
+              <div key={request.id} className="fbb-panel border border-gray-200 p-6 hover:shadow-md transition-shadow">
                 <div className="flex justify-between items-start mb-4">
                   <div className="flex-1">
                     <div className="flex items-center gap-3 mb-2 flex-wrap">
